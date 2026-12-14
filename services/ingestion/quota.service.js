@@ -3,7 +3,7 @@ const LIMITS=Object.freeze({tavily:320,zenodo:80});
 // Reserve before every request, including failed requests. No refunds or hidden retries.
 async function reserveQuota(Model,provider,now=new Date()) {
   const limit=LIMITS[provider];
-  if (!limit) throw new Error('UNKNOWN_PROVIDER');
+  if (!Object.hasOwn(LIMITS,provider)) throw new Error('UNKNOWN_PROVIDER');
   const key=provider+':'+now.toISOString().slice(0,7);
   const expiresAt=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+3,1));
   try {
