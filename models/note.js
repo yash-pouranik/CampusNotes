@@ -62,6 +62,23 @@ const noteSchema = new mongoose.Schema({
     ref: "User",
     required: true
   },
+  provenance: {
+    origin: { type: String, enum: ['user_upload', 'imported', 'legacy_unknown'], default: 'legacy_unknown' },
+    rightsStatus: { type: String, enum: ['unknown', 'review_required', 'verified', 'restricted'], default: 'unknown' },
+    originalTitle: String,
+    originalAuthor: String,
+    sourceName: String,
+    sourcePageUrl: String,
+    originalFileUrl: String,
+    licenseId: String,
+    licenseUrl: String,
+    licenseEvidenceUrl: String,
+    checkedAt: Date,
+    attributionText: String,
+    modificationNotice: String,
+    consentVersion: String,
+    consentedAt: Date
+  },
   downloadCount: {
     type: Number,
     default: 0
