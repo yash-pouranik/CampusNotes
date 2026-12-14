@@ -36,3 +36,11 @@ test('pause both queues; disabled/paused guard; retry is a new bounded discovery
  assert.deepEqual(calls,['pause:d','pause:p','resume:p','resume:d','discover']);
  await assert.rejects(performAction('discover',{...args,enabled:false}),/INGESTION_DISABLED/);
 });
+
+test('Resume remains available with discovery disabled',async()=>{
+ const calls=[];
+ const args={enabled:false,discoveryQueue:{resume:async()=>calls.push('discovery')},processingQueue:{resume:async()=>calls.push('processing')}};
+ await performAction('resume',args);
+ assert.deepEqual(calls,['processing','discovery']);
+ for(const action of ['discover','dry-run','retry'])await assert.rejects(performAction(action,args),/INGESTION_DISABLED/);
+});
