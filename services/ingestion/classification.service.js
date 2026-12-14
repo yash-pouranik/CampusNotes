@@ -48,7 +48,7 @@ async function classifyValidated(candidateId,{env=process.env,runId='manual-'+ne
    if(updated.modifiedCount!==1)throw fail('AI_STATE_LOST');
    return {candidateId,status:'classified',provider:result.provider,model:result.model,cached};
  }catch(e){
-   const code=typeof e?.code==='string'&&/^AI_[A-Z_]+$/.test(e.code)?e.code:'AI_CLASSIFICATION_FAILED';
+   const code=typeof e?.code==='string'&&/^(AI_[A-Z_]+|FETCH_TIMEOUT|DNS_TIMEOUT|PDF_TOO_LARGE|PDF_ACTIVE_OR_ENCRYPTED|SCANNER_UNAVAILABLE)$/.test(e.code)?e.code:'AI_CLASSIFICATION_FAILED';
    await Candidate.updateOne(filter,{$set:{'classification.state':'deferred','classification.errorCode':code},$unset:{'classification.token':1,'classification.leaseUntil':1}});
    throw fail(code);
  }finally{if(temp)await fs.rm(temp,{recursive:true,force:true});}
