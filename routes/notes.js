@@ -4,6 +4,7 @@ const router = express.Router();
 const Note = require("../models/note");
 const Subject = require("../models/subject")
 const DownloadLog = require("../models/downloadLog");
+const { publicAttribution } = require("../services/ingestion/provenance");
 const { isLoggedIn, isModerator, checkAccess } = require("../middlewares");
 const { sendVerificationMail } = require("../config/mailer");
 const { cloudinary, getNextAccount } = require("../config/cloud");
@@ -130,6 +131,7 @@ router.post("/upload", isLoggedIn, checkAccess, async (req, res) => {
         semester,
         fileUrl: fileUrl,
         uploadedBy: req.user._id,
+        provenance: { origin: "user_upload", rightsStatus: "unknown" },
       });
       await note.save();
 
@@ -278,6 +280,7 @@ router.get("/notes/:nid", async (req, res) => {
 
     res.render("notes/eachNote", {
       note: file,
+      attribution: publicAttribution(file.provenance),
       descriptionHtml,
       schemaData: JSON.stringify(schemaData),
       subjectNotes,
