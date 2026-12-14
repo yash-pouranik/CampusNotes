@@ -36,7 +36,12 @@ app.use(express.static(path.join(__dirname, "public"), {
 }));
 
 const connectDB = require('./config/db');
-connectDB();
+connectDB().then(async () => {
+  if (process.env.INGESTION_DISCOVERY_WORKER_ENABLED === 'true') {
+    const { startDiscoveryWorker } = require('./worker/contentIngestion.worker');
+    await startDiscoveryWorker();
+  }
+}).catch(() => console.error('Content ingestion worker startup failed'));
 
 const User = require("./models/user"); 
 const Note = require('./models/note');
