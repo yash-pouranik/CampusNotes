@@ -4,6 +4,7 @@ const router = express.Router();
 const Note = require("../models/note");
 const Subject = require("../models/subject")
 const DownloadLog = require("../models/downloadLog");
+const {publicNotes,isPublic,isImported,canReview,canReviewImport,pendingNotes}=require("../services/ingestion/noteVisibility");
 const { publicAttribution } = require("../services/ingestion/provenance");
 const { isLoggedIn, isModerator, checkAccess } = require("../middlewares");
 const { sendVerificationMail } = require("../config/mailer");
@@ -156,7 +157,7 @@ router.post("/upload", isLoggedIn, checkAccess, async (req, res) => {
 
 router.get("/most-downloaded", async (req, res) => {
   try {
-    const notes = await Note.find({ downloadCount: { $gt: 0 } })
+    const notes = await Note.find({ downloadCount: { $gt: 0 },...publicNotes() })
       .sort({ downloadCount: -1 })
       .populate("subject uploadedBy")
       .lean()
@@ -178,7 +179,7 @@ router.get("/notes/:nid", async (req, res) => {
 
     // 1. If accessed via MongoDB ObjectId, perform a 301 Permanent Redirect to the slug URL for SEO
     if (mongoose.Types.ObjectId.isValid(nid)) {
-      file = await Note.findById(nid)
+      file = await Note.findOne({_id:nid,...publicNotes()})
         .populate("subject", "name")
         .populate("uploadedBy", "username name roles verification");
 
@@ -193,7 +194,7 @@ router.get("/notes/:nid", async (req, res) => {
 
     // 2. Fetch note by slug
     if (!file) {
-      file = await Note.findOne({ slug: nid })
+      file = await Note.findOne({ slug: nid,...publicNotes() })
         .populate("subject", "name")
         .populate("uploadedBy", "username name roles verification");
     }
@@ -206,20 +207,20 @@ router.get("/notes/:nid", async (req, res) => {
     const subId = file.subject ? file.subject._id : null;
     const fileSemester = file.semester;
 
-    const subjectNotes = subId ? await Note.find({ subject: subId, _id: { $ne: file._id } })
+    const subjectNotes = subId ? await Note.find({ subject: subId, _id: { $ne: file._id },...publicNotes() })
       .populate("subject", "name")
       .populate("uploadedBy", "username name roles verification")
       .sort({ createdAt: -1 })
       .limit(6) : [];
 
-    const semNotes = fileSemester ? await Note.find({ semester: fileSemester, _id: { $ne: file._id } })
+    const semNotes = fileSemester ? await Note.find({ semester: fileSemester, _id: { $ne: file._id },...publicNotes() })
       .populate("subject", "name")
       .populate("uploadedBy", "username name roles verification")
       .sort({ createdAt: -1 })
       .limit(6) : [];
 
     // Parse Markdown description to clean Server-Side Rendered HTML for Googlebot
-    const descriptionHtml = file.description ? marked.parse(file.description) : "";
+    const descriptionHtml = file.description ? (isImported(file) ? String(file.description).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;") : marked.parse(file.description)) : "";
 
     // Generate Schema.org JSON-LD structured data for Google Rich Results
     const schemaData = {
@@ -282,7 +283,7 @@ router.get("/notes/:nid", async (req, res) => {
       note: file,
       attribution: publicAttribution(file.provenance),
       descriptionHtml,
-      schemaData: JSON.stringify(schemaData),
+      schemaData: JSON.stringify(schemaData).replace(/</g, "\\u003c"),
       subjectNotes,
       semNotes,
       title: `${file.title} | ${file.subject?.name ? file.subject.name + ' - ' : ''}${file.course || 'SVVV'} Notes & PYQs - CampusNotes`,
@@ -298,7 +299,7 @@ router.get("/notes/:nid", async (req, res) => {
 router.get("/notes/:nid/download", async (req, res) => {
   try {
     const note = await findNoteByIdentifier(req.params.nid);
-    if (!note) {
+    if (!isPublic(note) || !note.fileUrl) {
       return res.status(404).send("Note not found");
     }
 
@@ -343,7 +344,7 @@ router.get("/explore", async (req, res) => {
     console.time("/explore")
     const { q, course, semester, visibility } = req.query;
 
-    let filter = { isVerified: { $ne: false } };
+    let filter = publicNotes();
 
     if (q) {
       filter.$text = { $search: q };
@@ -426,6 +427,7 @@ router.get("/notes/:nid/edit", isLoggedIn, checkAccess, async (req, res) => {
       return res.redirect("/explore");
     }
 
+    if (isImported(file) || file.status === "rejected") return res.sendStatus(403);
     const noteId = file.slug || file._id;
 
     const isOwner = file.uploadedBy._id.toString() === req.user._id.toString();
@@ -486,6 +488,7 @@ router.put('/notes/:id', isLoggedIn, checkAccess, async (req, res) => {
       return res.redirect("/explore");
     }
 
+    if (isImported(note) || note.status === "rejected") return res.sendStatus(403);
     const isOwner = note.uploadedBy._id.toString() === req.user._id.toString();
     const isModerator = req.user.roles?.isModerator;
     const isDev = req.user.roles?.isDev;
@@ -534,6 +537,7 @@ router.delete("/notes/:id", isLoggedIn, checkAccess, async (req, res) => {
       return res.redirect("/explore");
     }
 
+    if (isImported(note) || note.status === "rejected") return res.sendStatus(403);
     if (
       note.uploadedBy.toString() !== req.user._id.toString() &&
       !req.user.roles?.isModerator
@@ -650,7 +654,7 @@ router.post('/admin/verify-notes', isModerator, async (req, res) => {
 router.post("/notes/:nid/upvote", isLoggedIn, checkAccess, async (req, res) => {
   try {
     const note = await findNoteByIdentifier(req.params.nid);
-    if (!note) return res.status(404).send("Note not found");
+    if (!isPublic(note)) return res.status(404).send("Note not found");
 
     const userId = req.user._id;
 
