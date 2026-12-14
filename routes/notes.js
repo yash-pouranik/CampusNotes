@@ -581,74 +581,69 @@ router.delete("/notes/:id", isLoggedIn, checkAccess, async (req, res) => {
 });
 
 
-router.get('/admin/verify-notes', isModerator, async (req, res) => {
+const reviewCsrf=require('../services/ingestion/reviewCsrf');
+const {safeHttpUrl}=require('../services/ingestion/provenance');
+router.get('/admin/verify-notes', reviewCsrf.requireReview, async (req,res) => {
   try {
-    const unverifiedNotes = await Note.find({ isVerified: false })
-      .populate('uploadedBy', 'username email roles')
-      .populate("subject", "name");
-
-    res.render('admin/verifyNotes', {
-      title: "Verify Notes | Admin",
-      unverifiedNotes
-    });
-  } catch (err) {
-    console.error(err);
-    req.flash("error", "Failed to load unverified notes");
-    res.redirect("/explore");
-  }
+    const query=pendingNotes();
+    if(!canReviewImport(req.user))query['provenance.origin']={$ne:'imported'};
+    const unverifiedNotes=await Note.find(query).populate('uploadedBy','username email roles').populate('subject','name').sort({createdAt:-1}).limit(100).lean();
+    const previewUrls=Object.fromEntries(unverifiedNotes.map(n=>[String(n._id),safeHttpUrl(isImported(n)?n.provenance.originalFileUrl:n.fileUrl)]));
+    res.render('admin/verifyNotes',{title:'Verify Notes | Admin',unverifiedNotes,previewUrls,reviewCsrf:reviewCsrf.token(req),canReviewImports:canReviewImport(req.user),showAds:false});
+  }catch{req.flash('error','Failed to load unverified notes');res.redirect('/explore');}
 });
-
-
-router.post('/admin/verify-notes', isModerator, async (req, res) => {
-  const { noteId, action } = req.body;
-
-  if (!noteId || !action) {
-    req.flash("error", "Missing note ID or action");
-    return res.redirect('/admin/verify-notes');
-  }
-
-  try {
-    const note = await Note.findById(noteId).populate('uploadedBy');
-    if (!note) {
-      req.flash("error", "Note not found");
-      return res.redirect('/admin/verify-notes');
+router.post('/admin/verify-notes', reviewCsrf.requireReview, async (req,res) => {
+  if(!reviewCsrf.valid(req))return res.sendStatus(403);
+  const {noteId,action}=req.body;
+  if(!mongoose.isValidObjectId(noteId)||!['accept','reject'].includes(action))return res.sendStatus(400);
+  try{
+    const note=await Note.findOne({_id:noteId,...pendingNotes()}).lean();
+    if(!note)return res.sendStatus(404);
+    if(isImported(note)&&!canReviewImport(req.user))return res.sendStatus(403);
+    if(isImported(note)&&action==='accept'){
+      if(process.env.INGESTION_IMPORT_APPROVAL_ENABLED!=='true')throw new Error('APPROVAL_DISABLED');
+      const {randomBytes}=require('node:crypto');
+      const {enqueueApproval}=require('../queues/contentIngestion.queue');
+      // Re-enqueue a queued intent using exactly the same token after uncertain dispatch.
+      let token=note.moderation?.approvalToken;
+      if(note.moderation?.approvalState!=='queued'){
+        token=randomBytes(16).toString('hex');
+        const result=await Note.updateOne({_id:noteId,status:'pending',isVerified:false,$or:[{'moderation.approvalState':{$exists:false}},{'moderation.approvalState':'failed'}]},{$set:{'moderation.approvalState':'queued','moderation.approvalToken':token,'moderation.reviewerId':req.user._id,'moderation.requestedAt':new Date()},$unset:{'moderation.errorCode':1}});
+        if(result.modifiedCount!==1)throw new Error('APPROVAL_BUSY');
+      }
+      if(!/^[a-f0-9]{32}$/.test(token))throw new Error('APPROVAL_TOKEN_INVALID');
+      let timer;
+      try{await Promise.race([enqueueApproval(String(note._id),token),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('QUEUE_TIMEOUT')),5000);})]);}finally{clearTimeout(timer);}
+      req.flash('success','Approval queued. Note stays hidden until revalidation and upload finish.');
+      return res.redirect(303,'/admin/verify-notes');
     }
-
-    if (action === 'accept') {
-      if (note.uploadedBy) {
-        const alreadyExists = note.uploadedBy.notes.some(
-          nId => nId.toString() === note._id.toString()
-        );
-        if (!alreadyExists) {
-          note.uploadedBy.notes.push(note._id);
-          await note.uploadedBy.save();
+    const session=await mongoose.startSession();
+    try{
+      await session.withTransaction(async()=>{
+        const filter={_id:noteId,...pendingNotes(),'moderation.approvalState':{$nin:['queued','processing','reconcile']}};
+        const current=await Note.findOne(filter).session(session);
+        if(!current)throw new Error('REVIEW_STATE_CHANGED');
+        if(isImported(current)&&!canReviewImport(req.user))throw new Error('ACCESS_DENIED');
+        if(action==='accept'&&!current.fileUrl)throw new Error('FILE_MISSING');
+        current.status=action==='accept'?'approved':'rejected';current.isVerified=action==='accept';
+        current.moderation={reviewerId:req.user._id,reviewedAt:new Date(),reason:typeof req.body.reason==='string'?req.body.reason.trim().slice(0,500):undefined};
+        await current.save({session});
+        const User=mongoose.model('User');
+        if(!isImported(current)){
+          await User.updateOne({_id:current.uploadedBy},action==='accept'?{$addToSet:{notes:current._id}}:{$pull:{notes:current._id}},{session});
+        }else{
+          await mongoose.model('DiscoveryCandidate').updateOne({_id:current.importCandidateId,noteId:current._id},{$set:{status:'rejected'}},{session});
         }
-      }
-      note.isVerified = true;
-      await note.save();
-      sendVerificationMail(note.uploadedBy.email, "Accepted")
-      req.flash("success", "Note verified successfully");
+      });
+    }finally{await session.endSession();}
+    // Rejected records retained; no automatic deletion of existing community assets.
+    if(!isImported(note)){
+      const uploader=await mongoose.model('User').findById(note.uploadedBy).select('email').lean();
+      if(uploader?.email)Promise.resolve(sendVerificationMail(uploader.email,action==='accept'?'Accepted':'Rejected')).catch(()=>{});
     }
-
-    else if (action === 'reject') {
-      try {
-        const urlParts = note.fileUrl.split('/');
-        const publicIdWithFolder = urlParts.slice(urlParts.indexOf('upload') + 1).join('/').split('.')[0];
-        await cloudinary.uploader.destroy(publicIdWithFolder, { resource_type: "raw" });
-      } catch (cloudErr) {
-        console.error("Cloudinary delete error:", cloudErr);
-      }
-      await Note.findByIdAndDelete(noteId);
-      sendVerificationMail(note.uploadedBy.email, "Rejected")
-      req.flash("success", "Note rejected and deleted");
-    }
-
-    res.redirect('/admin/verify-notes');
-  } catch (err) {
-    console.error("Admin note processing error:", err);
-    req.flash("error", "Error processing note");
-    res.redirect('/admin/verify-notes');
-  }
+    req.flash('success',action==='accept'?'Note verified successfully':'Note rejected and retained privately');
+  }catch{req.flash('error','Review not confirmed. Refresh status before retrying.');}
+  return res.redirect(303,'/admin/verify-notes');
 });
 
 
