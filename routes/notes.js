@@ -15,12 +15,12 @@ const { marked } = require('marked');
 const { createNoteSlug } = require('../utils/slugify');
 
 // Helper to find note by ObjectId or Slug
-async function findNoteByIdentifier(identifier, populateQuery = "") {
+async function findNoteByIdentifier(identifier, populateQuery = "", onlyPublic = false) {
   let query;
   if (mongoose.Types.ObjectId.isValid(identifier)) {
-    query = Note.findById(identifier);
+    query = onlyPublic ? Note.findOne({_id:identifier,...publicNotes()}) : Note.findById(identifier);
   } else {
-    query = Note.findOne({ slug: identifier });
+    query = Note.findOne({ slug: identifier,...(onlyPublic?publicNotes():{}) });
   }
   if (populateQuery) {
     query = query.populate(populateQuery);
@@ -302,8 +302,8 @@ router.get("/notes/:nid", async (req, res) => {
 
 router.get("/notes/:nid/download", async (req, res) => {
   try {
-    const note = await findNoteByIdentifier(req.params.nid);
-    if (!isPublic(note) || !note.fileUrl) {
+    const note = await findNoteByIdentifier(req.params.nid, "", true);
+    if (!note || !note.fileUrl) {
       return res.status(404).send("Note not found");
     }
 
@@ -653,8 +653,8 @@ router.post('/admin/verify-notes', reviewCsrf.requireReview, async (req,res) => 
 
 router.post("/notes/:nid/upvote", isLoggedIn, checkAccess, async (req, res) => {
   try {
-    const note = await findNoteByIdentifier(req.params.nid);
-    if (!isPublic(note)) return res.status(404).send("Note not found");
+    const note = await findNoteByIdentifier(req.params.nid, "", true);
+    if (!note) return res.status(404).send("Note not found");
 
     const userId = req.user._id;
 
