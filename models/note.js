@@ -55,7 +55,16 @@ const noteSchema = new mongoose.Schema({
   },
   fileUrl: {
     type: String,
-    required: true
+    required: function () { return this.provenance?.origin !== 'imported' || this.status === 'approved'; }
+  },
+  status: {type:String,enum:['pending','approved','rejected']},
+  importCandidateId: {type:String,unique:true,sparse:true},
+  moderation: {
+    reviewerId:{type:mongoose.Schema.Types.ObjectId,ref:'User'},
+    reviewedAt:Date,reason:String,
+    approvalState:{type:String,enum:['queued','processing','failed','complete','reconcile']},
+    approvalToken:String, errorCode:String, requestedAt:Date,
+    assetPublicId:String, assetCloudName:String
   },
   uploadedBy: {
     type: mongoose.Schema.Types.ObjectId,
