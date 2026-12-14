@@ -1,5 +1,6 @@
 'use strict';
 const Execution=require('../../models/ingestionExecution');
+const Attempt=require('../../models/ingestionAiAttempt');
 const Audit=require('../../models/ingestionAudit');
 const Quota=require('../../models/ingestionQuota');
 const {discoveryQueue,processingQueue,enqueueManual,SCHEDULER_ID}=require('../../queues/contentIngestion.queue');
@@ -13,13 +14,15 @@ async function summary(){
  if(cached&&Date.now()-cached.at<15000)return cached.value;
  if(!pending)pending=(async()=>{
    const month=new Date().toISOString().slice(0,7);
-   const [scheduler,discoveryPaused,processingPaused,runs,quota,lastSuccess]=await Promise.all([
+   const [scheduler,discoveryPaused,processingPaused,runs,quota,lastSuccess,recentIssues,recentAiIssues]=await Promise.all([
      discoveryQueue.getJobScheduler(SCHEDULER_ID),discoveryQueue.isPaused(),processingQueue.isPaused(),
      Execution.find({}).select('queue mode status startedAt finishedAt counters errorCode -_id').sort({startedAt:-1}).limit(15).maxTimeMS(2000).lean(),
      Quota.find({_id:{$in:['tavily:'+month,'zenodo:'+month]}}).select('provider used -_id').maxTimeMS(2000).lean(),
-     Execution.findOne({queue:'discovery',mode:'discover',status:'completed'}).sort({finishedAt:-1}).select('finishedAt -_id').maxTimeMS(2000).lean()
+     Execution.findOne({queue:'discovery',mode:'discover',status:'completed'}).sort({finishedAt:-1}).select('finishedAt -_id').maxTimeMS(2000).lean(),
+     Execution.find({$or:[{status:{$in:['partial','failed','interrupted']}},{'issues.0':{$exists:true}},{status:'running',startedAt:{$lt:new Date(Date.now()-30*60*1000)}}]}).select('queue jobName status startedAt finishedAt errorCode issues -_id').sort({updatedAt:-1}).limit(20).maxTimeMS(2000).lean(),
+     Attempt.find({status:{$in:['error','invalid']}}).select('provider status errorCode createdAt updatedAt -_id').sort({updatedAt:-1}).limit(20).maxTimeMS(2000).lean()
    ]);
-   const value={lastSuccessfulRunAt:lastSuccess?.finishedAt||null,enabled:enabled(),scheduleEnabled:process.env.INGESTION_SCHEDULER_ENABLED==='true',nextAt:scheduler?.next?new Date(scheduler.next).toISOString():null,discoveryPaused,processingPaused,runs,quota:['tavily','zenodo'].map(provider=>({provider,used:quota.find(q=>q.provider===provider)?.used||0,limit:provider==='tavily'?320:80}))};
+   const value={recentIssues,recentAiIssues,lastSuccessfulRunAt:lastSuccess?.finishedAt||null,enabled:enabled(),scheduleEnabled:process.env.INGESTION_SCHEDULER_ENABLED==='true',nextAt:scheduler?.next?new Date(scheduler.next).toISOString():null,discoveryPaused,processingPaused,runs,quota:['tavily','zenodo'].map(provider=>({provider,used:quota.find(q=>q.provider===provider)?.used||0,limit:provider==='tavily'?320:80}))};
    cached={at:Date.now(),value};return value;
  })().finally(()=>{pending=null;});
  try{return await timeout(pending,2500);}catch{return null;}
