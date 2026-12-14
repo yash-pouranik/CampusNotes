@@ -6,10 +6,12 @@
 <section class="my-5 border border-gray-700 rounded-lg p-4">
 <h2 class="font-semibold"><%= c.title %></h2><p><%= c.sourceName %> · <%= c.status %> · <%= c.rightsStatus %></p>
 <p>Source: <a class="underline break-all" href="<%= c.sourcePageUrl %>" target="_blank" rel="noopener noreferrer"><%= c.sourcePageUrl %></a></p>
+<% if (c.status==='pending_note') { %><p class="text-amber-400">Renew rights only; keep the existing file URL and curriculum mapping. Finish or reconcile any in-flight approval first. Reject linked notes in Pending notes.</p><% } %>
+<% if (c.classification?.data?.lowConfidence===true || c.validation?.requiresManualTextReview===true) { %><p class="text-amber-400">Manual review required. This candidate is excluded from automatic import. Reject it if unsuitable; a separate reviewed classification is required before import.</p><% } %>
 <p>Suggested subject: <%= c.subjectHint %> · License hint (unverified): <%= c.licenseHint || 'Unknown' %></p>
 <form action="/admin/ingestion-review" method="POST" class="grid gap-2 mt-3">
 <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= c._id %>">
-<label>Direct PDF URL (approved host)<input class="block w-full bg-gray-900 border p-2" name="fileUrl" value="<%= c.fileUrl || '' %>" required></label>
+<label>Direct PDF URL (approved host)<input class="block w-full bg-gray-900 border p-2" name="fileUrl" value="<%= c.fileUrl || '' %>" <%= ['validated','pending_note'].includes(c.status)?'readonly':'' %> required></label>
 <label>Original author<input class="block w-full bg-gray-900 border p-2" name="author" value="<%= c.originalAuthor || '' %>"></label>
 <label>Verified license<select class="bg-gray-900 border p-2" name="licenseId" required><% licenses.forEach(l=>{ %><option <%= c.rightsReview?.licenseId===l?'selected':'' %>><%= l %></option><% }) %></select></label>
 <label>Item-level evidence URL<input class="block w-full bg-gray-900 border p-2" name="evidenceUrl" type="url" required value="<%= c.rightsReview?.evidenceUrl || '' %>"></label>
@@ -21,6 +23,6 @@
 <label><input type="checkbox" name="aiPermission" value="yes" required> Public licensed excerpt is permitted for configured AI processing.</label>
 <button class="border rounded p-2" name="action" value="review">Save review for processing</button>
 </form>
-<form action="/admin/ingestion-review" method="POST" class="mt-2"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= c._id %>"><button class="border rounded p-2 text-red-400" name="action" value="reject">Reject candidate</button></form>
+<% if (c.status!=='pending_note') { %><form action="/admin/ingestion-review" method="POST" class="mt-2"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= c._id %>"><button class="border rounded p-2 text-red-400" name="action" value="reject">Reject candidate</button></form><% } %>
 </section><% }) %>
 </main>
