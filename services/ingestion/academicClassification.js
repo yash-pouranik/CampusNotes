@@ -29,7 +29,7 @@ function validateOutput(raw,sample){
   if(!plain(v.title,3,180)||!plain(v.description,30,1200)||!TYPES.includes(v.resourceType)||!LANGUAGES.includes(v.language)||![v.relevanceScore,v.confidence].every(n=>typeof n==='number'&&Number.isFinite(n)&&n>=0&&n<=1))throw fail('AI_INVALID_OUTPUT');
   if(!Array.isArray(v.topics)||v.topics.length>10||v.topics.some(s=>!plain(s,2,100)||!hay.includes(normalized(s))))throw fail('AI_UNGROUNDED_TOPICS');
   if(!Array.isArray(v.evidence)||v.evidence.length<1||v.evidence.length>3||v.evidence.some(s=>!plain(s,8,180)||!hay.includes(normalized(s))))throw fail('AI_UNGROUNDED_EVIDENCE');
-  if(v.unit!==null&&(!Number.isInteger(v.unit)||v.unit<1||v.unit>10||!new RegExp('\\bunit\\s*[-:]?\\s*'+v.unit+'\\b','i').test(sample)))throw fail('AI_UNGROUNDED_UNIT');
+  if(v.unit!==null&&(!Number.isInteger(v.unit)||v.unit<1||v.unit>10||!new RegExp('\\bunit\\s*[-:]?\\s*'+v.unit+'\\b(?![.,]\\d)','i').test(sample)))throw fail('AI_UNGROUNDED_UNIT');
   // Do not persist evidence excerpts, which may contain personal information.
   const {evidence,...classification}=v;
   return {...classification,requiresReview:true,lowConfidence:v.confidence<0.75||v.relevanceScore<0.7};
