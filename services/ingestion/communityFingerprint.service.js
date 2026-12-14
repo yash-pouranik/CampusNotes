@@ -11,10 +11,26 @@ const {inspectPdf}=require('./pdfInspection');
 const {fingerprintKeys}=require('./fingerprint.service');
 const {fail}=require('./pdfPolicy');
 function allowedAccounts(env){return [env.CLOUD1_NAME,env.CLOUD2_NAME,env.CLOUD3_NAME,env.CLOUD_NAME].filter(Boolean);}
+const PLACEHOLDER='AI is analyzing this document to generate a high-quality description... Please check back shortly.';
+function pendingHandoff(){
+ return {'provenance.origin':'user_upload',status:{$in:['pending','approved']},'fingerprints.scanState':'passed',description:PLACEHOLDER,descriptionHandoffAt:{$exists:false}};
+}
+async function handoffDescription(id){
+ const guard={_id:id,...pendingHandoff()};
+ const n=await Note.findOne(guard).select('_id').lean();
+ if(!n)return false;
+ const {addDescriptionJob}=require('../../queues/description.queue');
+ let timer;
+ try{
+   await Promise.race([addDescriptionJob(n._id,0,{fingerprintHandoff:true}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(fail('DESCRIPTION_HANDOFF_TIMEOUT')),5000);})]);
+ }finally{clearTimeout(timer);}
+ await Note.updateOne(guard,{$set:{descriptionHandoffAt:new Date()},$unset:{fingerprintError:1,fingerprintRetryAt:1}});
+ return true;
+}
 async function fingerprintNote(id,{env=process.env}={}){
  if(env.INGESTION_SCANNER_ISOLATED_CONFIRMED!=='true'||env.INGESTION_COMMUNITY_FINGERPRINT_ENABLED!=='true')throw fail('FINGERPRINT_DISABLED');
  const n=await Note.findOne({_id:id,'provenance.origin':{$ne:'imported'},status:{$ne:'rejected'},...missingFingerprint()}).lean();
- if(!n)return {status:'skipped'};
+ if(!n)return {status:'skipped',descriptionQueued:await handoffDescription(id)};
  const names=allowedAccounts(env),url=cloudUrl(n.fileUrl,names);
  let temp;
  try{
@@ -43,21 +59,21 @@ async function fingerprintNote(id,{env=process.env}={}){
        if(saved.modifiedCount!==1)throw fail('FINGERPRINT_STATE_CHANGED');
      });
    }finally{await session.endSession();}
-   return {status:duplicate?'duplicate':'fingerprinted'};
+   return {status:duplicate?'duplicate':'fingerprinted',descriptionQueued:await handoffDescription(id)};
  }finally{if(temp)await fs.rm(temp,{recursive:true,force:true});}
 }
 async function runBackfill({env=process.env,limit=20}={}){
  if(env.INGESTION_SCANNER_ISOLATED_CONFIRMED!=='true'||env.INGESTION_COMMUNITY_FINGERPRINT_ENABLED!=='true')throw fail('FINGERPRINT_DISABLED');
- const notes=await Note.find({'provenance.origin':{$ne:'imported'},status:{$ne:'rejected'},...missingFingerprint(),$and:[{$or:[{fingerprintRetryAt:{$exists:false}},{fingerprintRetryAt:{$lte:new Date()}}]}]}).select('_id').sort({_id:1}).limit(Math.max(1,Math.min(20,limit))).lean();
+ const notes=await Note.find({'provenance.origin':{$ne:'imported'},status:{$ne:'rejected'},$and:[{$or:[missingFingerprint(),pendingHandoff()]},{$or:[{fingerprintRetryAt:{$exists:false}},{fingerprintRetryAt:{$lte:new Date()}}]}]}).select('_id').sort({_id:1}).limit(Math.max(1,Math.min(20,limit))).lean();
  const results=[];
  for(const n of notes){
    try{results.push({noteId:String(n._id),...await fingerprintNote(n._id,{env})});}
    catch(e){
      const code=typeof e?.code==='string'&&/^[A-Z_]{3,60}$/.test(e.code)?e.code:'FINGERPRINT_FAILED';
-     await Note.updateOne({_id:n._id,...missingFingerprint()},{$set:{fingerprintError:code,fingerprintRetryAt:new Date(Date.now()+24*86400000)}});
+     await Note.updateOne({_id:n._id,$or:[missingFingerprint(),pendingHandoff()]},{$set:{fingerprintError:code,fingerprintRetryAt:new Date(Date.now()+86400000)}});
      results.push({noteId:String(n._id),status:'failed',code});
    }
  }
  return results;
 }
-module.exports={fingerprintNote,runBackfill};
+module.exports={fingerprintNote,runBackfill,pendingHandoff,handoffDescription};
