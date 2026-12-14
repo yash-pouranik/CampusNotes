@@ -89,6 +89,7 @@ const noteSchema = new mongoose.Schema({
     consentVersion: String,
     consentedAt: Date
   },
+  descriptionHandoffAt: Date,
   fingerprintError: String,
   fingerprintRetryAt: Date,
   fingerprints: {
