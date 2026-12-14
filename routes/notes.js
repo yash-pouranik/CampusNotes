@@ -4,7 +4,7 @@ const router = express.Router();
 const Note = require("../models/note");
 const Subject = require("../models/subject")
 const DownloadLog = require("../models/downloadLog");
-const {publicNotes,isPublic,isImported,canReview,canReviewImport,pendingNotes}=require("../services/ingestion/noteVisibility");
+const {publicNotes,isImported,canReview,canReviewImport,pendingNotes}=require("../services/ingestion/noteVisibility");
 const { publicAttribution } = require("../services/ingestion/provenance");
 const { isLoggedIn, isModerator, checkAccess } = require("../middlewares");
 const { sendVerificationMail } = require("../config/mailer");
@@ -307,8 +307,8 @@ router.get("/notes/:nid/download", async (req, res) => {
       return res.status(404).send("Note not found");
     }
 
-    note.downloadCount = (note.downloadCount || 0) + 1;
-    await note.save();
+    const counted=await Note.updateOne({_id:note._id,...publicNotes()},{$inc:{downloadCount:1}});
+    if(counted.matchedCount!==1)return res.status(404).send("Note not found");
 
     let downloaderId = req.cookies.downloaderId;
     if (!downloaderId) {
@@ -658,13 +658,9 @@ router.post("/notes/:nid/upvote", isLoggedIn, checkAccess, async (req, res) => {
 
     const userId = req.user._id;
 
-    if (note.upvotes.includes(userId)) {
-      note.upvotes.pull(userId);
-    } else {
-      note.upvotes.push(userId);
-    }
-
-    await note.save();
+    const update=note.upvotes.includes(userId)?{$pull:{upvotes:userId}}:{$addToSet:{upvotes:userId}};
+    const voted=await Note.updateOne({_id:note._id,...publicNotes()},update);
+    if(voted.matchedCount!==1)return res.status(404).send("Note not found");
     res.redirect(`/notes/${note.slug || note._id}`);
   } catch (err) {
     console.error(err);
