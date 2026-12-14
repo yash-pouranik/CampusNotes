@@ -40,7 +40,7 @@ router.get("/api/upload-signature", isLoggedIn, (req, res) => {
 
 
 router.get("/upload", isLoggedIn, async (req, res) => {
-  if (!req.user.verification?.verified && !req.user.roles?.isModerator) {
+  if (!req.user.verification?.verified && !canReview(req.user)) {
     req.flash("error", 'You are not verified! Verify <a href="/verify">here</a>');
     return res.redirect("/explore");
   }
@@ -141,7 +141,7 @@ router.post("/upload", isLoggedIn, checkAccess, async (req, res) => {
 
       try {
           const { addDescriptionJob } = require('../queues/description.queue');
-          await addDescriptionJob(note._id);
+          if(process.env.INGESTION_COMMUNITY_FINGERPRINT_ENABLED!=='true')await addDescriptionJob(note._id);
       } catch (qErr) {
           console.error("Queue dispatch error:", qErr);
       }
