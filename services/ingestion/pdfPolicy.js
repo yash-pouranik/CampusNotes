@@ -10,11 +10,12 @@ const LICENSES=Object.freeze({
 function fail(code){return Object.assign(new Error(code),{code});}
 // Explicit operator authorization is distinct from search allowlisting.
 // No automated inference of permission from metadata or licenseHint.
-function authorizeCandidate(candidate,{approvedSources='',now=Date.now()}={}){
+function authorizeCandidate(candidate,{approvedSources='',disabledSources='',now=Date.now()}={}){
   const allowed=new Set(String(approvedSources).split(',').map(v=>v.trim()).filter(Boolean));
+  const disabled=new Set(String(disabledSources).split(',').map(v=>v.trim()).filter(Boolean));
   const source=sourceForUrl(candidate.fileUrl);
   const pageSource=sourceForUrl(candidate.sourcePageUrl);
-  if(!source||!pageSource||source.id!==candidate.sourceId||pageSource.id!==source.id||!allowed.has(source.id))throw fail('SOURCE_FETCH_NOT_APPROVED');
+  if(!source||!pageSource||source.id!==candidate.sourceId||pageSource.id!==source.id||!allowed.has(source.id)||disabled.has(source.id))throw fail('SOURCE_FETCH_NOT_APPROVED');
   if(source.rightsHint==='link_only_default')throw fail('SOURCE_LINK_ONLY');
   const r=candidate.rightsReview||{};
   const reviewed=new Date(r.reviewedAt).getTime();
