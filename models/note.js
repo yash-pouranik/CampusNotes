@@ -79,6 +79,12 @@ const noteSchema = new mongoose.Schema({
     consentVersion: String,
     consentedAt: Date
   },
+  fingerprints: {
+    fileHash: { type: String, match: /^[a-f0-9]{64}$/ },
+    textHash: { type: String, match: /^[a-f0-9]{64}$/ },
+    bytes: Number,
+    verifiedAt: Date
+  },
   downloadCount: {
     type: Number,
     default: 0
@@ -106,5 +112,7 @@ noteSchema.index({
 
 noteSchema.index({ isVerified: 1, course: 1, semester: 1 });
 noteSchema.index({ uploadedBy: 1 });
+noteSchema.index({ "fingerprints.fileHash": 1 }, { sparse: true });
+noteSchema.index({ "fingerprints.textHash": 1 }, { sparse: true });
 
 module.exports = mongoose.model("Note", noteSchema);
