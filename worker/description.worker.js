@@ -18,6 +18,8 @@ const worker = new Worker('aiDescriptionQueue', async job => {
             return;
         }
 
+        if(job.data.fingerprintHandoff && note.description !== 'AI is analyzing this document to generate a high-quality description... Please check back shortly.') return;
+
         // 1. Download the PDF buffer
         const url=cloudUrl(note.fileUrl,[process.env.CLOUD1_NAME,process.env.CLOUD2_NAME,process.env.CLOUD3_NAME,process.env.CLOUD_NAME].filter(Boolean));
         const response = await axios.get(url.href, { responseType:'arraybuffer',timeout:15000,maxRedirects:0,maxContentLength:10*1024*1024,headers:{'Accept-Encoding':'identity'} });
