@@ -59,10 +59,10 @@ function byteGuard(limit=MAX_NOTE_BYTES){
     return {bytes,fileHash:hash.digest('hex')};
   }};
 }
-async function fetchPdf({url,source,destination,limit=MAX_NOTE_BYTES,lookup=dns.lookup,request=requestPinned,validateUrl}){
+async function fetchPdf({url,source,destination,limit=MAX_NOTE_BYTES,lookup=dns.lookup,request=requestPinned,validateUrl,signal=AbortSignal.timeout(45000)}){
   if(!Number.isSafeInteger(limit)||limit<1||limit>MAX_NOTE_BYTES)throw fail('INVALID_BYTE_LIMIT');
-  const signal=AbortSignal.timeout(45000);
   const check=validateUrl|| (value=>checkedUrl(value,source));
+  try {
   let current=check(url);
   for(let redirects=0;redirects<=3;redirects++){
     signal.throwIfAborted();
@@ -91,5 +91,9 @@ async function fetchPdf({url,source,destination,limit=MAX_NOTE_BYTES,lookup=dns.
     }catch(err){res.destroy();throw err;}
   }
   throw fail('REDIRECT_LIMIT');
+  }catch(err){
+    if(signal.aborted&&signal.reason?.name==='TimeoutError'&&(err===signal.reason||err?.name==='AbortError'||err?.code==='ABORT_ERR'))throw fail('FETCH_TIMEOUT');
+    throw err;
+  }
 }
 module.exports={publicIPv4,checkedUrl,resolvePinned,byteGuard,fetchPdf};
