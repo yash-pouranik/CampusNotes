@@ -44,3 +44,15 @@ test('Resume remains available with discovery disabled',async()=>{
  assert.deepEqual(calls,['processing','discovery']);
  for(const action of ['discover','dry-run','retry'])await assert.rejects(performAction(action,args),/INGESTION_DISABLED/);
 });
+
+test('terminal validation failure stops sweep and reports stage',async()=>{
+ const calls=[],issues=[];
+ const counts=await processBatch({candidates:[{_id:'a'},{_id:'b'}],runId:'r',markAttempt:async()=>true,validate:async id=>{calls.push(id);throw {code:'FETCH_TIMEOUT'};},classify:async()=>assert.fail('AI must not run'),onIssue:i=>issues.push(i)});
+ assert.deepEqual(calls,['a']);assert.equal(counts.failed,1);
+ assert.deepEqual(issues,[{stage:'pdf_validation',code:'FETCH_TIMEOUT'}]);
+});
+test('completed work remains counted when pending insertion fails',async()=>{
+ const issues=[],calls=[];
+ const counts=await processBatch({candidates:[{_id:'a',status:'validated'},{_id:'b',status:'validated'}],runId:'r',markAttempt:async()=>true,validate:async()=>{},classify:async id=>calls.push(id),createPending:async()=>{throw {code:'SERVICE_USER_REQUIRED'};},onIssue:i=>issues.push(i)});
+ assert.deepEqual(calls,['a']);assert.equal(counts.classified,1);assert.equal(counts.failed,1);assert.deepEqual(issues,[{stage:'pending_note',code:'SERVICE_USER_REQUIRED'}]);
+});
