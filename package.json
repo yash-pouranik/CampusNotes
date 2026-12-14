@@ -6,11 +6,13 @@
     "start": "node server.js",
     "test": "echo \"Error: no test specified\" && exit 1",
     "ingest:content": "node scripts/discover-content.js",
-    "test:ingestion": "node --test tests/ingestion-foundation.test.js tests/ingestion-discovery.test.js tests/ingestion-pdf.test.js tests/ingestion-ai.test.js tests/ingestion-orchestration.test.js tests/ingestion-moderation.test.js",
+    "test:ingestion": "node --test tests/ingestion-foundation.test.js tests/ingestion-discovery.test.js tests/ingestion-pdf.test.js tests/ingestion-ai.test.js tests/ingestion-orchestration.test.js tests/ingestion-moderation.test.js tests/ingestion-recovery.test.js",
     "ingest:validate": "node scripts/validate-candidate.js",
     "ingest:classify": "node scripts/classify-candidate.js",
     "ingest:worker": "node scripts/ingestion-worker.js",
-    "ingest:backfill": "node scripts/backfill-fingerprints.js"
+    "ingest:backfill": "node scripts/backfill-fingerprints.js",
+    "ingest:reconcile": "node scripts/reconcile-approval.js",
+    "ingest:service-user": "node scripts/create-ingestion-user.js"
   },
   "keywords": [],
   "author": "",
