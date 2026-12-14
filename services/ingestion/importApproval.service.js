@@ -13,6 +13,7 @@ const {fetchPdf}=require('./securePdfFetch');
 const {inspectPdf}=require('./pdfInspection');
 const {rightsSnapshot}=require('./pdfValidation.service');
 const {fingerprintKeys}=require('./fingerprint.service');
+const {missingFingerprint}=require('./communityFingerprintCore');
 const {accountFromEnv,checkUsage,uploadApproved}=require('./approvedStorage');
 const STORAGE_CAP=500*1024*1024;
 async function approveImport(noteId,token,{env=process.env}={}){
@@ -39,6 +40,7 @@ async function approveImport(noteId,token,{env=process.env}={}){
    if(downloaded.fileHash!==n.fingerprints.fileHash||downloaded.bytes!==n.fingerprints.bytes)throw fail('APPROVAL_SOURCE_CHANGED');
    const inspected=await inspectPdf(filePath);
    if(inspected.textHash!==n.fingerprints.textHash||inspected.requiresManualTextReview)throw fail('APPROVAL_TEXT_CHANGED');
+   if(await Note.exists({status:{$ne:'rejected'},...missingFingerprint()}))throw fail('LEGACY_FINGERPRINT_BACKFILL_REQUIRED');
    if(await Note.exists({_id:{$ne:n._id},$or:[{'fingerprints.fileHash':n.fingerprints.fileHash},{'fingerprints.textHash':n.fingerprints.textHash}]}))throw fail('DUPLICATE_CONTENT');
    for(const k of fingerprintKeys(n.fingerprints))if(!await Fingerprint.exists({_id:k._id,ownerType:'note',ownerId:String(n._id)}))throw fail('FINGERPRINT_OWNERSHIP_REQUIRED');
    await checkUsage(account);
