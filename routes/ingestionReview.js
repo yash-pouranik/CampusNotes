@@ -11,7 +11,9 @@ const csrf=require('../services/ingestion/reviewCsrf');
 router.use(csrf.requireReview,(req,res,next)=>canReviewImport(req.user)?next():res.sendStatus(403));
 router.get('/',async(req,res,next)=>{
  try{
-  const candidates=await Candidate.find({status:{$in:['discovered','review','failed','validated','pending_note']}}).sort({discoveredAt:-1}).limit(50).lean();
+  const filter={status:{$in:['discovered','review','failed','validated','pending_note']}};
+  if(req.query.id!==undefined){if(typeof req.query.id!=='string'||!/^[a-f0-9]{64}$/.test(req.query.id))return res.sendStatus(400);filter._id=req.query.id;}
+  const candidates=await Candidate.find(filter).sort({discoveredAt:-1}).limit(50).lean();
   const subjects=await Subject.find().select('_id name').sort({name:1}).lean();
   res.render('admin/ingestionReview',{title:'Imported resource review',showAds:false,candidates,subjects,courses:COURSES,semesters:SEMESTERS,licenses:Object.keys(LICENSES),csrf:csrf.token(req)});
  }catch(e){next(e);}
@@ -46,7 +48,7 @@ router.post('/',async(req,res)=>{
          await session.withTransaction(async()=>{
            const result=await Candidate.updateOne(guard,{$set:{originalAuthor:author,rightsStatus:'verified',rightsReview}},{session,runValidators:true});
            if(result.modifiedCount!==1)throw new Error('REVIEW_STATE_CHANGED');
-           const synced=await Note.updateOne({_id:c.noteId,importCandidateId:c._id,status:'pending',isVerified:false,'provenance.origin':'imported','provenance.originalFileUrl':c.fileUrl,'fingerprints.fileHash':c.validation.fileHash,'moderation.approvalState':{$nin:['queued','processing','reconcile']}},{$set:{'provenance.originalAuthor':author,'provenance.rightsStatus':'verified','provenance.licenseId':rightsReview.licenseId,'provenance.licenseUrl':rightsReview.licenseUrl,'provenance.licenseEvidenceUrl':rightsReview.evidenceUrl,'provenance.checkedAt':rightsReview.reviewedAt}},{session,runValidators:true});
+           const synced=await Note.updateOne({_id:c.noteId,importCandidateId:c._id,status:'pending',isVerified:false,'provenance.origin':'imported','provenance.originalFileUrl':c.fileUrl,'fingerprints.fileHash':c.validation.fileHash,'fingerprints.textHash':c.validation.textHash,'fingerprints.bytes':c.validation.bytes,subject:c.curriculum.subjectId,course:c.curriculum.course,semester:c.curriculum.semester,'moderation.approvalState':{$nin:['queued','processing','reconcile']}},{$set:{'provenance.originalAuthor':author,'provenance.rightsStatus':'verified','provenance.licenseId':rightsReview.licenseId,'provenance.licenseUrl':rightsReview.licenseUrl,'provenance.licenseEvidenceUrl':rightsReview.evidenceUrl,'provenance.checkedAt':rightsReview.reviewedAt}},{session,runValidators:true});
            if(synced.modifiedCount!==1)throw new Error('RENEWAL_NOTE_BUSY_OR_CHANGED');
          });
        }finally{await session.endSession();}
