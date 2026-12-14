@@ -1,7 +1,6 @@
 'use strict';
 const {makeCandidate}=require('./discoveryCore');
 const {reserveQuota}=require('./quota.service');
-const STOP_CODES=new Set([401,402,403,429,432,433]);
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function runDiscovery({queries,sources,adapters,quotaModel,claimQuery,releaseQuery,markQueryAttempt,existingUrls,saveCandidate,mode='dry-run',now=Date.now,wait=sleep,maxCandidates=20,deadline=now()+10*60*1000}) {
   if(!['dry-run','discover'].includes(mode))throw new Error('INVALID_MODE');
