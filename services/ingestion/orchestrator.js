@@ -42,12 +42,7 @@ async function processingJob(job){
    return execute('processing',job,async()=>{
      const {fingerprintNote}=require('./communityFingerprint.service');
      const r=await fingerprintNote(job.data.noteId);
-     if(['fingerprinted','duplicate'].includes(r.status)){
-       const Note=require('../../models/note');
-       const note=await Note.findOne({_id:job.data.noteId,status:'pending','provenance.origin':'user_upload'}).select('_id').lean();
-       if(note){const {addDescriptionJob}=require('../../queues/description.queue');await addDescriptionJob(note._id);}
-     }
-     return {status:'completed',counters:{fingerprinted:r.status==='fingerprinted'?1:0,duplicates:r.status==='duplicate'?1:0}};
+     return {status:'completed',counters:{descriptionQueued:r.descriptionQueued?1:0,fingerprinted:r.status==='fingerprinted'?1:0,duplicates:r.status==='duplicate'?1:0}};
    });
  }
  if(job.name==='approve-import'){
