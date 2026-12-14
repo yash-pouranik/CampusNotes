@@ -16,7 +16,7 @@ const schema=new mongoose.Schema({
   deliveryHint:{type:String,enum:['external','undecided'],default:'undecided'},
   rightsReview:{
     reviewerId:{type:mongoose.Schema.Types.ObjectId,ref:'User'},
-    reviewedAt:Date, fetchAllowed:Boolean, redistributionAllowed:Boolean,
+    reviewedAt:Date, fetchAllowed:Boolean, redistributionAllowed:Boolean, aiProcessingAllowed:Boolean,
     licenseId:String, licenseUrl:String, evidenceUrl:String,
     evidenceExcerpt:{type:String,maxlength:2000}
   },
@@ -24,6 +24,15 @@ const schema=new mongoose.Schema({
     bytes:Number, pageCount:Number, fileHash:String, textHash:String,
     finalUrl:String, validatedAt:Date, requiresManualTextReview:Boolean,
     existingFingerprintCoverageIncomplete:Boolean
+  },
+  classification:{
+    state:{type:String,enum:['pending','processing','complete','deferred']},
+    token:String, leaseUntil:Date, version:String, provider:String, model:String,
+    fileHash:String, classifiedAt:Date, errorCode:String,
+    data:{
+      title:String,description:String,topics:[String],resourceType:String,language:String,
+      relevanceScore:Number,confidence:Number,unit:Number,requiresReview:Boolean,lowConfidence:Boolean
+    }
   },
   processingToken:String, processingLeaseUntil:Date,
   validationError:String,
