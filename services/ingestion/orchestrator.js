@@ -73,7 +73,7 @@ async function processingJob(job){
        {status:'validated','validation.requiresManualTextReview':{$ne:true},$or:[
          {'classification.state':{$exists:false}},
          {'classification.state':{$in:['pending','deferred']}},
-         ...(process.env.INGESTION_PENDING_NOTES_ENABLED==='true'?[{'classification.state':'complete'}]:[]),
+         ...(process.env.INGESTION_PENDING_NOTES_ENABLED==='true'?[{'classification.state':'complete','classification.data.lowConfidence':false}]:[]),
          {'classification.state':'processing','classification.leaseUntil':{$lte:now}}
        ]}
      ]}
