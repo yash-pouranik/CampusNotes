@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const User = require("../models/user")
 const Note = require("../models/note")
+const {publicNotes}=require("../services/ingestion/noteVisibility");
 const {isLoggedIn, checkAccess} = require("../middlewares")
 const multer = require("multer");
 const { storage, cloudinary, deleteFromAllAccounts  } = require("../config/cloud");
@@ -20,7 +21,7 @@ router.get("/profile/:id", async (req, res, next) => {
       return next();
     }
 
-    const notes = await Note.find({ uploadedBy: user._id })
+    const notes = await Note.find({ uploadedBy: user._id,...publicNotes() })
       .populate("subject", "name");
 
     user.uploaded = notes.length;
@@ -41,6 +42,7 @@ router.get("/profile/:id", async (req, res, next) => {
 router.get("/rankings", async (req, res) => {
   try {
     const topUsers = await User.aggregate([
+      { $match: { isServiceAccount: { $ne: true } } },
       { $addFields: { uploaded: { $size: "$notes" } } },
       { $sort: { uploaded: -1 } },
       { $limit: 100 }
