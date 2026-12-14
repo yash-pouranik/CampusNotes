@@ -11,9 +11,22 @@ const schema=new mongoose.Schema({
   provider:{type:String,enum:['tavily','zenodo'],required:true},
   subjectHint:String,subjectId:{type:mongoose.Schema.Types.ObjectId,ref:'Subject'},
   queryKey:String,originalAuthor:String,licenseHint:String,providerRecordId:String,
-  status:{type:String,enum:['discovered','rejected','duplicate','review','approved','published','failed'],default:'discovered'},
+  status:{type:String,enum:['discovered','processing','validated','rejected','duplicate','review','approved','published','failed'],default:'discovered'},
   rightsStatus:{type:String,enum:['review_required','verified','restricted','unknown'],default:'review_required'},
   deliveryHint:{type:String,enum:['external','undecided'],default:'undecided'},
+  rightsReview:{
+    reviewerId:{type:mongoose.Schema.Types.ObjectId,ref:'User'},
+    reviewedAt:Date, fetchAllowed:Boolean, redistributionAllowed:Boolean,
+    licenseId:String, licenseUrl:String, evidenceUrl:String,
+    evidenceExcerpt:{type:String,maxlength:2000}
+  },
+  validation:{
+    bytes:Number, pageCount:Number, fileHash:String, textHash:String,
+    finalUrl:String, validatedAt:Date, requiresManualTextReview:Boolean,
+    existingFingerprintCoverageIncomplete:Boolean
+  },
+  processingToken:String, processingLeaseUntil:Date,
+  validationError:String,
   discoveredAt:{type:Date,required:true}
 },{timestamps:true});
 schema.index({status:1,discoveredAt:-1});
