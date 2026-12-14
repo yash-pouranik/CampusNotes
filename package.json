@@ -9,7 +9,8 @@
     "test:ingestion": "node --test tests/ingestion-foundation.test.js tests/ingestion-discovery.test.js tests/ingestion-pdf.test.js tests/ingestion-ai.test.js tests/ingestion-orchestration.test.js tests/ingestion-moderation.test.js",
     "ingest:validate": "node scripts/validate-candidate.js",
     "ingest:classify": "node scripts/classify-candidate.js",
-    "ingest:worker": "node scripts/ingestion-worker.js"
+    "ingest:worker": "node scripts/ingestion-worker.js",
+    "ingest:backfill": "node scripts/backfill-fingerprints.js"
   },
   "keywords": [],
   "author": "",
