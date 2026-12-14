@@ -59,7 +59,8 @@ const userSchema = new mongoose.Schema({
   },
   roles: {
     isModerator: { type: Boolean, default: false },
-    isDev: { type: Boolean, default: false }
+    isDev: { type: Boolean, default: false },
+    isAdmin: { type: Boolean, default: false }
   },
   resetOtp: { type: String },
   
