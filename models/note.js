@@ -89,11 +89,15 @@ const noteSchema = new mongoose.Schema({
     consentVersion: String,
     consentedAt: Date
   },
+  fingerprintError: String,
+  fingerprintRetryAt: Date,
   fingerprints: {
     fileHash: { type: String, match: /^[a-f0-9]{64}$/ },
     textHash: { type: String, match: /^[a-f0-9]{64}$/ },
     bytes: Number,
-    verifiedAt: Date
+    verifiedAt: Date,
+    scanState: {type:String,enum:['passed']},
+    duplicateDetected: Boolean
   },
   downloadCount: {
     type: Number,
