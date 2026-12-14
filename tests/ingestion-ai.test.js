@@ -75,3 +75,10 @@ test('retry delay respects bounded Retry-After and avoids excessive waits',()=>{
  assert.equal(groqRetryDelay({response:{status:503,headers:{'retry-after':'invalid'}}}),null);
  assert.equal(groqRetryDelay({code:'ERR_CANCELED'}),null);
 });
+
+test('unit labels require a complete whole number',()=>{
+ const decimal=input.sample.replaceAll('Unit 1:','Unit 1.5:');
+ assert.throws(()=>validateOutput(valid(),decimal),/AI_UNGROUNDED_UNIT/);
+ assert.equal(validateOutput(JSON.stringify({...output,unit:null}),decimal).unit,null);
+ assert.equal(validateOutput(valid(),input.sample).unit,1);
+});
