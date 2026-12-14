@@ -13,7 +13,7 @@ const worker = new Worker('aiDescriptionQueue', async job => {
     
     try {
         const note = await Note.findById(noteId).populate("subject");
-        if (!note || note.provenance?.origin === 'imported' || note.status === 'rejected') {
+        if (!note || note.provenance?.origin === 'imported' || note.status === 'rejected' || (process.env.INGESTION_COMMUNITY_FINGERPRINT_ENABLED==='true' && note.fingerprints?.scanState!=='passed')) {
             console.error(`Note ${noteId} not found in worker.`);
             return;
         }
@@ -23,6 +23,7 @@ const worker = new Worker('aiDescriptionQueue', async job => {
         const response = await axios.get(url.href, { responseType:'arraybuffer',timeout:15000,maxRedirects:0,maxContentLength:10*1024*1024,headers:{'Accept-Encoding':'identity'} });
         const pdfBuffer = Buffer.from(response.data);
         if(pdfBuffer.subarray(0,5).toString('ascii')!=='%PDF-')throw new Error('INVALID_PDF');
+        if(note.fingerprints?.fileHash&&require('node:crypto').createHash('sha256').update(pdfBuffer).digest('hex')!==note.fingerprints.fileHash)throw new Error('PDF_CHANGED');
 
         // 2. Extract Text using pdf-parse
         let extractedText = "";
