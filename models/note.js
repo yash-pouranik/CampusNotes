@@ -59,6 +59,7 @@ const noteSchema = new mongoose.Schema({
   },
   status: {type:String,enum:['pending','approved','rejected']},
   importCandidateId: {type:String,unique:true,sparse:true},
+  communityAssetKey: {type:String,unique:true,sparse:true},
   moderation: {
     reviewerId:{type:mongoose.Schema.Types.ObjectId,ref:'User'},
     reviewedAt:Date,reason:String,
