@@ -13,12 +13,14 @@ async function runDiscovery({queries,sources,adapters,quotaModel,claimQuery,rele
     // Reserve an exclusive short lease, not a cooldown. Only an actual provider attempt consumes cooldown.
     const token=await claimQuery(q);
     if(!token){counts.skippedCooldown++;continue;}
-    let quota;
+    let marked=false;
     try{
-      quota=await reserveQuota(quotaModel,q.provider,new Date(now()));
+      const quota=await reserveQuota(quotaModel,q.provider,new Date(now()));
       if(!quota.allowed){counts.quotaDenied++;stopped.add(q.provider);continue;}
-      if(now()>=deadline||!await markQueryAttempt(q,token)){counts.skippedCooldown++;continue;}
-    }finally{await releaseQuery(q,token);}
+      if(now()>=deadline){counts.skippedCooldown++;continue;}
+      marked=await markQueryAttempt(q,token);
+      if(!marked){counts.skippedCooldown++;continue;}
+    }finally{if(!marked)await releaseQuery(q,token);}
     counts.attempted++;
     let results;
     try {
