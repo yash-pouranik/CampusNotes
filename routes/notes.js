@@ -133,6 +133,11 @@ router.post("/upload", isLoggedIn, checkAccess, async (req, res) => {
       });
       await note.save();
       delete req.session.communityUploadIntent;
+      if(process.env.INGESTION_COMMUNITY_FINGERPRINT_ENABLED==='true'){
+        const {enqueueFingerprint}=require('../queues/contentIngestion.queue');
+        // Save succeeds even if Redis is unavailable; resumable backfill picks up missing hashes.
+        enqueueFingerprint(String(note._id)).catch(()=>console.warn('Community fingerprint dispatch failed'));
+      }
 
       try {
           const { addDescriptionJob } = require('../queues/description.queue');
@@ -623,6 +628,7 @@ router.post('/admin/verify-notes', reviewCsrf.requireReview, async (req,res) => 
         if(!current)throw new Error('REVIEW_STATE_CHANGED');
         if(isImported(current)&&!canReviewImport(req.user))throw new Error('ACCESS_DENIED');
         if(action==='accept'&&!current.fileUrl)throw new Error('FILE_MISSING');
+        if(action==='accept'&&process.env.INGESTION_COMMUNITY_FINGERPRINT_ENABLED==='true'&&!isImported(current)&&current.fingerprints?.scanState!=='passed')throw new Error('COMMUNITY_SCAN_REQUIRED');
         current.status=action==='accept'?'approved':'rejected';current.isVerified=action==='accept';
         current.moderation={reviewerId:req.user._id,reviewedAt:new Date(),reason:typeof req.body.reason==='string'?req.body.reason.trim().slice(0,500):undefined};
         await current.save({session});
