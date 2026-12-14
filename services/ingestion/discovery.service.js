@@ -70,11 +70,12 @@ async function discover({mode='dry-run',env=process.env}={}) {
     run=await Run.create({mode,status:'running',startedAt:new Date(),expiresAt:new Date(Date.now()+90*86400000)});
     const p=await plan({env});
     if(!p.tavilyEnabled&&!p.zenodoEnabled)throw new Error('NO_FREE_PROVIDER_ENABLED');
-    if(mode==='discover'&&await Candidate.countDocuments()>=5000)throw new Error('CANDIDATE_CAP_REACHED');
+    const capacity=mode==='discover'?Math.max(0,5000-await Candidate.countDocuments()):20;
+    if(!capacity)throw new Error('CANDIDATE_CAP_REACHED');
     const adapters={};
     if(p.tavilyEnabled)adapters.tavily=createTavilyAdapter({http:axios,apiKey:env.TAVILY_API_KEY});
     if(p.zenodoEnabled)adapters.zenodo=createZenodoAdapter({http:axios});
-    const result=await runDiscovery({queries:p.queries,sources:p.sources,adapters,quotaModel:Quota,claimQuery,existingUrls:await readExistingUrls(),saveCandidate,mode,deadline:Date.now()+10*60*1000});
+    const result=await runDiscovery({queries:p.queries,sources:p.sources,adapters,quotaModel:Quota,claimQuery,existingUrls:await readExistingUrls(),saveCandidate,mode,maxCandidates:Math.min(20,capacity),deadline:Date.now()+10*60*1000});
     const status=result.counts.failed||result.counts.quotaDenied?'partial':'completed';
     await Run.updateOne({_id:run._id},{$set:{status,finishedAt:new Date(),counters:result.counts,providerStops:result.providerStops}});
     return {runId:String(run._id),status,...result};
