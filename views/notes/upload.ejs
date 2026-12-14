@@ -415,7 +415,7 @@
       try {
         // Get signature
         const sigRes = await axios.get('/api/upload-signature');
-        const { signature, timestamp, cloudName, apiKey } = sigRes.data;
+        const { signature, timestamp, cloudName, apiKey, publicId, overwrite } = sigRes.data;
         const UPLOAD_URL = `https://api.cloudinary.com/v1_1/${cloudName}/raw/upload`;
   
         const file = fileInput.files[0];
@@ -424,7 +424,8 @@
         formData.append("api_key", apiKey);
         formData.append("timestamp", timestamp);
         formData.append("signature", signature);
-        formData.append("folder", "campusNotes");
+        formData.append("public_id", publicId);
+        formData.append("overwrite", overwrite);
   
         const cloudRes = await axios.post(UPLOAD_URL, formData, {
           headers: { "Content-Type": "multipart/form-data" },
@@ -445,7 +446,8 @@
           newSubject: form.newSubject ? form.newSubject.value : "",
           course: document.getElementById('courseInput').value,
           semester: document.getElementById('semesterInput').value,
-          fileUrl: uploadedFileUrl
+          fileUrl: uploadedFileUrl,
+          contributorConsent: document.getElementById("contributorConsent").checked
         };
   
         const saveNoteResponse = await axios.post('/upload', noteDetails);
