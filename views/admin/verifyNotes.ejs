@@ -131,6 +131,7 @@
                                 <p>Source: <%= note.provenance.sourceName %> · License: <%= note.provenance.licenseId %></p>
                                 <p>Author: <%= note.provenance.originalAuthor || 'Not specified' %></p>
                                 <p><%= note.description %></p>
+                                <% if (note.importCandidateId) { %><p><a class="underline" href="/admin/ingestion-review?id=<%= note.importCandidateId %>">Review or renew source rights</a></p><% } %>
                                 <p>Approval state: <%= note.moderation?.approvalState || 'Not requested' %> <%= note.moderation?.errorCode || '' %></p>
                               </div>
                             <% } %>
