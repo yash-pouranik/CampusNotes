@@ -2,6 +2,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const router = express.Router();
 const Note = require("../models/note");
+const {publicNotes}=require("../services/ingestion/noteVisibility");
 const User = require("../models/user");
 const Subject = require("../models/subject");
 const { isLoggedIn, isModerator } = require("../middlewares");
@@ -14,7 +15,7 @@ const Subscriber = require("../models/Subscriber");
 
 router.get("/notes/list", isLoggedIn, async (req, res) => {
     try {
-        const notes = await Note.find({}, "_id slug title").sort({ createdAt: -1 });
+        const notes = await Note.find(publicNotes(), "_id slug title").sort({ createdAt: -1 });
         res.json(notes);
     } catch (error) {
         console.error("Error fetching note list:", error);
@@ -26,8 +27,8 @@ router.get("/notes/list", isLoggedIn, async (req, res) => {
 router.post("/notes/:id/ask", isLoggedIn, async (req, res) => {
     try {
         const note = mongoose.Types.ObjectId.isValid(req.params.id) 
-            ? await Note.findById(req.params.id) 
-            : await Note.findOne({ slug: req.params.id });
+            ? await Note.findOne({_id:req.params.id,...publicNotes()}) 
+            : await Note.findOne({ slug: req.params.id,...publicNotes() });
 
         if (!note) {
             return res.status(404).json({ error: "Note not found." });
@@ -67,8 +68,8 @@ router.post("/notes/:id/ask", isLoggedIn, async (req, res) => {
 router.get("/notes/:id/check-pdf", async (req, res) => {
     try {
         const note = mongoose.Types.ObjectId.isValid(req.params.id) 
-            ? await Note.findById(req.params.id) 
-            : await Note.findOne({ slug: req.params.id });
+            ? await Note.findOne({_id:req.params.id,...publicNotes()}) 
+            : await Note.findOne({ slug: req.params.id,...publicNotes() });
 
         if (!note) {
             return res.status(404).json({ error: "Note not found." });
@@ -107,7 +108,7 @@ router.get("/notes/:sec", async (req, res) => {
             return res.status(403).send("You are not authorized.");
         }
 
-        const notes = await Note.find()
+        const notes = await Note.find(publicNotes()).select("title slug description subject uploadedBy course semester createdAt fileUrl downloadCount isVerified")
             .populate("uploadedBy", "username socialLinks");
 
         return res.json(notes);
