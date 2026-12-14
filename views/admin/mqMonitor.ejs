@@ -30,6 +30,7 @@
     <% if (operations) { %>
       <p>Worker configuration: <%= operations.enabled ? 'Enabled' : 'Disabled' %> · Scheduler configuration: <%= operations.scheduleEnabled ? 'Enabled' : 'Disabled' %></p>
       <p>Next scheduled job (UTC): <%= operations.nextAt || 'Not registered' %></p>
+      <p>Last completed discovery: <%= operations.lastSuccessfulRunAt ? new Date(operations.lastSuccessfulRunAt).toISOString() : 'None recorded' %></p>
       <p>Discovery: <%= operations.discoveryPaused ? 'Paused' : 'Not paused' %> · Processing: <%= operations.processingPaused ? 'Paused' : 'Not paused' %></p>
       <% operations.quota.forEach(q => { %><p><%= q.provider %>: <%= q.used %> / <%= q.limit %> monthly requests reserved</p><% }) %>
       <% if (mqCsrf) { %>
