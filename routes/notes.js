@@ -8,7 +8,7 @@ const {publicNotes,isPublic,isImported,canReview,canReviewImport,pendingNotes}=r
 const { publicAttribution } = require("../services/ingestion/provenance");
 const { isLoggedIn, isModerator, checkAccess } = require("../middlewares");
 const { sendVerificationMail } = require("../config/mailer");
-const { cloudinary, getNextAccount } = require("../config/cloud");
+const { cloudinary, getNextAccount, accounts } = require("../config/cloud");
 
 
 const { marked } = require('marked');
@@ -28,21 +28,14 @@ async function findNoteByIdentifier(identifier, populateQuery = "") {
   return await query;
 }
 
+const {issueIntent,verifyCommunityUpload}=require('../services/ingestion/communityUpload');
 router.get("/api/upload-signature", isLoggedIn, (req, res) => {
-  const account = getNextAccount();
-
-  const timestamp = Math.round(Date.now() / 1000);
-  const signature = cloudinary.utils.api_sign_request(
-    { timestamp, folder: "campusNotes" },
-    account.api_secret
-  );
-
-  res.json({
-    signature,
-    timestamp,
-    cloudName: account.cloud_name,
-    apiKey: account.api_key
-  });
+  res.set('Cache-Control','private, no-store');
+  try {
+    const result=issueIntent(req.user,getNextAccount());
+    req.session.communityUploadIntent=result.intent;
+    return res.json(result.payload);
+  }catch{return res.status(403).json({error:'Upload signature unavailable'});}
 });
 
 
@@ -96,12 +89,13 @@ router.get("/upload", isLoggedIn, async (req, res) => {
 
 router.post("/upload", isLoggedIn, checkAccess, async (req, res) => {
   try {
-    const { title, subject, course, visibility, newSubject, semester, fileUrl } = req.body;
+    const { title, subject, course, visibility, newSubject, semester, fileUrl, contributorConsent } = req.body;
 
     if (!fileUrl) {
       return res.status(400).json({ success: false, error: "File URL is missing." });
     }
 
+    const asset=await verifyCommunityUpload({user:req.user,intent:req.session.communityUploadIntent,fileUrl,consent:contributorConsent,accounts});
     let subjectId;
     if (subject === "other" && newSubject) {
       let created = await Subject.findOneAndUpdate(
@@ -130,12 +124,15 @@ router.post("/upload", isLoggedIn, checkAccess, async (req, res) => {
         subject: subjectId,
         course,
         semester,
-        fileUrl: fileUrl,
+        fileUrl: asset.fileUrl,
+        communityAssetKey: asset.assetKey,
         uploadedBy: req.user._id,
         status: "pending",
-        provenance: { origin: "user_upload", rightsStatus: "unknown" },
+        fingerprints: { bytes: asset.bytes },
+        provenance: { origin: "user_upload", rightsStatus: "verified", licenseId: "CampusNotes contributor permission v1", consentVersion: asset.consentVersion, consentedAt: asset.consentedAt },
       });
       await note.save();
+      delete req.session.communityUploadIntent;
 
       try {
           const { addDescriptionJob } = require('../queues/description.queue');
@@ -146,11 +143,12 @@ router.post("/upload", isLoggedIn, checkAccess, async (req, res) => {
 
       res.json({ success: true, redirectUrl: "/explore" });
     } else {
-      res.status(409).json({ success: false, error: `A note with this title already exists.${copied}` });
+      res.status(409).json({ success: false, error: "A note with this title already exists." });
     }
 
   } catch (err) {
-    console.error(err);
+    if(err?.code===11000)return res.status(409).json({success:false,error:"Note or upload already exists."});
+    if(typeof err?.code==="string"&&/^(UPLOAD_|CONTRIBUTOR_|CLOUD_)/.test(err.code))return res.status(400).json({success:false,error:"Upload could not be verified. Check permissions, PDF size and contributor consent, then retry."});
     res.status(500).json({ success: false, error: "Something went wrong while saving the note." });
   }
 });
