@@ -32,7 +32,7 @@ async function processCandidate(candidateId,{env=process.env}={}){
   let temp;
   const claimFilter={_id:candidateId,status:'processing',processingToken:token};
   try{
-    const source=authorizeCandidate(candidate,{approvedSources:env.INGESTION_APPROVED_FETCH_SOURCES});
+    const source=authorizeCandidate(candidate,{approvedSources:env.INGESTION_APPROVED_FETCH_SOURCES,disabledSources:env.INGESTION_DISABLED_SOURCES});
     temp=await fs.mkdtemp(path.join(os.tmpdir(),'cn-pdf-'));
     await fs.chmod(temp,0o700);
     const destination=path.join(temp,'source.pdf');
@@ -46,7 +46,7 @@ async function processCandidate(candidateId,{env=process.env}={}){
         const current=await Candidate.findOne({...claimFilter,processingLeaseUntil:{$gt:new Date()}}).session(session).lean();
         if(!current)throw fail('PROCESSING_LEASE_LOST');
         if(rightsSnapshot(current)!==rightsSnapshot(candidate))throw fail('RIGHTS_CHANGED');
-        authorizeCandidate(current,{approvedSources:env.INGESTION_APPROVED_FETCH_SOURCES});
+        authorizeCandidate(current,{approvedSources:env.INGESTION_APPROVED_FETCH_SOURCES,disabledSources:env.INGESTION_DISABLED_SOURCES});
         const conditions=[{'fingerprints.fileHash':hashes.fileHash}];
         if(hashes.textHash)conditions.push({'fingerprints.textHash':hashes.textHash});
         if(await Note.exists({$or:conditions}).session(session))throw fail('DUPLICATE_CONTENT');
