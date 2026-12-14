@@ -23,4 +23,7 @@ async function enqueueManual(mode,now=Date.now()){
  const jobId='manual-'+Math.floor(now/(15*60*1000));
  return discoveryQueue.add('discover',{mode,trigger:'manual'},{jobId,deduplication:{id:'academic-manual-discovery'}});
 }
-module.exports={DISCOVERY_QUEUE,PROCESSING_QUEUE,SCHEDULER_ID,INTERVAL_MS,discoveryQueue,processingQueue,configureQueues,enqueueProcessing,enqueueManual};
+async function enqueueApproval(noteId,token){
+ return processingQueue.add('approve-import',{noteId,token},{jobId:'approve-'+noteId+'-'+token});
+}
+module.exports={enqueueApproval,DISCOVERY_QUEUE,PROCESSING_QUEUE,SCHEDULER_ID,INTERVAL_MS,discoveryQueue,processingQueue,configureQueues,enqueueProcessing,enqueueManual};
