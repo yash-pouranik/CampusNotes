@@ -220,7 +220,7 @@ app.get("/sitemap.xml", async (req, res) => {
       { url: "/faq", priority: "0.6", changefreq: "monthly" }
     ];
 
-    const notes = await Note.find({ isVerified: { $ne: false } })
+    const notes = await Note.find(require('./services/ingestion/noteVisibility').publicNotes())
       .select("_id slug updatedAt createdAt")
       .limit(1000)
       .sort({ updatedAt: -1 });
