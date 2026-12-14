@@ -132,6 +132,7 @@ router.post("/upload", isLoggedIn, checkAccess, async (req, res) => {
         semester,
         fileUrl: fileUrl,
         uploadedBy: req.user._id,
+        status: "pending",
         provenance: { origin: "user_upload", rightsStatus: "unknown" },
       });
       await note.save();
