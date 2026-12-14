@@ -192,6 +192,10 @@
                 </div>
   
                 <!-- ACTION BUTTON -->
+                 <label for="contributorConsent" class="flex items-start gap-3 text-sm text-gray-300">
+                   <input type="checkbox" id="contributorConsent" name="contributorConsent" required class="mt-1">
+                   <span>I own this material or have permission to share it, and grant CampusNotes nonexclusive permission to host and share it for educational use. I retain copyright; existing licenses remain unchanged.</span>
+                 </label>
                 <button type="submit" class="w-full flex justify-center py-3.5 px-4 border border-transparent rounded-lg shadow-lg text-sm font-bold text-white bg-gradient-to-r from-primary to-orange-600 hover:from-primary-hover hover:to-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all transform hover:-translate-y-0.5 hover:shadow-primary/25">
                     Upload Note &rarr;
                 </button>
@@ -408,6 +412,10 @@
           return;
       }
       
+      if (!document.getElementById('contributorConsent')?.checked) {
+        showError('Please confirm contributor permission before uploading.');
+        return;
+      }
       // Initialize AbortController
       uploadController = new AbortController();
       showProgress();
