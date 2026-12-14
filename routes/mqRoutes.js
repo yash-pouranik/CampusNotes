@@ -33,7 +33,7 @@ router.get('/', async (req, res, next) => {
   catch (err) { next(err); }
 });
 router.get('/api', async (req, res, next) => {
-  try { res.json({...await monitor.snapshot(), aiUsage: await aiSummary()}); } catch (err) { next(err); }
+  try { res.json({...await monitor.snapshot(), aiUsage: await aiSummary(), operations: await operations.summary()}); } catch (err) { next(err); }
 });
 router.post('/control', async (req, res) => {
   if (!canControl(req.user)) return res.status(403).send('Access denied');
