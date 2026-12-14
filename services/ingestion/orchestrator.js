@@ -37,14 +37,22 @@ async function discoveryJob(job){
  });
 }
 async function processingJob(job){
+ if(job.name==='approve-import'){
+   return execute('processing',job,async()=>{
+     const {approveImport}=require('./importApproval.service');
+     const r=await approveImport(job.data?.noteId,job.data?.token);
+     return {status:r.status==='approved'?'completed':'skipped',counters:{approved:r.status==='approved'?1:0}};
+   });
+ }
  if(job.name!=='process'||!/^[a-f0-9]{64}$/.test(job.data?.runId||''))throw new Error('INVALID_PROCESSING_JOB');
  return execute('processing',job,async id=>{
    if(process.env.INGESTION_LOCAL_PROCESSOR_ENABLED!=='true'||process.env.INGESTION_SCANNER_ISOLATED_CONFIRMED!=='true'||process.env.INGESTION_PDF_VALIDATION_ENABLED!=='true'||process.env.INGESTION_AI_ENABLED!=='true'||process.env.INGESTION_AI_DATA_POLICY_CONFIRMED!=='true')return {status:'skipped'};
    // Only a locally configured, isolated scanner worker can execute these stages.
    const {processCandidate}=require('./pdfValidation.service');
    const {classifyValidated}=require('./classification.service');
+   const {createPendingNote}=require('./pendingNote.service');
    const now=new Date();
-   const eligible={rightsStatus:'verified','rightsReview.aiProcessingAllowed':true,'rightsReview.reviewedAt':{$gte:new Date(now-30*86400000),$lte:now},fileUrl:{$type:'string'},$and:[
+   const eligible={rightsStatus:'verified','rightsReview.aiProcessingAllowed':true,'curriculum.subjectId':{$exists:true},'rightsReview.reviewedAt':{$gte:new Date(now-30*86400000),$lte:now},fileUrl:{$type:'string'},$and:[
      {$or:[{nextProcessingAt:{$exists:false}},{nextProcessingAt:{$lte:now}}]},
      {$or:[
        {status:{$in:['discovered','review','failed']}},
@@ -52,12 +60,13 @@ async function processingJob(job){
        {status:'validated','validation.requiresManualTextReview':{$ne:true},$or:[
          {'classification.state':{$exists:false}},
          {'classification.state':{$in:['pending','deferred']}},
+         ...(process.env.INGESTION_PENDING_NOTES_ENABLED==='true'?[{'classification.state':'complete'}]:[]),
          {'classification.state':'processing','classification.leaseUntil':{$lte:now}}
        ]}
      ]}
    ]};
-   const candidates=await Candidate.find(eligible).select('_id status').sort({discoveredAt:1,_id:1}).limit(MAX_PROCESSING_CANDIDATES).lean();
-   const counts=await processBatch({candidates,runId:job.data.runId,validate:processCandidate,classify:classifyValidated,isPaused:()=>processingQueue.isPaused(),markAttempt:async c=>{
+   const candidates=await Candidate.find(eligible).select('_id status classification.state').sort({discoveredAt:1,_id:1}).limit(MAX_PROCESSING_CANDIDATES).lean();
+   const counts=await processBatch({candidates,runId:job.data.runId,validate:processCandidate,classify:classifyValidated,createPending:process.env.INGESTION_PENDING_NOTES_ENABLED==='true'?createPendingNote:undefined,isPaused:()=>processingQueue.isPaused(),markAttempt:async c=>{
      const result=await Candidate.updateOne({_id:c._id,...eligible},{$set:{nextProcessingAt:new Date(Date.now()+DEFER_MS)}});
      return result.modifiedCount===1;
    }});
