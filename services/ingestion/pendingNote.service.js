@@ -35,8 +35,15 @@ async function createPendingNote(candidateId,{env=process.env}={}){
      for(const key of fingerprintKeys(v)){
        if(!await Fingerprint.exists({_id:key._id,ownerType:'candidate',ownerId:candidateId}).session(session))throw fail('FINGERPRINT_OWNERSHIP_REQUIRED');
      }
-     const title=String(a.data.title||'').trim();
-     if(!title||title.length>180)throw fail('IMPORT_TITLE_INVALID');
+     const baseTitle=String(a.data.title||'').trim();
+     if(!baseTitle||baseTitle.length>180)throw fail('IMPORT_TITLE_INVALID');
+     let title=baseTitle;
+     // Preserve the readable title when available; deterministic suffixes distinguish distinct PDFs.
+     for(let i=0;await Note.exists({title}).session(session);i++){
+       if(i>=10)throw fail('IMPORT_TITLE_COLLISION');
+       const suffix=' ['+candidateId.slice(0,16)+(i?'-'+i:'')+']';
+       title=baseTitle.slice(0,180-suffix.length)+suffix;
+     }
      const slug=createNoteSlug(title,m.course,m.semester)+'-'+candidateId.slice(0,12);
      const [note]=await Note.create([{title,slug,description:a.data.description,subject:m.subjectId,course:m.course,semester:m.semester,uploadedBy:env.INGESTION_SERVICE_USER_ID,status:'pending',isVerified:false,importCandidateId:candidateId,
        provenance:{origin:'imported',rightsStatus:'verified',originalTitle:c.title,originalAuthor:c.originalAuthor,sourceName:c.sourceName,sourcePageUrl:c.sourcePageUrl,originalFileUrl:c.fileUrl,licenseId:r.licenseId,licenseUrl:r.licenseUrl,licenseEvidenceUrl:r.evidenceUrl,checkedAt:r.reviewedAt},
