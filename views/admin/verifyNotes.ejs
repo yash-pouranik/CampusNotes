@@ -67,7 +67,7 @@
                     </span>
                     Verify Notes
                 </h2>
-                <p class="mt-2 text-sm text-gray-500">Review pending submissions from students.</p>
+                <p class="mt-2 text-sm text-gray-500">Review pending student submissions and imported resources.</p>
             </div>
             <div class="bg-surface-dark-lighter px-4 py-2 rounded-lg border border-border-dark flex items-center gap-2">
                  <span class="w-2.5 h-2.5 rounded-full bg-yellow-500 animate-pulse"></span>
@@ -76,6 +76,7 @@
             </div>
         </div>
   
+        <% if (canReviewImports) { %><a href="/admin/ingestion-review" class="underline">Review discovered resources and licenses</a><% } %>
         <!-- GRID -->
         <% if (unverifiedNotes.length === 0) { %>
             <!-- EMPTY STATE -->
@@ -106,9 +107,9 @@
                                      <span class="text-xs text-gray-500"><%= note.createdAt ? new Date(note.createdAt).toLocaleDateString() : 'Just now' %></span>
                                  </div>
                              </div>
-                             <a href="/notes/<%= note._id %>" target="_blank" class="p-2 hover:bg-white/10 rounded-lg text-primary transition-colors tooltip" title="Preview Note">
+                             <% if (previewUrls[String(note._id)]) { %><a href="<%= previewUrls[String(note._id)] %>" target="_blank" rel="noopener noreferrer" class="p-2 hover:bg-white/10 rounded-lg text-primary transition-colors tooltip" title="Preview Note">
                                  <span class="material-icons-outlined text-lg">open_in_new</span>
-                             </a>
+                             </a><% } %>
                         </div>
   
                         <!-- CARD BODY -->
@@ -125,6 +126,14 @@
                                 </div>
                             </div>
                             
+                            <% if (note.provenance?.origin === 'imported') { %>
+                              <div class="text-sm space-y-1"><p class="font-bold">Automated import · <%= Math.round((note.fingerprints?.bytes || 0)/1024) %> KiB</p>
+                                <p>Source: <%= note.provenance.sourceName %> · License: <%= note.provenance.licenseId %></p>
+                                <p>Author: <%= note.provenance.originalAuthor || 'Not specified' %></p>
+                                <p><%= note.description %></p>
+                                <p>Approval state: <%= note.moderation?.approvalState || 'Not requested' %> <%= note.moderation?.errorCode || '' %></p>
+                              </div>
+                            <% } %>
                             <div class="text-sm text-gray-400 bg-surface-dark-lighter p-3 rounded-lg border border-border-dark/50">
                                 <div class="flex justify-between mb-1">
                                     <span>Course:</span>
@@ -141,19 +150,22 @@
                         <div class="p-4 border-t border-border-dark bg-surface-dark-lighter/20 flex gap-3">
                             <!-- REJECT FORM -->
                             <form action="/admin/verify-notes" method="POST" class="flex-1">
+                                <input type="hidden" name="_csrf" value="<%= reviewCsrf %>">
                                 <input type="hidden" name="noteId" value="<%= note._id %>">
                                 <input type="hidden" name="action" value="reject">
-                                <button type="submit" class="w-full py-2.5 rounded-lg border border-red-500/30 text-red-400 hover:bg-red-500/10 hover:text-red-300 font-medium text-sm transition-all flex items-center justify-center gap-2">
+                                <% if (['queued','processing','reconcile'].includes(note.moderation?.approvalState)) { %><p class="text-xs">Approval in progress or reconciliation required.</p><% } %>
+                                <button type="submit" <%= ['queued','processing','reconcile'].includes(note.moderation?.approvalState) ? 'disabled' : '' %> class="w-full py-2.5 rounded-lg border border-red-500/30 text-red-400 hover:bg-red-500/10 hover:text-red-300 font-medium text-sm transition-all flex items-center justify-center gap-2">
                                     <span class="material-icons-outlined text-base">close</span> Reject
                                 </button>
                             </form>
   
                             <!-- ACCEPT FORM -->
                             <form action="/admin/verify-notes" method="POST" class="flex-1">
+                                <input type="hidden" name="_csrf" value="<%= reviewCsrf %>">
                                 <input type="hidden" name="noteId" value="<%= note._id %>">
                                 <input type="hidden" name="action" value="accept">
-                                <button type="submit" class="w-full py-2.5 rounded-lg bg-green-600 hover:bg-green-500 text-white font-bold text-sm shadow-lg shadow-green-900/20 transition-all flex items-center justify-center gap-2 transform hover:-translate-y-0.5">
-                                    <span class="material-icons-outlined text-base">check</span> Accept
+                                <button type="submit" <%= ['processing','reconcile'].includes(note.moderation?.approvalState) ? 'disabled' : '' %> class="w-full py-2.5 rounded-lg bg-green-600 hover:bg-green-500 text-white font-bold text-sm shadow-lg shadow-green-900/20 transition-all flex items-center justify-center gap-2 transform hover:-translate-y-0.5">
+                                    <span class="material-icons-outlined text-base">check</span> <%= note.moderation?.approvalState==='queued' ? 'Requeue approval' : 'Accept' %>
                                 </button>
                             </form>
                         </div>
