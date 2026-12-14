@@ -30,7 +30,7 @@ async function execute(queue,job,work){
 async function discoveryJob(job){
  if(job.name!=='discover'||!['discover','dry-run'].includes(job.data?.mode))throw new Error('INVALID_INGESTION_JOB');
  return execute('discovery',job,async id=>{
-   if(process.env.INGESTION_DISCOVERY_ENABLED!=='true')return {status:'skipped'};
+   if(process.env.INGESTION_DISCOVERY_ENABLED!=='true'||(job.data.trigger==='scheduled'&&process.env.INGESTION_SCHEDULER_ENABLED!=='true'))return {status:'skipped'};
    const r=await discover({mode:job.data.mode});
    if(job.data.mode==='discover'&&process.env.INGESTION_PROCESSING_QUEUE_ENABLED==='true'&&!await discoveryQueue.isPaused())await enqueueProcessing(id);
    return {status:r.status,counters:r.counts};
@@ -39,7 +39,7 @@ async function discoveryJob(job){
 async function processingJob(job){
  if(job.name!=='process'||!/^[a-f0-9]{64}$/.test(job.data?.runId||''))throw new Error('INVALID_PROCESSING_JOB');
  return execute('processing',job,async id=>{
-   if(process.env.INGESTION_LOCAL_PROCESSOR_ENABLED!=='true'||process.env.INGESTION_PDF_VALIDATION_ENABLED!=='true'||process.env.INGESTION_AI_ENABLED!=='true'||process.env.INGESTION_AI_DATA_POLICY_CONFIRMED!=='true')return {status:'skipped'};
+   if(process.env.INGESTION_LOCAL_PROCESSOR_ENABLED!=='true'||process.env.INGESTION_SCANNER_ISOLATED_CONFIRMED!=='true'||process.env.INGESTION_PDF_VALIDATION_ENABLED!=='true'||process.env.INGESTION_AI_ENABLED!=='true'||process.env.INGESTION_AI_DATA_POLICY_CONFIRMED!=='true')return {status:'skipped'};
    // Only a locally configured, isolated scanner worker can execute these stages.
    const {processCandidate}=require('./pdfValidation.service');
    const {classifyValidated}=require('./classification.service');
