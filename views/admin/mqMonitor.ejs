@@ -12,5 +12,18 @@
       </tbody>
     </table>
   </div>
+  <section class="mt-8 rounded-xl border border-gray-700 p-4">
+    <h2 class="text-xl font-bold">Ingestion AI usage</h2>
+    <p class="text-sm text-gray-400">Separate ingestion budget; Campus AI chat usage is not included. Token counts are provider-reported, not invoice data.</p>
+    <% if (aiUsage) { %>
+      <p class="mt-3"><%= aiUsage.month %> (UTC): <strong><%= aiUsage.used %> / <%= aiUsage.limit %></strong> reserved attempts</p>
+      <div class="overflow-x-auto mt-3">
+        <table class="w-full text-sm text-left">
+          <thead><tr><th>Provider</th><th>Attempts</th><th>Successful</th><th>Input</th><th>Output</th><th>Reasoning</th><th>Reported total</th><th>Unknown usage</th></tr></thead>
+          <tbody><% aiUsage.providers.forEach(row => { %><tr class="border-t border-gray-700"><td class="p-2"><%= row.provider %></td><td><%= row.attempts %></td><td><%= row.success %></td><td><%= row.input %></td><td><%= row.output %></td><td><%= row.reasoning %></td><td><%= row.total %></td><td><%= row.unknownUsage %></td></tr><% }) %></tbody>
+        </table>
+      </div>
+    <% } else { %><p class="mt-2">Usage unavailable.</p><% } %>
+  </section>
   <p class="text-sm text-gray-400 mt-4">Ingestion scheduling and privileged queue actions are not enabled in Phase 1. Job payloads and error traces are intentionally excluded.</p>
 </main>
