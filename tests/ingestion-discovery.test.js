@@ -92,3 +92,9 @@ test('quota denial releases claim without marking cooldown or calling provider',
  const r=await runDiscovery({queries:[query],sources:SOURCES,quotaModel:{findOneAndUpdate:async()=>null},claimQuery:async()=>{events.push('claim');return 'token';},releaseQuery:async(q,t)=>{assert.equal(t,'token');events.push('release');},markQueryAttempt:async()=>{events.push('cooldown');return true;},existingUrls:{documents:new Set(),pages:new Set()},adapters:{tavily:async()=>{events.push('provider');return [];}},saveCandidate:async()=>true,wait:async()=>{}});
  assert.equal(r.counts.quotaDenied,1);assert.deepEqual(events,['claim','release']);
 });
+
+test('terminal search failure stops even another provider and reports safe code',async()=>{
+ let second=0;
+ const result=await runDiscovery({queries:[query,{...query,key:'second',provider:'zenodo'}],sources:SOURCES,adapters:{tavily:async()=>{throw {response:{status:503}};},zenodo:async()=>{second++;return [];}},quotaModel:quotaModel(),claimQuery:async()=>true,releaseQuery:async()=>{},markQueryAttempt:async()=>true,existingUrls:{documents:new Set(),pages:new Set()},saveCandidate:async()=>true,wait:async()=>{}});
+ assert.equal(second,0);assert.equal(result.counts.failed,1);assert.deepEqual(result.issues,[{stage:'search_tavily',code:'SEARCH_PROVIDER_ERROR'}]);
+});
