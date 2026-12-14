@@ -37,6 +37,14 @@ async function discoveryJob(job){
  });
 }
 async function processingJob(job){
+ if(job.name==='fingerprint-community'){
+   if(!/^[a-f0-9]{24}$/.test(job.data?.noteId||''))throw new Error('INVALID_NOTE_ID');
+   return execute('processing',job,async()=>{
+     const {fingerprintNote}=require('./communityFingerprint.service');
+     const r=await fingerprintNote(job.data.noteId);
+     return {status:'completed',counters:{fingerprinted:r.status==='fingerprinted'?1:0,duplicates:r.status==='duplicate'?1:0}};
+   });
+ }
  if(job.name==='approve-import'){
    return execute('processing',job,async()=>{
      const {approveImport}=require('./importApproval.service');
