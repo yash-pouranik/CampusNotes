@@ -35,6 +35,7 @@ const schema=new mongoose.Schema({
     }
   },
   processingToken:String, processingLeaseUntil:Date,
+  nextProcessingAt:Date,
   validationError:String,
   discoveredAt:{type:Date,required:true}
 },{timestamps:true});
