@@ -9,20 +9,21 @@ function executionId(queue,jobId){return createHash('sha256').update(queue+'|'+S
 async function execute(queue,job,work){
  const id=executionId(queue,job.id);
  try{
-   await Execution.create({_id:id,queue,jobId:String(job.id),runId:id,mode:job.data?.mode,status:'running',startedAt:new Date(),expiresAt:new Date(Date.now()+90*86400000)});
+   await Execution.create({_id:id,queue,jobId:String(job.id),runId:id,mode:job.data?.mode,jobName:['discover','process','fingerprint-community','approve-import'].includes(job.name)?job.name:'unknown',status:'running',startedAt:new Date(),expiresAt:new Date(Date.now()+90*86400000)});
  }catch(e){
    if(e?.code!==11000)throw e;
    // At-least-once delivery: never repeat an uncertain external request batch.
    // Durable candidate state is picked up by a later sweep.
-   await Execution.updateOne({_id:id,status:'running'},{$set:{status:'interrupted',finishedAt:new Date(),errorCode:'REDELIVERED_JOB'}});
+   await Execution.updateOne({_id:id,status:'running'},{$set:{status:'interrupted',finishedAt:new Date(),errorCode:'REDELIVERED_JOB',issues:[{stage:'worker',code:'REDELIVERED_JOB',at:new Date()}]}});
    return {status:'already_recorded'};
  }
  try{
    const result=await work(id);
-   await Execution.updateOne({_id:id,status:'running'},{$set:{status:result.status,finishedAt:new Date(),counters:result.counters||{}}});
+   const issues=(result.issues||[]).slice(0,10).map(i=>({stage:i.stage,code:i.code,at:new Date()}));
+   await Execution.updateOne({_id:id,status:'running'},{$set:{status:result.status,finishedAt:new Date(),counters:result.counters||{},issues,...(issues.length?{errorCode:issues[0].code}:{})}});
    return {status:result.status,counters:result.counters||{}};
  }catch(e){
-   await Execution.updateOne({_id:id,status:'running'},{$set:{status:'failed',finishedAt:new Date(),errorCode:safeError(e)}});
+   await Execution.updateOne({_id:id,status:'running'},{$set:{status:'failed',finishedAt:new Date(),errorCode:safeError(e),issues:[{stage:job.name==='fingerprint-community'?'community_fingerprint':job.name==='approve-import'?'import_approval':queue,code:safeError(e),at:new Date()}]}});
    // No URLs, provider payloads or PDF text in Redis failedReason.
    throw new Error('INGESTION_STAGE_FAILED');
  }
@@ -32,8 +33,8 @@ async function discoveryJob(job){
  return execute('discovery',job,async id=>{
    if(process.env.INGESTION_DISCOVERY_ENABLED!=='true'||(job.data.trigger==='scheduled'&&process.env.INGESTION_SCHEDULER_ENABLED!=='true'))return {status:'skipped'};
    const r=await discover({mode:job.data.mode});
-   if(job.data.mode==='discover'&&process.env.INGESTION_PROCESSING_QUEUE_ENABLED==='true'&&!await discoveryQueue.isPaused())await enqueueProcessing(id);
-   return {status:r.status,counters:r.counts};
+   if(r.status==='completed'&&job.data.mode==='discover'&&process.env.INGESTION_PROCESSING_QUEUE_ENABLED==='true'&&!await discoveryQueue.isPaused())await enqueueProcessing(id);
+   return {status:r.status,counters:r.counts,issues:r.issues};
  });
 }
 async function processingJob(job){
@@ -74,11 +75,12 @@ async function processingJob(job){
      ]}
    ]};
    const candidates=await Candidate.find(eligible).select('_id status classification.state').sort({discoveredAt:1,_id:1}).limit(MAX_PROCESSING_CANDIDATES).lean();
-   const counts=await processBatch({candidates,runId:job.data.runId,validate:processCandidate,classify:classifyValidated,createPending:process.env.INGESTION_PENDING_NOTES_ENABLED==='true'?createPendingNote:undefined,isPaused:()=>processingQueue.isPaused(),markAttempt:async c=>{
+   const issues=[];
+   const counts=await processBatch({candidates,onIssue:i=>issues.push(i),runId:job.data.runId,validate:processCandidate,classify:classifyValidated,createPending:process.env.INGESTION_PENDING_NOTES_ENABLED==='true'?createPendingNote:undefined,isPaused:()=>processingQueue.isPaused(),markAttempt:async c=>{
      const result=await Candidate.updateOne({_id:c._id,...eligible},{$set:{nextProcessingAt:new Date(Date.now()+DEFER_MS)}});
      return result.modifiedCount===1;
    }});
-   return {status:counts.failed||counts.deferred?'partial':'completed',counters:counts};
+   return {status:counts.failed||counts.deferred?'partial':'completed',counters:counts,issues};
  });
 }
 module.exports={discoveryJob,processingJob,executionId};
