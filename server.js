@@ -108,6 +108,7 @@ const chatRoutes = require("./routes/chat");
 
 
 app.use('/', notesRoutes); 
+app.use('/dashboard/mq', require('./routes/mqRoutes'));
 app.use('/dashboard', dash);
 app.use('/api', apiR);
 app.use('/', authRoutes);
