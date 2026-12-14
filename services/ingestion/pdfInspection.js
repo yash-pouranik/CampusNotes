@@ -32,6 +32,7 @@ async function inspectPdf(path,{run=command}={}){
   if(pageCount<1||pageCount>500)throw fail('PDF_PAGE_LIMIT');
   const output=await run('pdftotext',['-enc','UTF-8','-layout','-nopgbrk',path,'-'],{timeout:20000,maxBuffer:2*1024*1024});
   const text=String(output.stdout||'');
-  return {pageCount,textHash:textFingerprint(text),textSample:text.slice(0,10000),requiresManualTextReview:!textFingerprint(text)};
+  const textHash=textFingerprint(text);
+  return {pageCount,textHash,textSample:text.slice(0,10000),requiresManualTextReview:!textHash};
 }
 module.exports={textFingerprint,containsActiveContent,inspectPdf};
