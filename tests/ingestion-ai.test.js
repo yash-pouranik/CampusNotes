@@ -3,7 +3,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const {prepareInput,validateOutput}=require('../services/ingestion/academicClassification');
 const {createProviders,MODELS}=require('../services/ingestion/academicProviders');
-const {classifyWithFallback}=require('../services/ingestion/classificationRunner');
+const {classifyWithFallback,groqRetryDelay}=require('../services/ingestion/classificationRunner');
 const text=('Unit 1: Network protocols and packet routing. Network protocols define communication rules. ').repeat(20);
 const input=prepareInput({subjectHint:'Computer Networks',validation:{fileHash:'a'.repeat(64)}},text);
 const output={title:'Network protocols',description:'The excerpt describes network protocols and packet routing.',topics:['Network protocols','packet routing'],resourceType:'lecture_notes',language:'English',relevanceScore:0.95,confidence:0.9,unit:1,evidence:['Network protocols define communication rules.']};
@@ -44,4 +44,34 @@ test('primary success avoids unnecessary fallback',async()=>{
  let fallback=0;
  const r=await classifyWithFallback({input,runId:'run',reserve:async p=>p,finish:async()=>{},providers:{groq:async()=>({raw:valid(),usage:{total:150}}),gemini:async()=>{fallback++;}}});
  assert.equal(r.provider,'groq');assert.equal(fallback,0);
+});
+
+test('transient Groq failure retries once after five seconds with separate reservation',async()=>{
+ const events=[];let calls=0;
+ const r=await classifyWithFallback({input,runId:'r',reserve:async(p,id)=>{assert.equal(id,'r');events.push('reserve:'+p);return String(events.length);},finish:async(id,out)=>events.push(out.status),wait:async ms=>events.push('wait:'+ms),providers:{groq:async()=>{if(++calls===1)throw {code:'ECONNRESET'};return {raw:valid(),usage:{total:150}};},gemini:async()=>assert.fail('unexpected fallback')}});
+ assert.equal(r.provider,'groq');assert.deepEqual(events,['reserve:groq','error','wait:5000','reserve:groq','success']);
+});
+test('two transient Groq failures fall back once to Gemini',async()=>{
+ const reserved=[],waits=[];let calls=0;
+ const r=await classifyWithFallback({input,runId:'r',reserve:async p=>{reserved.push(p);return String(reserved.length);},finish:async()=>{},wait:async ms=>waits.push(ms),providers:{groq:async()=>{calls++;throw {response:{status:503}};},gemini:async()=>({raw:valid()})}});
+ assert.equal(r.provider,'gemini');assert.equal(calls,2);assert.deepEqual(reserved,['groq','groq','gemini']);assert.deepEqual(waits,[5000]);
+});
+test('retry cannot bypass exhausted attempt budget',async()=>{
+ let reserved=0,calls=0,fallback=0;
+ await assert.rejects(classifyWithFallback({input,runId:'r',reserve:async()=>++reserved===1?'first':null,finish:async()=>{},wait:async()=>{},providers:{groq:async()=>{calls++;throw {code:'ETIMEDOUT'};},gemini:async()=>{fallback++;}}}),/AI_BUDGET_EXHAUSTED/);
+ assert.equal(calls,1);assert.equal(fallback,0);
+});
+test('permanent errors and rate limits do not retry Groq',async()=>{
+ for(const status of [400,401,402,403,404,422,429]){
+  const providersCalled=[];
+  const r=await classifyWithFallback({input,runId:'r',reserve:async p=>p,finish:async()=>{},wait:async()=>assert.fail('unexpected retry delay'),providers:{groq:async()=>{providersCalled.push('groq');throw {response:{status}};},gemini:async()=>{providersCalled.push('gemini');return {raw:valid()};}}});
+  assert.equal(r.provider,'gemini');assert.deepEqual(providersCalled,['groq','gemini']);
+ }
+});
+test('retry delay respects bounded Retry-After and avoids excessive waits',()=>{
+ assert.equal(groqRetryDelay({response:{status:503,headers:{'retry-after':'3'}}}),5000);
+ assert.equal(groqRetryDelay({response:{status:503,headers:{'retry-after':'60'}}}),null);
+ assert.equal(groqRetryDelay({response:{status:429,headers:{'retry-after':'1'}}}),null);
+ assert.equal(groqRetryDelay({response:{status:503,headers:{'retry-after':'invalid'}}}),null);
+ assert.equal(groqRetryDelay({code:'ERR_CANCELED'}),null);
 });
