@@ -25,7 +25,11 @@ function checkedUrl(value,source){
   return u;
 }
 async function resolvePinned(host,lookup=dns.lookup){
-  const results=await lookup(host,{all:true,family:4,verbatim:true});
+  let timer;
+  const results=await Promise.race([
+    Promise.resolve().then(()=>lookup(host,{all:true,family:4,verbatim:true})),
+    new Promise((_,reject)=>{timer=setTimeout(()=>reject(fail('DNS_TIMEOUT')),5000);})
+  ]).finally(()=>clearTimeout(timer));
   if(!Array.isArray(results)||!results.length||results.some(r=>!publicIPv4(r.address)))throw fail('UNSAFE_DNS');
   return results[0].address;
 }
