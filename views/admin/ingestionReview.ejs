@@ -1,0 +1,26 @@
+<main class="max-w-6xl mx-auto p-6 text-gray-200">
+<h1 class="text-2xl font-bold">Imported resource review</h1>
+<p class="text-sm text-gray-400">Private candidate records. Verify item-level rights, source policy and actual academic mapping. This is not final publication approval.</p>
+<a class="underline" href="/admin/verify-notes">Pending notes</a>
+<% candidates.forEach(c=>{ %>
+<section class="my-5 border border-gray-700 rounded-lg p-4">
+<h2 class="font-semibold"><%= c.title %></h2><p><%= c.sourceName %> · <%= c.status %> · <%= c.rightsStatus %></p>
+<p>Source: <a class="underline break-all" href="<%= c.sourcePageUrl %>" target="_blank" rel="noopener noreferrer"><%= c.sourcePageUrl %></a></p>
+<p>Suggested subject: <%= c.subjectHint %> · License hint (unverified): <%= c.licenseHint || 'Unknown' %></p>
+<form action="/admin/ingestion-review" method="POST" class="grid gap-2 mt-3">
+<input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= c._id %>">
+<label>Direct PDF URL (approved host)<input class="block w-full bg-gray-900 border p-2" name="fileUrl" value="<%= c.fileUrl || '' %>" required></label>
+<label>Original author<input class="block w-full bg-gray-900 border p-2" name="author" value="<%= c.originalAuthor || '' %>"></label>
+<label>Verified license<select class="bg-gray-900 border p-2" name="licenseId" required><% licenses.forEach(l=>{ %><option <%= c.rightsReview?.licenseId===l?'selected':'' %>><%= l %></option><% }) %></select></label>
+<label>Item-level evidence URL<input class="block w-full bg-gray-900 border p-2" name="evidenceUrl" type="url" required value="<%= c.rightsReview?.evidenceUrl || '' %>"></label>
+<label>Evidence excerpt<textarea class="block w-full bg-gray-900 border p-2" name="evidenceExcerpt" maxlength="2000" required><%= c.rightsReview?.evidenceExcerpt || '' %></textarea></label>
+<label>Subject<select name="subjectId" class="bg-gray-900 border p-2"><% subjects.forEach(s=>{ %><option value="<%= s._id %>" <%= String(c.curriculum?.subjectId||c.subjectId)===String(s._id)?'selected':'' %>><%= s.name %></option><% }) %></select></label>
+<label>Course<select name="course" class="bg-gray-900 border p-2"><% courses.forEach(x=>{ %><option <%= c.curriculum?.course===x?'selected':'' %>><%= x %></option><% }) %></select></label>
+<label>Semester<select name="semester" class="bg-gray-900 border p-2"><% semesters.forEach(x=>{ %><option <%= c.curriculum?.semester===x?'selected':'' %>><%= x %></option><% }) %></select></label>
+<label><input type="checkbox" name="permission" value="yes" required> I checked source terms and item-specific redistribution permission.</label>
+<label><input type="checkbox" name="aiPermission" value="yes" required> Public licensed excerpt is permitted for configured AI processing.</label>
+<button class="border rounded p-2" name="action" value="review">Save review for processing</button>
+</form>
+<form action="/admin/ingestion-review" method="POST" class="mt-2"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= c._id %>"><button class="border rounded p-2 text-red-400" name="action" value="reject">Reject candidate</button></form>
+</section><% }) %>
+</main>
