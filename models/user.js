@@ -70,6 +70,7 @@ const userSchema = new mongoose.Schema({
     linkedin: { type: String, default: null },
     github: { type: String, default: null }
   },
+  isServiceAccount: { type: Boolean, default: false },
   isBlocked: { type: Boolean, default: false },
   source: { type: String, default: "Direct" }
 }, {
