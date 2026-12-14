@@ -1,6 +1,7 @@
 require('dotenv').config();
 const { Worker } = require('bullmq');
 const axios = require('axios');
+const { cloudUrl } = require('../services/ingestion/communityFingerprintCore');
 const pdf = require('pdf-parse');
 const Note = require("../models/note");
 const aiService = require("../services/ai");
@@ -12,15 +13,16 @@ const worker = new Worker('aiDescriptionQueue', async job => {
     
     try {
         const note = await Note.findById(noteId).populate("subject");
-        if (!note) {
+        if (!note || note.provenance?.origin === 'imported' || note.status === 'rejected') {
             console.error(`Note ${noteId} not found in worker.`);
             return;
         }
 
         // 1. Download the PDF buffer
-        console.log(`Downloading PDF to extract text: ${note.fileUrl}`);
-        const response = await axios.get(note.fileUrl, { responseType: 'arraybuffer' });
+        const url=cloudUrl(note.fileUrl,[process.env.CLOUD1_NAME,process.env.CLOUD2_NAME,process.env.CLOUD3_NAME,process.env.CLOUD_NAME].filter(Boolean));
+        const response = await axios.get(url.href, { responseType:'arraybuffer',timeout:15000,maxRedirects:0,maxContentLength:10*1024*1024,headers:{'Accept-Encoding':'identity'} });
         const pdfBuffer = Buffer.from(response.data);
+        if(pdfBuffer.subarray(0,5).toString('ascii')!=='%PDF-')throw new Error('INVALID_PDF');
 
         // 2. Extract Text using pdf-parse
         let extractedText = "";
