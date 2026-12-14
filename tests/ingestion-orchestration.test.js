@@ -1,0 +1,38 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {processBatch}=require('../services/ingestion/orchestrationCore');
+const {canControl,csrfToken,validCsrf,performAction}=require('../services/ingestion/mqControls');
+test('processing is bounded and skips validation for already validated candidate',async()=>{
+ const calls=[];
+ const counts=await processBatch({candidates:[{_id:'a',status:'validated'},{_id:'b',status:'discovered'},{_id:'c'}],runId:'r',markAttempt:async()=>true,validate:async id=>calls.push('validate:'+id),classify:async id=>calls.push('classify:'+id)});
+ assert.deepEqual(calls,['classify:a','validate:b','classify:b']);assert.equal(counts.classified,2);
+});
+test('duplicate skips AI; quota exhaustion stops batch',async()=>{
+ let ai=0;
+ const counts=await processBatch({candidates:[{_id:'a'},{_id:'b',status:'validated'}],runId:'r',markAttempt:async()=>true,validate:async()=>{throw {code:'DUPLICATE_CONTENT'};},classify:async()=>{ai++;throw {code:'AI_BUDGET_EXHAUSTED'};}});
+ assert.equal(ai,1);assert.equal(counts.duplicates,1);assert.equal(counts.deferred,1);
+});
+test('pause prevents new stage after validation',async()=>{
+ let paused=false,ai=0;
+ const counts=await processBatch({candidates:[{_id:'a'}],runId:'r',markAttempt:async()=>true,validate:async()=>{paused=true;},classify:async()=>{ai++;},isPaused:async()=>paused});
+ assert.equal(ai,0);assert.equal(counts.deferred,1);
+});
+test('Dev-only control and session CSRF',()=>{
+ assert.equal(canControl({roles:{isAdmin:true}}),false);
+ assert.equal(canControl({roles:{isDev:true},isBlocked:true}),false);
+ const req={user:{roles:{isDev:true}},session:{},body:{}};
+ req.body._csrf=csrfToken(req);assert.equal(validCsrf(req),true);
+ req.body._csrf='a'.repeat(63);assert.equal(validCsrf(req),false);
+ assert.equal(csrfToken({user:{roles:{isAdmin:true}},session:{}}),null);
+});
+test('pause both queues; disabled/paused guard; retry is a new bounded discovery',async()=>{
+ const calls=[];let paused=false;
+ const d={pause:async()=>{paused=true;calls.push('pause:d');},resume:async()=>{paused=false;calls.push('resume:d');},isPaused:async()=>paused};
+ const p={pause:async()=>calls.push('pause:p'),resume:async()=>calls.push('resume:p')};
+ const args={discoveryQueue:d,processingQueue:p,enabled:true,enqueueManual:async mode=>calls.push(mode),latestFailed:async()=>({mode:'discover'})};
+ await performAction('pause',args);await assert.rejects(performAction('discover',args),/INGESTION_PAUSED/);
+ await performAction('resume',args);await performAction('retry',args);
+ assert.deepEqual(calls,['pause:d','pause:p','resume:p','resume:d','discover']);
+ await assert.rejects(performAction('discover',{...args,enabled:false}),/INGESTION_DISABLED/);
+});
