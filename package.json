@@ -6,8 +6,9 @@
     "start": "node server.js",
     "test": "echo \"Error: no test specified\" && exit 1",
     "ingest:content": "node scripts/discover-content.js",
-    "test:ingestion": "node --test tests/ingestion-foundation.test.js tests/ingestion-discovery.test.js tests/ingestion-pdf.test.js",
-    "ingest:validate": "node scripts/validate-candidate.js"
+    "test:ingestion": "node --test tests/ingestion-foundation.test.js tests/ingestion-discovery.test.js tests/ingestion-pdf.test.js tests/ingestion-ai.test.js",
+    "ingest:validate": "node scripts/validate-candidate.js",
+    "ingest:classify": "node scripts/classify-candidate.js"
   },
   "keywords": [],
   "author": "",
