@@ -32,26 +32,37 @@ async function acquire(owner) {
   } catch(err){if(err?.code===11000)return false;throw err;}
 }
 async function claimQuery(q) {
-  const now=new Date();
+  const now=new Date(),token=randomUUID();
   try {
-    const row=await History.findOneAndUpdate({_id:q.key,lastAttemptAt:{$lte:new Date(now-COOLDOWN)}},{$set:{lastAttemptAt:now,provider:q.provider,subjectId:q.subjectId,kind:q.kind}},{upsert:true,new:true});
-    return Boolean(row);
-  } catch(err){if(err?.code===11000)return false;throw err;}
+    const row=await History.findOneAndUpdate({_id:q.key,$and:[
+      {$or:[{lastAttemptAt:{$exists:false}},{lastAttemptAt:{$lte:new Date(now-COOLDOWN)}}]},
+      {$or:[{claimUntil:{$exists:false}},{claimUntil:{$lte:now}}]}
+    ]},{$set:{claimToken:token,claimUntil:new Date(now.getTime()+120000),provider:q.provider,subjectId:q.subjectId,kind:q.kind}},{upsert:true,new:true});
+    return row?token:null;
+  } catch(err){if(err?.code===11000)return null;throw err;}
+}
+async function releaseQuery(q,token) {
+  await History.updateOne({_id:q.key,claimToken:token},{$unset:{claimToken:1,claimUntil:1}});
+}
+async function markQueryAttempt(q,token) {
+  const now=new Date();
+  const result=await History.updateOne({_id:q.key,claimToken:token,claimUntil:{$gt:now}},{$set:{lastAttemptAt:now},$unset:{claimToken:1,claimUntil:1}});
+  return result.modifiedCount===1;
 }
 async function readExistingUrls() {
-  const urls=new Set();
+  const documents=new Set(),pages=new Set();
   const cursor=Note.find({}).select('fileUrl provenance.sourcePageUrl provenance.originalFileUrl').lean().cursor();
   let count=0;
   try {
     for await(const n of cursor) {
-      // Fail closed rather than silently skip duplicate checking beyond a bounded scan.
       if(++count>25000)throw new Error('NOTE_URL_SCAN_LIMIT');
-      for(const value of [n.fileUrl,n.provenance?.sourcePageUrl,n.provenance?.originalFileUrl]){
-        const url=normalizeUrl(value);if(url)urls.add(url);
+      for(const value of [n.fileUrl,n.provenance?.originalFileUrl]){
+        const url=normalizeUrl(value);if(url){documents.add(url);pages.add(url);}
       }
+      const page=normalizeUrl(n.provenance?.sourcePageUrl);if(page)pages.add(page);
     }
   }finally{await cursor.close();}
-  return urls;
+  return {documents,pages};
 }
 async function saveCandidate(c,mode) {
   if(mode==='dry-run')return !(await Candidate.exists({_id:c._id}));
@@ -75,7 +86,7 @@ async function discover({mode='dry-run',env=process.env}={}) {
     const adapters={};
     if(p.tavilyEnabled)adapters.tavily=createTavilyAdapter({http:axios,apiKey:env.TAVILY_API_KEY});
     if(p.zenodoEnabled)adapters.zenodo=createZenodoAdapter({http:axios});
-    const result=await runDiscovery({queries:p.queries,sources:p.sources,adapters,quotaModel:Quota,claimQuery,existingUrls:await readExistingUrls(),saveCandidate,mode,maxCandidates:Math.min(20,capacity),deadline:Date.now()+10*60*1000});
+    const result=await runDiscovery({queries:p.queries,sources:p.sources,adapters,quotaModel:Quota,claimQuery,releaseQuery,markQueryAttempt,existingUrls:await readExistingUrls(),saveCandidate,mode,maxCandidates:Math.min(20,capacity),deadline:Date.now()+10*60*1000});
     const status=result.counts.failed||result.counts.quotaDenied?'partial':'completed';
     await Run.updateOne({_id:run._id},{$set:{status,finishedAt:new Date(),counters:result.counts,providerStops:result.providerStops}});
     return {runId:String(run._id),status,...result};
