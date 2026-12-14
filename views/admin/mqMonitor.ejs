@@ -1,0 +1,16 @@
+<main class="max-w-7xl mx-auto px-4 py-8 text-gray-200">
+  <h1 class="text-2xl font-bold">Message Queue Monitor</h1>
+  <p class="text-sm text-gray-400 mt-2">Read-only operational metrics. Completed counts reflect retained jobs, not lifetime throughput. Queue availability does not establish worker health.</p>
+  <p class="text-sm text-gray-400 mt-2">Snapshot: <%= snapshot.capturedAt %> · <a href="/dashboard/mq" class="underline">Refresh</a></p>
+  <div class="overflow-x-auto mt-6 rounded-xl border border-gray-700">
+    <table class="w-full text-sm text-left">
+      <thead><tr><th class="p-3">Queue</th><th class="p-3">Status</th><% states.forEach(state => { %><th class="p-3"><%= state %></th><% }) %></tr></thead>
+      <tbody>
+      <% snapshot.queues.forEach(row => { %>
+        <tr class="border-t border-gray-700"><td class="p-3 font-medium"><%= row.name %></td><td class="p-3"><%= row.status.replaceAll('_', ' ') %></td><% states.forEach(state => { %><td class="p-3"><%= row.counts ? row.counts[state] : '—' %></td><% }) %></tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <p class="text-sm text-gray-400 mt-4">Ingestion scheduling and privileged queue actions are not enabled in Phase 1. Job payloads and error traces are intentionally excluded.</p>
+</main>
