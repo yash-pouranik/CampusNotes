@@ -16,13 +16,13 @@ const {fingerprintKeys}=require('./fingerprint.service');
 const {accountFromEnv,checkUsage,uploadApproved}=require('./approvedStorage');
 const STORAGE_CAP=500*1024*1024;
 async function approveImport(noteId,token,{env=process.env}={}){
- if(env.INGESTION_IMPORT_APPROVAL_ENABLED!=='true'||env.INGESTION_SCANNER_ISOLATED_CONFIRMED!=='true'||env.INGESTION_LOCAL_PROCESSOR_ENABLED!=='true')throw fail('APPROVAL_DISABLED');
  if(!mongoose.isValidObjectId(noteId)||!/^[a-f0-9]{32}$/.test(token))throw fail('APPROVAL_INPUT_INVALID');
  const filter={_id:noteId,status:'pending',isVerified:false,'provenance.origin':'imported','moderation.approvalToken':token};
  const n=await Note.findOneAndUpdate({...filter,'moderation.approvalState':'queued'},{$set:{'moderation.approvalState':'processing'}},{new:true}).lean();
  if(!n)return {status:'skipped'};
  let temp,uploadStarted=false;
  try{
+   if(env.INGESTION_IMPORT_APPROVAL_ENABLED!=='true'||env.INGESTION_SCANNER_ISOLATED_CONFIRMED!=='true'||env.INGESTION_LOCAL_PROCESSOR_ENABLED!=='true')throw fail('APPROVAL_DISABLED');
    const reviewer=await User.findById(n.moderation.reviewerId).select('roles isBlocked').lean();
    if(!canReviewImport(reviewer))throw fail('APPROVER_REVOKED');
    const c=await Candidate.findOne({_id:n.importCandidateId,status:'pending_note',noteId:n._id}).lean();
