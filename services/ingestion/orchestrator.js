@@ -25,7 +25,7 @@ async function execute(queue,job,work){
  }catch(e){
    await Execution.updateOne({_id:id,status:'running'},{$set:{status:'failed',finishedAt:new Date(),errorCode:safeError(e),issues:[{stage:job.name==='fingerprint-community'?'community_fingerprint':job.name==='approve-import'?'import_approval':queue,code:safeError(e),at:new Date()}]}});
    // No URLs, provider payloads or PDF text in Redis failedReason.
-   throw new Error('INGESTION_STAGE_FAILED');
+   throw new Error(safeError(e));
  }
 }
 async function discoveryJob(job){
