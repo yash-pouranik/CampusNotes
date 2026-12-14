@@ -94,3 +94,17 @@ test('fingerprint ownership is idempotent and rejects conflicting owners',async(
   assert.equal(data.size,2);
   await assert.rejects(reserveFingerprints(model,hashes,{ownerType:'candidate',ownerId:'second',session}),/DUPLICATE_CONTENT/);
 });
+
+test('whole-fetch deadline maps to FETCH_TIMEOUT but unrelated errors survive',async()=>{
+ const lookup=async()=>[{address:'8.8.8.8'}];
+ await withTemp(async destination=>{
+   const controller=new AbortController();
+   controller.abort(new DOMException('deadline','TimeoutError'));
+   await assert.rejects(fetchPdf({url:'https://ocw.mit.edu/a.pdf',source,destination,lookup,signal:controller.signal}),{code:'FETCH_TIMEOUT'});
+   const requestError=Object.assign(new Error('disk or request failure'),{code:'EIO'});
+   const active=new AbortController();
+   await assert.rejects(fetchPdf({url:'https://ocw.mit.edu/a.pdf',source,destination,lookup,signal:active.signal,request:async()=>{active.abort(new DOMException('deadline','TimeoutError'));throw requestError;}}),e=>e===requestError);
+   const during=new AbortController();
+   await assert.rejects(fetchPdf({url:'https://ocw.mit.edu/a.pdf',source,destination,lookup,signal:during.signal,request:async()=>{during.abort(new DOMException('deadline','TimeoutError'));throw Object.assign(new Error('aborted'),{name:'AbortError',code:'ABORT_ERR'});}}),{code:'FETCH_TIMEOUT'});
+ });
+});
