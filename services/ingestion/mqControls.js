@@ -17,10 +17,10 @@ async function performAction(action,{discoveryQueue,processingQueue,enqueueManua
  if(action==='pause'){
    await discoveryQueue.pause();await processingQueue.pause();return;
  }
- if(!enabled)throw new Error('INGESTION_DISABLED');
  if(action==='resume'){
    await processingQueue.resume();await discoveryQueue.resume();return;
  }
+ if(!enabled)throw new Error('INGESTION_DISABLED');
  if(await discoveryQueue.isPaused())throw new Error('INGESTION_PAUSED');
  if(action==='retry'){
    const last=await latestFailed();
