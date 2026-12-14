@@ -59,10 +59,11 @@ function byteGuard(limit=MAX_NOTE_BYTES){
     return {bytes,fileHash:hash.digest('hex')};
   }};
 }
-async function fetchPdf({url,source,destination,limit=MAX_NOTE_BYTES,lookup=dns.lookup,request=requestPinned}){
+async function fetchPdf({url,source,destination,limit=MAX_NOTE_BYTES,lookup=dns.lookup,request=requestPinned,validateUrl}){
   if(!Number.isSafeInteger(limit)||limit<1||limit>MAX_NOTE_BYTES)throw fail('INVALID_BYTE_LIMIT');
   const signal=AbortSignal.timeout(45000);
-  let current=checkedUrl(url,source);
+  const check=validateUrl|| (value=>checkedUrl(value,source));
+  let current=check(url);
   for(let redirects=0;redirects<=3;redirects++){
     signal.throwIfAborted();
     // DNS is revalidated and pinned on every hop; no automatic redirects or proxy.
@@ -73,7 +74,7 @@ async function fetchPdf({url,source,destination,limit=MAX_NOTE_BYTES,lookup=dns.
     if([301,302,303,307,308].includes(status)){
       res.destroy();
       if(redirects===3||typeof res.headers.location!=='string')throw fail('REDIRECT_LIMIT');
-      current=checkedUrl(new URL(res.headers.location,current).href,source);continue;
+      current=check(new URL(res.headers.location,current).href);continue;
     }
     try{
       if(status!==200)throw fail('PDF_HTTP_ERROR');
