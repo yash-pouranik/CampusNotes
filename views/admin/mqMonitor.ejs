@@ -42,6 +42,18 @@
         </form>
         <p class="text-sm text-gray-400">Manual discovery requests are coalesced into 15-minute slots. Dry run still consumes API credits. Pause does not cancel an active operation. Retry starts a fresh bounded discovery, not a replay of old API calls.</p>
       <% } %>
+      <h3 class="font-bold mt-5">Recent issues</h3>
+      <p class="text-sm text-gray-400">Terminal failures stop the current ingestion run. Completed work is retained. AI attempt errors may be recovered by retry or fallback.</p>
+      <div class="overflow-x-auto"><table class="w-full text-sm text-left">
+        <thead><tr><th>Time (UTC)</th><th>Queue / job</th><th>Stage</th><th>Error code</th><th>Outcome</th></tr></thead>
+        <tbody>
+        <% operations.recentIssues.forEach(run=>{ const issues=run.issues?.length?run.issues:[{stage:run.queue,code:run.errorCode||(run.status==='running'?'STALE_EXECUTION':'RUN_INCOMPLETE'),at:run.finishedAt||run.startedAt}]; issues.forEach(issue=>{ %>
+          <tr class="border-t border-gray-700"><td><%= issue.at ? new Date(issue.at).toISOString() : '—' %></td><td><%= run.queue %> / <%= run.jobName||'—' %></td><td><%= issue.stage %></td><td><%= issue.code %></td><td><%= run.status %></td></tr>
+        <% }) }) %>
+        <% operations.recentAiIssues.forEach(a=>{ %><tr class="border-t border-gray-700"><td><%= a.updatedAt ? new Date(a.updatedAt).toISOString() : '—' %></td><td>AI / <%= a.provider %></td><td>provider attempt</td><td><%= a.errorCode||'AI_ATTEMPT_FAILED' %></td><td><%= a.status %> (attempt)</td></tr><% }) %>
+        <% if(!operations.recentIssues.length&&!operations.recentAiIssues.length){ %><tr><td colspan="5">No recorded issues.</td></tr><% } %>
+        </tbody>
+      </table></div>
       <h3 class="font-bold mt-5">Recent executions</h3>
       <div class="overflow-x-auto"><table class="w-full text-sm text-left">
         <thead><tr><th>Queue</th><th>Mode</th><th>Status</th><th>Start</th><th>Finish</th><th>Counters</th><th>Error code</th></tr></thead>
