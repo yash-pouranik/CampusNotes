@@ -70,14 +70,25 @@ test('Zenodo ignores restricted records and non-PDF files',()=>{
 });
 test('dry run skips existing URLs and duplicates and saves no candidates',async()=>{
   let writes=0;
-  const result=await runDiscovery({queries:[query],sources:SOURCES,adapters:{tavily:async()=>[raw,raw,{...raw,sourcePageUrl:'https://ocw.mit.edu/old'}]},quotaModel:quotaModel(),claimQuery:async()=>true,existingUrls:new Set(['https://ocw.mit.edu/old']),saveCandidate:async(c,mode)=>{assert.equal(mode,'dry-run');if(mode==='discover')writes++;return true;},wait:async()=>{}});
+  const result=await runDiscovery({queries:[query],sources:SOURCES,adapters:{tavily:async()=>[raw,raw,{...raw,sourcePageUrl:'https://ocw.mit.edu/old'}]},quotaModel:quotaModel(),claimQuery:async()=>true,releaseQuery:async()=>{},markQueryAttempt:async()=>true,existingUrls:{documents:new Set(),pages:new Set(['https://ocw.mit.edu/old'])},saveCandidate:async(c,mode)=>{assert.equal(mode,'dry-run');if(mode==='discover')writes++;return true;},wait:async()=>{}});
   assert.equal(result.counts.eligible,1);assert.equal(result.counts.duplicates,2);assert.equal(result.counts.saved,0);assert.equal(writes,0);
 });
 test('run honors remaining candidate capacity and stops provider on 429',async()=>{
-  const args={sources:SOURCES,quotaModel:quotaModel(),claimQuery:async()=>true,existingUrls:new Set(),saveCandidate:async()=>true,wait:async()=>{},mode:'discover'};
+  const args={sources:SOURCES,quotaModel:quotaModel(),claimQuery:async()=>true,releaseQuery:async()=>{},markQueryAttempt:async()=>true,existingUrls:{documents:new Set(),pages:new Set()},saveCandidate:async()=>true,wait:async()=>{},mode:'discover'};
   const capped=await runDiscovery({...args,queries:[query],maxCandidates:1,adapters:{tavily:async()=>[raw,{...raw,sourcePageUrl:'https://ocw.mit.edu/second'}]}});
   assert.equal(capped.counts.saved,1);
   let calls=0;
   const stopped=await runDiscovery({...args,queries:[query,{...query,key:'q2'}],adapters:{tavily:async()=>{calls++;throw {response:{status:429}};}}});
   assert.equal(calls,1);assert.deepEqual(stopped.providerStops,['tavily']);
+});
+
+test('shared source page does not suppress distinct document URLs',async()=>{
+ const args={queries:[query],sources:SOURCES,quotaModel:quotaModel(),claimQuery:async()=>true,releaseQuery:async()=>{},markQueryAttempt:async()=>true,existingUrls:{documents:new Set(['https://ocw.mit.edu/a.pdf']),pages:new Set([raw.sourcePageUrl])},saveCandidate:async()=>true,wait:async()=>{}};
+ const r=await runDiscovery({...args,adapters:{tavily:async()=>[raw,{...raw,fileUrl:'https://ocw.mit.edu/a.pdf'},{...raw,fileUrl:'https://ocw.mit.edu/b.pdf'}]}});
+ assert.equal(r.counts.duplicates,2);assert.equal(r.counts.eligible,1);
+});
+test('quota denial releases claim without marking cooldown or calling provider',async()=>{
+ const events=[];
+ const r=await runDiscovery({queries:[query],sources:SOURCES,quotaModel:{findOneAndUpdate:async()=>null},claimQuery:async()=>{events.push('claim');return 'token';},releaseQuery:async(q,t)=>{assert.equal(t,'token');events.push('release');},markQueryAttempt:async()=>{events.push('cooldown');return true;},existingUrls:{documents:new Set(),pages:new Set()},adapters:{tavily:async()=>{events.push('provider');return [];}},saveCandidate:async()=>true,wait:async()=>{}});
+ assert.equal(r.counts.quotaDenied,1);assert.deepEqual(events,['claim','release']);
 });
