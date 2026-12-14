@@ -3,17 +3,22 @@ const {makeCandidate}=require('./discoveryCore');
 const {reserveQuota}=require('./quota.service');
 const STOP_CODES=new Set([401,402,403,429,432,433]);
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function runDiscovery({queries,sources,adapters,quotaModel,claimQuery,existingUrls,saveCandidate,mode='dry-run',now=Date.now,wait=sleep,maxCandidates=20,deadline=now()+10*60*1000}) {
+async function runDiscovery({queries,sources,adapters,quotaModel,claimQuery,releaseQuery,markQueryAttempt,existingUrls,saveCandidate,mode='dry-run',now=Date.now,wait=sleep,maxCandidates=20,deadline=now()+10*60*1000}) {
   if(!['dry-run','discover'].includes(mode))throw new Error('INVALID_MODE');
   const counts={planned:Math.min(20,queries.length),attempted:0,successful:0,failed:0,skippedCooldown:0,quotaDenied:0,rawResults:0,filtered:0,duplicates:0,eligible:0,saved:0};
   const stopped=new Set(), seen=new Set(), sample=[];
   for(const q of queries.slice(0,20)) {
     if(now()>=deadline || counts.eligible>=Math.min(20,maxCandidates))break;
     if(stopped.has(q.provider)||!adapters[q.provider])continue;
-    // Persist cooldown before requesting. Failure consumes the attempt and quota.
-    if(!await claimQuery(q)) {counts.skippedCooldown++;continue;}
-    const quota=await reserveQuota(quotaModel,q.provider,new Date(now()));
-    if(!quota.allowed){counts.quotaDenied++;stopped.add(q.provider);continue;}
+    // Reserve an exclusive short lease, not a cooldown. Only an actual provider attempt consumes cooldown.
+    const token=await claimQuery(q);
+    if(!token){counts.skippedCooldown++;continue;}
+    let quota;
+    try{
+      quota=await reserveQuota(quotaModel,q.provider,new Date(now()));
+      if(!quota.allowed){counts.quotaDenied++;stopped.add(q.provider);continue;}
+      if(now()>=deadline||!await markQueryAttempt(q,token)){counts.skippedCooldown++;continue;}
+    }finally{await releaseQuery(q,token);}
     counts.attempted++;
     let results;
     try {
@@ -32,7 +37,7 @@ async function runDiscovery({queries,sources,adapters,quotaModel,claimQuery,exis
       counts.rawResults++;
       const c=makeCandidate(raw||{},q,sources);
       if(!c){counts.filtered++;continue;}
-      if(seen.has(c.canonicalUrl)||existingUrls.has(c.canonicalUrl)||existingUrls.has(c.sourcePageUrl)){
+      if(seen.has(c.canonicalUrl)||(c.fileUrl?existingUrls.documents.has(c.fileUrl):existingUrls.pages.has(c.sourcePageUrl))){
         counts.duplicates++;continue;
       }
       seen.add(c.canonicalUrl);
