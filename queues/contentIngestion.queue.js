@@ -26,4 +26,7 @@ async function enqueueManual(mode,now=Date.now()){
 async function enqueueApproval(noteId,token){
  return processingQueue.add('approve-import',{noteId,token},{jobId:'approve-'+noteId+'-'+token});
 }
-module.exports={enqueueApproval,DISCOVERY_QUEUE,PROCESSING_QUEUE,SCHEDULER_ID,INTERVAL_MS,discoveryQueue,processingQueue,configureQueues,enqueueProcessing,enqueueManual};
+async function enqueueFingerprint(noteId){
+ return processingQueue.add('fingerprint-community',{noteId},{deduplication:{id:'community-fingerprint-'+noteId}});
+}
+module.exports={enqueueFingerprint,enqueueApproval,DISCOVERY_QUEUE,PROCESSING_QUEUE,SCHEDULER_ID,INTERVAL_MS,discoveryQueue,processingQueue,configureQueues,enqueueProcessing,enqueueManual};
