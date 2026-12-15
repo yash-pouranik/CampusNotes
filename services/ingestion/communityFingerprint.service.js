@@ -6,7 +6,8 @@ const path=require('node:path');
 const Note=require('../../models/note');
 const Fingerprint=require('../../models/contentFingerprint');
 const {cloudUrl,missingFingerprint}=require('./communityFingerprintCore');
-const {fetchPdf}=require('./securePdfFetch');
+const {fetchPdf,requestPinned}=require('./securePdfFetch');
+const {driveDownload}=require('./legacyDrive');
 const {inspectPdf}=require('./pdfInspection');
 const {fingerprintKeys}=require('./fingerprint.service');
 const {fail}=require('./pdfPolicy');
@@ -32,12 +33,14 @@ async function fingerprintNote(id,{env=process.env}={}){
  const n=await Note.findOne({_id:id,'provenance.origin':{$ne:'imported'},status:{$ne:'rejected'},...missingFingerprint()}).lean();
  if(!n)return {status:'skipped',descriptionQueued:await handoffDescription(id)};
  const names=allowedAccounts(env),legacy=!n.provenance?.origin||n.provenance.origin==='legacy_unknown';
- const url=cloudUrl(n.fileUrl,names,{legacy});
+ let isDrive=false;try{isDrive=new URL(n.fileUrl).hostname==='drive.google.com';}catch{}
+ const drive=isDrive?driveDownload(n,env):null;
+ const url=drive?drive.url:cloudUrl(n.fileUrl,names,{legacy});
  let temp;
  try{
    temp=await fs.mkdtemp(path.join(os.tmpdir(),'cn-backfill-'));await fs.chmod(temp,0o700);
    const destination=path.join(temp,'source.pdf');
-   const downloaded=await fetchPdf({url:url.href,destination,validateUrl:v=>{const next=cloudUrl(v,names,{legacy});if(next.href!==url.href)throw fail('COMMUNITY_REDIRECT_DENIED');return next;}});
+   const downloaded=await fetchPdf({url:url.href,destination,...(drive?{validateUrl:drive.validateUrl,request:(u,ip,signal)=>requestPinned(u,ip,signal,drive.headers)}:{validateUrl:v=>{const next=cloudUrl(v,names,{legacy});if(next.href!==url.href)throw fail('COMMUNITY_REDIRECT_DENIED');return next;}})});
    if(n.fingerprints?.bytes&&n.fingerprints.bytes!==downloaded.bytes)throw fail('COMMUNITY_SIZE_CHANGED');
    const inspected=await inspectPdf(destination);
    const hashes={fileHash:downloaded.fileHash,textHash:inspected.textHash};
