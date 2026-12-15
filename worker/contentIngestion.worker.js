@@ -4,6 +4,7 @@ const redis=require('../config/redis');
 const {DISCOVERY_QUEUE,PROCESSING_QUEUE,processingQueue,configureQueues}=require('../queues/contentIngestion.queue');
 const {discoveryJob,processingJob,executionId}=require('../services/ingestion/orchestrator');
 const Execution=require('../models/ingestionExecution');
+const {startHeartbeat}=require('../services/ingestion/healthMonitor');
 function makeWorker(name,processor){
  const worker=new Worker(name,processor,{connection:redis,concurrency:1,lockDuration:120000,maxStalledCount:1});
  const queue=name===DISCOVERY_QUEUE?'discovery':'processing';
@@ -27,6 +28,8 @@ function makeWorker(name,processor){
  worker.on('error',()=>{console.error('Ingestion worker error:',name);void recordEvent('WORKER_ERROR');});
  worker.on('failed',job=>{console.warn('Ingestion job failed:',name);void recordEvent('JOB_FAILED',job?.id);});
  worker.on('stalled',jobId=>{console.warn('Ingestion job stalled:',name);void recordEvent('JOB_STALLED',jobId);});
+ const stopHeartbeat=startHeartbeat(queue,()=>redis.status==='ready'&&worker.isRunning());
+ worker.once('closed',()=>{void stopHeartbeat();});
  return worker;
 }
 async function startDiscoveryWorker(){
