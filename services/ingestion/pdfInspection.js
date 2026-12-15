@@ -30,7 +30,8 @@ function sandboxArguments(binary,args,pdfPath){
     '--ro-bind-try','/etc/ld.so.cache','/etc/ld.so.cache',
     '--ro-bind-try','/etc/fonts','/etc/fonts',
     '--proc','/proc','--dev','/dev','--size','67108864','--tmpfs','/tmp',
-    '--ro-bind',resolve(pdfPath),'/input.pdf'
+    // Keep the input inside the private tmpfs for qpdf's AppArmor path rules.
+    '--ro-bind',resolve(pdfPath),'/tmp/input.pdf'
   ];
   if(binary==='clamscan')sandbox.push('--ro-bind','/var/lib/clamav','/var/lib/clamav','--ro-bind-try','/etc/clamav/certs','/etc/clamav/certs');
   // Bound temporary disk writes, descriptors, core dumps and per-process
@@ -39,7 +40,7 @@ function sandboxArguments(binary,args,pdfPath){
     '--as=2147483648','--fsize=67108864','--nofile=128','--core=0','--',
     '/usr/bin/'+binary);
   if(binary==='clamscan')sandbox.push('--database=/var/lib/clamav');
-  sandbox.push(...args.map(a=>a===pdfPath?'/input.pdf':a));
+  sandbox.push(...args.map(a=>a===pdfPath?'/tmp/input.pdf':a));
   return sandbox;
 }
 async function command(binary,args,{maxBuffer=4*1024*1024,timeout=20000,pdfPath}={}){
