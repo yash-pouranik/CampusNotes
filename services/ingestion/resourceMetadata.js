@@ -5,7 +5,7 @@ function commonsTitle(value){
  const url=normalizeUrl(value);if(!url)return null;
  const u=new URL(url);let name;
  try{
-   if(u.hostname==='commons.wikimedia.org'&&u.pathname.startsWith('/wiki/File:'))name=decodeURIComponent(u.pathname.slice(10));
+   if(u.hostname==='commons.wikimedia.org'&&u.pathname.startsWith('/wiki/File:'))name=decodeURIComponent(u.pathname.slice(6));
    else if(u.hostname==='upload.wikimedia.org'&&/^\/wikipedia\/commons\/[a-f]\/[a-f0-9]{2}\/[^/]+$/i.test(u.pathname))name='File:'+decodeURIComponent(u.pathname.split('/').at(-1));
  }catch{return null;}
  return name&&/^File:[^|{}\x00-\x1f/\\]+\.pdf$/i.test(name)&&name.length<350?name:null;
