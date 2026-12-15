@@ -5,10 +5,10 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function runDiscovery({queries,sources,adapters,quotaModel,claimQuery,releaseQuery,markQueryAttempt,existingUrls,saveCandidate,mode='dry-run',now=Date.now,wait=sleep,maxCandidates=20,deadline=now()+10*60*1000}) {
   if(!['dry-run','discover'].includes(mode))throw new Error('INVALID_MODE');
   const counts={planned:Math.min(20,queries.length),attempted:0,successful:0,failed:0,skippedCooldown:0,quotaDenied:0,rawResults:0,filtered:0,duplicates:0,eligible:0,saved:0};
-  const stopped=new Set(), seen=new Set(), sample=[],issues=[];
+  const stopped=new Set(), seen=new Set(), sample=[],issues=[],subjectCounts=new Map();
   for(const q of queries.slice(0,20)) {
     if(now()>=deadline || counts.eligible>=Math.min(20,maxCandidates))break;
-    if(stopped.has(q.provider)||!adapters[q.provider])continue;
+    if(stopped.has(q.provider)||!adapters[q.provider]||(subjectCounts.get(q.subjectId)||0)>=4)continue;
     // Reserve an exclusive short lease, not a cooldown. Only an actual provider attempt consumes cooldown.
     const token=await claimQuery(q);
     if(!token){counts.skippedCooldown++;continue;}
@@ -34,7 +34,7 @@ async function runDiscovery({queries,sources,adapters,quotaModel,claimQuery,rele
       break;
     }
     for(const raw of results.slice(0,10)) {
-      if(counts.eligible>=Math.min(20,maxCandidates))break;
+      if(counts.eligible>=Math.min(20,maxCandidates)||(subjectCounts.get(q.subjectId)||0)>=4)break;
       counts.rawResults++;
       const c=makeCandidate(raw||{},q,sources);
       if(!c){counts.filtered++;continue;}
@@ -44,7 +44,7 @@ async function runDiscovery({queries,sources,adapters,quotaModel,claimQuery,rele
       seen.add(c.canonicalUrl);
       const saved=await saveCandidate(c,mode);
       if(!saved){counts.duplicates++;continue;}
-      counts.eligible++;
+      counts.eligible++;subjectCounts.set(q.subjectId,(subjectCounts.get(q.subjectId)||0)+1);
       if(mode==='discover')counts.saved++;
       if(sample.length<10)sample.push({title:c.title,sourceId:c.sourceId,subjectHint:c.subjectHint});
     }
