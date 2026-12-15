@@ -1,28 +1,64 @@
-<main class="max-w-6xl mx-auto p-6 text-gray-200">
+<style>
+.ir-page{max-width:1120px;margin:0 auto;padding:32px 0 48px;color:#e4e4e7;font-size:14px}
+.ir-page h1{font-size:clamp(24px,4vw,32px);line-height:1.2;margin:0 0 10px;color:#fff}
+.ir-page h2{font-size:18px;line-height:1.4;margin:0;color:#f4f4f5;overflow-wrap:anywhere}
+.ir-page p{line-height:1.6;margin:8px 0;overflow-wrap:anywhere}
+.ir-page .text-gray-400,.ir-page .ir-muted{color:#a1a1aa;font-size:13px}
+.ir-page a{color:#fdba74;text-decoration:underline;overflow-wrap:anywhere}
+.ir-page .ir-nav{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0 20px}
+.ir-page .ir-intro,.ir-page section{background:#0a0a0a;border:1px solid #27272a;border-radius:12px;margin:16px 0;padding:18px;min-width:0}
+.ir-page .ir-meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.ir-page .ir-tag{font-size:12px;border:1px solid #3f3f46;border-radius:6px;background:#18181b;padding:4px 8px}
+.ir-page .text-amber-400{color:#fbbf24;background:#1c170d;border-left:3px solid #a16207;padding:10px}
+.ir-page details{margin-top:14px;border-top:1px solid #27272a;padding-top:12px}
+.ir-page summary{cursor:pointer;font-weight:600;color:#fdba74;padding:8px 0}
+.ir-page .ir-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.ir-page .ir-wide{grid-column:1/-1}
+.ir-page label{display:block;font-weight:600;min-width:0;line-height:1.5}
+.ir-page input:not([type=checkbox]):not([type=hidden]),.ir-page select,.ir-page textarea{box-sizing:border-box;display:block;width:100%;margin-top:5px;background:#18181b;border:1px solid #3f3f46;border-radius:7px;color:#fafafa;font:inherit;padding:10px;min-width:0}
+.ir-page textarea{min-height:100px;resize:vertical}
+.ir-page input[readonly]{color:#a1a1aa}
+.ir-page input[type=checkbox]{width:16px;height:16px;accent-color:#ff5722;flex-shrink:0;margin:3px 0}
+.ir-page .ir-check{display:flex;align-items:flex-start;gap:10px;font-weight:400;background:#141414;padding:10px;border-radius:6px}
+.ir-page button{border:1px solid #3f3f46;background:#171717;color:#fafafa;padding:10px 14px;border-radius:8px;cursor:pointer;font:inherit;font-weight:600}
+.ir-page button[value=review]{background:#ff5722;border-color:#ff5722;color:#111}
+.ir-page button[value=reject]{color:#fca5a5}
+.ir-page .ir-reject{margin-top:12px}
+.ir-page .ir-step{font-weight:600;color:#e4e4e7;border-top:1px solid #27272a;padding-top:12px}
+.ir-page :focus-visible{outline:2px solid #ff5722;outline-offset:2px}
+@media(max-width:640px){.ir-page{padding:20px 0}.ir-page section,.ir-page .ir-intro{padding:12px}.ir-page .ir-form{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="ir-page">
 <h1 class="text-2xl font-bold">Imported resource review</h1>
 <p class="text-sm text-gray-400">Private candidate records. Verify item-level rights, source policy and actual academic mapping. This is not final publication approval.</p>
-<a class="underline" href="/admin/verify-notes">Pending notes</a>
+<nav class="ir-nav"><a href="/dashboard/mq">MQ Monitor</a><a href="/admin/verify-notes">Pending notes</a></nav>
+<div class="ir-intro"><strong><%= candidates.length %> candidates shown (up to 50)</strong><p>1. Open the source and check that redistribution and AI processing are permitted. 2. Confirm the PDF and course mapping. 3. Save review for processing. Saving does not publish a note.</p><p class="ir-muted">Only approve evidence you have actually verified. Reject unsuitable resources.</p></div>
+<% if(!candidates.length){ %><section>No candidates awaiting review.</section><% } %>
 <% candidates.forEach(c=>{ %>
 <section class="my-5 border border-gray-700 rounded-lg p-4">
-<h2 class="font-semibold"><%= c.title %></h2><p><%= c.sourceName %> · <%= c.status %> · <%= c.rightsStatus %></p>
+<h2><%= c.title %></h2><div class="ir-meta"><span class="ir-tag"><%= c.sourceName || c.sourceId %></span><span class="ir-tag"><%= c.status.replaceAll("_"," ") %></span><span class="ir-tag"><%= c.rightsStatus.replaceAll("_"," ") %></span><span class="ir-tag"><%= c.provider %></span></div>
 <p>Source: <a class="underline break-all" href="<%= c.sourcePageUrl %>" target="_blank" rel="noopener noreferrer"><%= c.sourcePageUrl %></a></p>
 <% if (c.status==='pending_note') { %><p class="text-amber-400">Renew rights only; keep the existing file URL and curriculum mapping. Finish or reconcile any in-flight approval first. Reject linked notes in Pending notes.</p><% } %>
 <% if (c.classification?.data?.lowConfidence===true || c.validation?.requiresManualTextReview===true) { %><p class="text-amber-400">Manual review required. This candidate is excluded from automatic import. Reject it if unsuitable; a separate reviewed classification is required before import.</p><% } %>
 <p>Suggested subject: <%= c.subjectHint %> · License hint (unverified): <%= c.licenseHint || 'Unknown' %></p>
-<form action="/admin/ingestion-review" method="POST" class="grid gap-2 mt-3">
+<details><summary><%= c.status==="pending_note"?"Renew rights review":"Open rights and curriculum review" %></summary>
+<form action="/admin/ingestion-review" method="POST" class="ir-form">
 <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= c._id %>">
-<label>Direct PDF URL (approved host)<input class="block w-full bg-gray-900 border p-2" name="fileUrl" value="<%= c.fileUrl || '' %>" <%= ['validated','pending_note'].includes(c.status)?'readonly':'' %> required></label>
+<div class="ir-wide ir-step">1. Document and license evidence</div>
+<label class="ir-wide">Direct PDF URL (approved host)<input class="block w-full bg-gray-900 border p-2" name="fileUrl" value="<%= c.fileUrl || '' %>" <%= ['validated','pending_note'].includes(c.status)?'readonly':'' %> required></label>
 <label>Original author<input class="block w-full bg-gray-900 border p-2" name="author" value="<%= c.originalAuthor || '' %>"></label>
-<label>Verified license<select class="bg-gray-900 border p-2" name="licenseId" required><% licenses.forEach(l=>{ %><option <%= c.rightsReview?.licenseId===l?'selected':'' %>><%= l %></option><% }) %></select></label>
-<label>Item-level evidence URL<input class="block w-full bg-gray-900 border p-2" name="evidenceUrl" type="url" required value="<%= c.rightsReview?.evidenceUrl || '' %>"></label>
-<label>Evidence excerpt<textarea class="block w-full bg-gray-900 border p-2" name="evidenceExcerpt" maxlength="2000" required><%= c.rightsReview?.evidenceExcerpt || '' %></textarea></label>
-<label>Subject<select name="subjectId" class="bg-gray-900 border p-2"><% subjects.forEach(s=>{ %><option value="<%= s._id %>" <%= String(c.curriculum?.subjectId||c.subjectId)===String(s._id)?'selected':'' %>><%= s.name %></option><% }) %></select></label>
-<label>Course<select name="course" class="bg-gray-900 border p-2"><% courses.forEach(x=>{ %><option <%= c.curriculum?.course===x?'selected':'' %>><%= x %></option><% }) %></select></label>
-<label>Semester<select name="semester" class="bg-gray-900 border p-2"><% semesters.forEach(x=>{ %><option <%= c.curriculum?.semester===x?'selected':'' %>><%= x %></option><% }) %></select></label>
-<label><input type="checkbox" name="permission" value="yes" required> I checked source terms and item-specific redistribution permission.</label>
-<label><input type="checkbox" name="aiPermission" value="yes" required> Public licensed excerpt is permitted for configured AI processing.</label>
-<button class="border rounded p-2" name="action" value="review">Save review for processing</button>
-</form>
-<% if (c.status!=='pending_note') { %><form action="/admin/ingestion-review" method="POST" class="mt-2"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= c._id %>"><button class="border rounded p-2 text-red-400" name="action" value="reject">Reject candidate</button></form><% } %>
+<label>Verified license<select class="bg-gray-900 border p-2" name="licenseId" required><option value="" disabled <%= !c.rightsReview?.licenseId?"selected":"" %>>Choose verified license</option><% licenses.forEach(l=>{ %><option <%= c.rightsReview?.licenseId===l?'selected':'' %>><%= l %></option><% }) %></select></label>
+<label class="ir-wide">Item-level evidence URL<input class="block w-full bg-gray-900 border p-2" name="evidenceUrl" type="url" required value="<%= c.rightsReview?.evidenceUrl || '' %>"></label>
+<label class="ir-wide">Evidence excerpt<textarea class="block w-full bg-gray-900 border p-2" name="evidenceExcerpt" maxlength="2000" required><%= c.rightsReview?.evidenceExcerpt || '' %></textarea></label>
+<div class="ir-wide ir-step">2. Confirm academic mapping</div>
+<label class="ir-wide">Subject<select name="subjectId" class="bg-gray-900 border p-2"><% subjects.forEach(s=>{ %><option value="<%= s._id %>" <%= String(c.curriculum?.subjectId||c.subjectId)===String(s._id)?'selected':'' %>><%= s.name %></option><% }) %></select></label>
+<label>Course<select name="course" class="bg-gray-900 border p-2" required><option value="" disabled <%= !c.curriculum?.course?"selected":"" %>>Choose course</option><% courses.forEach(x=>{ %><option <%= c.curriculum?.course===x?'selected':'' %>><%= x %></option><% }) %></select></label>
+<label>Semester<select name="semester" class="bg-gray-900 border p-2" required><option value="" disabled <%= !c.curriculum?.semester?"selected":"" %>>Choose semester</option><% semesters.forEach(x=>{ %><option <%= c.curriculum?.semester===x?'selected':'' %>><%= x %></option><% }) %></select></label>
+<div class="ir-wide ir-step">3. Confirm permissions</div>
+<label class="ir-wide ir-check"><input type="checkbox" name="permission" value="yes" required> I checked source terms and item-specific redistribution permission.</label>
+<label class="ir-wide ir-check"><input type="checkbox" name="aiPermission" value="yes" required> Public licensed excerpt is permitted for configured AI processing.</label>
+<button class="ir-wide" name="action" value="review">Save review for processing</button>
+</form></details>
+<% if (c.status!=='pending_note') { %><form action="/admin/ingestion-review" method="POST" class="ir-reject"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= c._id %>"><button class="border rounded p-2 text-red-400" name="action" value="reject">Reject candidate</button></form><% } %>
 </section><% }) %>
 </main>
