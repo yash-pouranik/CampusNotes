@@ -32,3 +32,23 @@ test('legacy Cloudinary URLs permit encoded filenames and versioned historic PDF
  }
  assert.throws(()=>cloudUrl('https://drive.google.com/file/d/abc/view',['test'],{legacy:true}),/COMMUNITY_URL_INVALID/);
 });
+
+test('drain backfill continues across failures and stops on empty eligible batch',async()=>{
+ const {drainBackfill}=require('../services/ingestion/communityFingerprintCore');
+ const queue=[[{noteId:'a',status:'fingerprinted'},{noteId:'b',status:'failed',code:'COMMUNITY_URL_INVALID'}],[{noteId:'c',status:'duplicate'}],[]];
+ const progress=[];
+ const result=await drainBackfill({runBatch:async()=>queue.shift(),onBatch:b=>progress.push(b)});
+ assert.equal(result.batches,2);
+ assert.equal(result.stopReason,'no_eligible_notes');
+ assert.deepEqual(result.counts,{fingerprinted:1,duplicate:1,skipped:0,failed:1});
+ assert.deepEqual(result.failures,[{noteId:'b',code:'COMMUNITY_URL_INVALID'}]);
+ assert.equal(progress.length,2);
+});
+test('drain backfill stops on repeated record or bounded batch count',async()=>{
+ const {drainBackfill}=require('../services/ingestion/communityFingerprintCore');
+ const repeated=await drainBackfill({runBatch:async()=>[{noteId:'a',status:'skipped'}]});
+ assert.equal(repeated.batches,2);
+ assert.equal(repeated.stopReason,'repeated_note');
+ const limited=await drainBackfill({maxBatches:1,runBatch:async()=>[{noteId:'b',status:'fingerprinted'}]});
+ assert.equal(limited.stopReason,'batch_limit');
+});
