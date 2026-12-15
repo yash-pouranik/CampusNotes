@@ -13,9 +13,11 @@ router.get('/',async(req,res,next)=>{
  try{
   const filter={status:{$in:['discovered','review','failed','validated','pending_note']}};
   if(req.query.id!==undefined){if(typeof req.query.id!=='string'||!/^[a-f0-9]{64}$/.test(req.query.id))return res.sendStatus(400);filter._id=req.query.id;}
+  const legacy=req.query.legacy==='1';
+  if(!legacy&&!req.query.id)filter.$or=[{metadataVerified:true},{status:{$in:['review','validated','pending_note']}}];
   const candidates=await Candidate.find(filter).sort({discoveredAt:-1}).limit(50).lean();
   const subjects=await Subject.find().select('_id name').sort({name:1}).lean();
-  res.render('admin/ingestionReview',{title:'Imported resource review',showAds:false,candidates,subjects,courses:COURSES,semesters:SEMESTERS,licenses:Object.keys(LICENSES),csrf:csrf.token(req)});
+  res.render('admin/ingestionReview',{title:'Imported resource review',showAds:false,candidates,legacy,subjects,courses:COURSES,semesters:SEMESTERS,licenses:Object.keys(LICENSES),csrf:csrf.token(req)});
  }catch(e){next(e);}
 });
 router.post('/',async(req,res)=>{
