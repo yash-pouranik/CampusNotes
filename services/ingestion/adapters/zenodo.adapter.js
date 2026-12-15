@@ -1,4 +1,7 @@
 'use strict';
+const {MAX_NOTE_BYTES}=require('../pdfPolicy');
+const {licenseId,plain}=require('../resourceMetadata');
+const {normalizeUrl}=require('../discoveryCore');
 function parseZenodo(data) {
   if (!Array.isArray(data?.hits?.hits)) throw new Error('INVALID_ZENODO_RESPONSE');
   const candidates=[];
@@ -7,9 +10,13 @@ function parseZenodo(data) {
     const m=record.metadata||{};
     if (m.access_right!=='open' || !/^\d+$/.test(String(record.id))) continue;
     const sourcePageUrl='https://zenodo.org/records/'+record.id;
+    const license=licenseId(m.license?.id);if(!license)continue;
+    const author=plain((Array.isArray(m.creators)?m.creators:[]).slice(0,8).map(c=>c.name).filter(Boolean).join('; '));
+    if(license!=='CC0-1.0'&&!author)continue;
     for (const file of (Array.isArray(record.files)?record.files:[]).slice(0,20)) {
-      if (!file || !/\.pdf$/i.test(file.key||'') || !file.links?.self) continue;
-      candidates.push({title:m.title,sourcePageUrl,fileUrl:file.links.self,originalAuthor:(Array.isArray(m.creators)?m.creators:[]).slice(0,8).map(c=>c.name).filter(Boolean).join('; '),licenseHint:m.license?.id,providerRecordId:String(record.id)});
+      if (!file || !/\.pdf$/i.test(file.key||'') || !file.links?.self || !Number.isSafeInteger(file.size)||file.size<8||file.size>MAX_NOTE_BYTES) continue;
+      const url=normalizeUrl(file.links.self);if(!url||!['zenodo.org','www.zenodo.org'].includes(new URL(url).hostname))continue;
+      candidates.push({title:m.title,sourcePageUrl,fileUrl:url,originalAuthor:author,licenseHint:license,providerRecordId:String(record.id),metadataVerified:true,metadataBytes:file.size,metadataEvidenceUrl:sourcePageUrl,metadataEvidenceExcerpt:'Zenodo record metadata reports '+license+' and open file access; verify item rights before approval.'});
       if(candidates.length>=10)return candidates;
     }
   }
