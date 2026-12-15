@@ -117,8 +117,8 @@ test('sandbox mounts only the input file and required runtime, with no network o
  assert.ok(!args.includes('--bind'));
  assert.ok(!args.includes('/home'));
  assert.ok(!args.includes(process.cwd()+'/.env'));
- assert.deepEqual(args.slice(args.indexOf(fixture)-1,args.indexOf(fixture)+2),['--ro-bind',fixture,'/input.pdf']);
- assert.equal(args.at(-1),'/input.pdf');
+ assert.deepEqual(args.slice(args.indexOf(fixture)-1,args.indexOf(fixture)+2),['--ro-bind',fixture,'/tmp/input.pdf']);
+ assert.equal(args.at(-1),'/tmp/input.pdf');
  assert.ok(args.includes('--database=/var/lib/clamav'));
  const parser=sandboxArguments('pdftotext',['-enc','UTF-8',fixture,'-'],fixture);
  assert.ok(!parser.includes('/var/lib/clamav'));
