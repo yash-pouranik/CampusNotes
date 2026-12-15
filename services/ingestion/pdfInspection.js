@@ -2,6 +2,8 @@
 const {execFile}=require('node:child_process');
 const {promisify}=require('node:util');
 const {createHash}=require('node:crypto');
+const {resolve}=require('node:path');
+const {lstat}=require('node:fs/promises');
 const {fail}=require('./pdfPolicy');
 const exec=promisify(execFile);
 const ACTIVE_KEYS=new Set(['/JavaScript','/JS','/Launch','/EmbeddedFiles','/EmbeddedFile','/RichMedia','/XFA','/OpenAction','/AA','/SubmitForm','/ImportData']);
@@ -16,13 +18,38 @@ function textFingerprint(text){
   if(normalized.length<300|| (normalized.match(/[\p{L}\p{N}]/gu)||[]).length<100)return null;
   return createHash('sha256').update(normalized).digest('hex');
 }
-async function command(binary,args,{maxBuffer=4*1024*1024,timeout=20000}={}){
-  try{return await exec(binary,args,{timeout,maxBuffer,killSignal:'SIGKILL',windowsHide:true,encoding:'utf8',env:{PATH:process.env.PATH||'/usr/bin:/bin',LANG:'C.UTF-8'}});}
-  catch{throw fail('PDF_INSPECTION_FAILED');}
+// Ubuntu/Debian merged-/usr runtime. Only fixed tools and a single PDF enter
+// the sandbox; no host home, application directory, inherited secrets or network.
+function sandboxArguments(binary,args,pdfPath){
+  if(!['clamscan','qpdf','pdftotext'].includes(binary)||typeof pdfPath!=='string'||args.filter(a=>a===pdfPath).length!==1)throw fail('PDF_INSPECTION_FAILED');
+  const sandbox=[
+    '--unshare-all','--unshare-user','--disable-userns','--cap-drop','ALL',
+    '--new-session','--die-with-parent','--clearenv',
+    '--setenv','PATH','/usr/bin','--setenv','LANG','C.UTF-8','--setenv','HOME','/tmp','--setenv','TMPDIR','/tmp',
+    '--ro-bind','/usr','/usr','--symlink','usr/lib','/lib','--symlink','usr/lib64','/lib64',
+    '--ro-bind-try','/etc/ld.so.cache','/etc/ld.so.cache',
+    '--ro-bind-try','/etc/fonts','/etc/fonts',
+    '--proc','/proc','--dev','/dev','--size','67108864','--tmpfs','/tmp',
+    '--ro-bind',resolve(pdfPath),'/input.pdf'
+  ];
+  if(binary==='clamscan')sandbox.push('--ro-bind','/var/lib/clamav','/var/lib/clamav');
+  // Bound temporary disk writes, descriptors, core dumps and per-process
+  // address space. These are not a substitute for a host cgroup memory limit.
+  sandbox.push('--remount-ro','/','--chdir','/tmp','--','/usr/bin/prlimit',
+    '--as=2147483648','--fsize=67108864','--nofile=128','--core=0','--',
+    '/usr/bin/'+binary);
+  if(binary==='clamscan')sandbox.push('--database=/var/lib/clamav');
+  sandbox.push(...args.map(a=>a===pdfPath?'/input.pdf':a));
+  return sandbox;
 }
-// No shell, no API, no fallback on scanner/parser failure. Install these tools
-// and keep signatures/packages updated in the isolated worker environment.
-async function inspectPdf(path,{run=command}={}){
+async function command(binary,args,{maxBuffer=4*1024*1024,timeout=20000,pdfPath}={}){
+  try{
+    if(!(await lstat(pdfPath)).isFile())throw fail('PDF_INSPECTION_FAILED');
+    return await exec('/usr/bin/bwrap',sandboxArguments(binary,args,pdfPath),{timeout,maxBuffer,killSignal:'SIGKILL',windowsHide:true,encoding:'utf8',env:{PATH:'/usr/bin',LANG:'C.UTF-8'}});
+  }catch{throw fail('PDF_INSPECTION_FAILED');}
+}
+// No shell, no API, no unsandboxed fallback. Update signatures on the host.
+async function inspectPdf(path,{run=(binary,args,opts)=>command(binary,args,{...opts,pdfPath:path})}={}){
   await run('clamscan',['--no-summary','--infected',path],{timeout:30000,maxBuffer:128*1024});
   await run('qpdf',['--check',path],{timeout:15000,maxBuffer:128*1024});
   const meta=await run('qpdf',['--json','--json-stream-data=none',path],{timeout:15000});
@@ -35,4 +62,4 @@ async function inspectPdf(path,{run=command}={}){
   const textHash=textFingerprint(text);
   return {pageCount,textHash,textSample:text.slice(0,10000),requiresManualTextReview:!textHash};
 }
-module.exports={textFingerprint,containsActiveContent,inspectPdf};
+module.exports={textFingerprint,containsActiveContent,inspectPdf,sandboxArguments};
