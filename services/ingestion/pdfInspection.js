@@ -32,7 +32,7 @@ function sandboxArguments(binary,args,pdfPath){
     '--proc','/proc','--dev','/dev','--size','67108864','--tmpfs','/tmp',
     '--ro-bind',resolve(pdfPath),'/input.pdf'
   ];
-  if(binary==='clamscan')sandbox.push('--ro-bind','/var/lib/clamav','/var/lib/clamav');
+  if(binary==='clamscan')sandbox.push('--ro-bind','/var/lib/clamav','/var/lib/clamav','--ro-bind-try','/etc/clamav/certs','/etc/clamav/certs');
   // Bound temporary disk writes, descriptors, core dumps and per-process
   // address space. These are not a substitute for a host cgroup memory limit.
   sandbox.push('--remount-ro','/','--chdir','/tmp','--','/usr/bin/prlimit',
