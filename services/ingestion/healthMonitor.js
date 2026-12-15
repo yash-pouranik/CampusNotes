@@ -42,7 +42,7 @@ async function readHealth(){
  const Execution=require('../../models/ingestionExecution');
  const base={'provenance.origin':{$ne:'imported'},status:{$ne:'rejected'}};
  const missing={...base,...missingFingerprint()};
- const [rows,total,remaining,errors,handoffs,candidates,scheduler,discoveryPaused,processingPaused,lastScheduled,lastFingerprint]=await Promise.all([
+ const [rows,total,remaining,errors,handoffs,candidates,scheduler,discoveryPaused,processingPaused,lastScheduled,lastFingerprint,redisMemory]=await Promise.all([
    collection().find({_id:{$in:ROLES}},{projection:{_id:1,at:1,state:1},maxTimeMS:2000}).toArray(),
    Note.countDocuments(base).maxTimeMS(2000),
    Note.countDocuments(missing).maxTimeMS(2000),
@@ -51,14 +51,16 @@ async function readHealth(){
    Candidate.aggregate([{$group:{_id:'$status',count:{$sum:1}}}]).option({maxTimeMS:2000}),
    discoveryQueue.getJobScheduler(SCHEDULER_ID),discoveryQueue.isPaused(),processingQueue.isPaused(),
    Execution.findOne({queue:'discovery',trigger:'scheduled'}).sort({startedAt:-1}).select('status startedAt finishedAt errorCode -_id').maxTimeMS(2000).lean(),
-   Note.findOne({...base,'fingerprints.verifiedAt':{$exists:true}}).sort({'fingerprints.verifiedAt':-1}).select('fingerprints.verifiedAt -_id').maxTimeMS(2000).lean()
+   Note.findOne({...base,'fingerprints.verifiedAt':{$exists:true}}).sort({'fingerprints.verifiedAt':-1}).select('fingerprints.verifiedAt -_id').maxTimeMS(2000).lean(),
+   require('../../config/redis').info('memory').catch(()=>null)
  ]);
  const now=Date.now();
  const workers=Object.fromEntries(ROLES.map(role=>{const row=rows.find(r=>r._id===role);return [role,{status:heartbeatStatus(row,now),at:row?.at||null}];}));
  const nextAt=scheduler?.next?new Date(scheduler.next).toISOString():null;
  const scheduleEnabled=process.env.INGESTION_SCHEDULER_ENABLED==='true'&&process.env.INGESTION_DISCOVERY_ENABLED==='true';
  const schedule=schedulerStatus({enabled:scheduleEnabled,registered:!!scheduler,nextAt,paused:discoveryPaused,worker:workers.discovery.status,now});
- return {capturedAt:new Date(now).toISOString(),workers,discoveryPaused,processingPaused,scheduler:{status:schedule,nextAt,lastRun:lastScheduled||null},fingerprints:{total,remaining,completed:Math.max(0,total-remaining),errors,handoffs,lastAt:lastFingerprint?.fingerprints?.verifiedAt||null},candidates:Object.fromEntries(candidates.map(c=>[c._id,c.count]))};
+ const evictionPolicy=typeof redisMemory==='string'?(/^maxmemory_policy:([^\r\n]+)/m.exec(redisMemory)?.[1]||null):null;
+ return {capturedAt:new Date(now).toISOString(),redis:{evictionPolicy,healthy:evictionPolicy==='noeviction'},workers,discoveryPaused,processingPaused,scheduler:{status:schedule,nextAt,lastRun:lastScheduled||null},fingerprints:{total,remaining,completed:Math.max(0,total-remaining),errors,handoffs,lastAt:lastFingerprint?.fingerprints?.verifiedAt||null},candidates:Object.fromEntries(candidates.map(c=>[c._id,c.count]))};
 }
 let pending,cached;
 async function healthSnapshot(){
