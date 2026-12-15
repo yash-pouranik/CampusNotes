@@ -59,7 +59,8 @@ const userSchema = new mongoose.Schema({
   },
   roles: {
     isModerator: { type: Boolean, default: false },
-    isDev: { type: Boolean, default: false }
+    isDev: { type: Boolean, default: false },
+    isAdmin: { type: Boolean, default: false }
   },
   resetOtp: { type: String },
   
@@ -69,6 +70,7 @@ const userSchema = new mongoose.Schema({
     linkedin: { type: String, default: null },
     github: { type: String, default: null }
   },
+  isServiceAccount: { type: Boolean, default: false },
   isBlocked: { type: Boolean, default: false },
   source: { type: String, default: "Direct" }
 }, {

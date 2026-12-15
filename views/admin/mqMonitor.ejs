@@ -1,0 +1,130 @@
+<style>
+  /* Page-scoped styling: no CDN or global theme overrides. */
+  .mq-monitor { width:100%; max-width:1280px; min-width:0; margin:0 auto; padding:36px 0 48px; color:#e5e7eb; font-size:14px; }
+  .mq-monitor h1 { margin:0 0 8px; color:#fff; font-size:clamp(24px,4vw,32px); line-height:1.2; letter-spacing:-.025em; }
+  .mq-monitor h2 { margin:0 0 12px; color:#fff; font-size:19px; }
+  .mq-monitor h3 { margin:24px 0 10px; font-size:16px; color:#fff; }
+  .mq-monitor p { margin:8px 0; line-height:1.6; overflow-wrap:anywhere; }
+  .mq-monitor .text-gray-400 { color:#a1a1aa; font-size:13px; }
+  .mq-monitor .mq-header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap; padding-bottom:20px; border-bottom:1px solid #27272a; }
+  .mq-monitor .mq-header > div { flex:1 1 400px; }
+  .mq-monitor .mq-refresh { display:inline-flex; align-items:center; padding:9px 14px; border:1px solid #3f3f46; background:#171717; border-radius:8px; color:#f4f4f5; font-weight:600; }
+  .mq-monitor .mq-refresh:hover { border-color:var(--accent,#ff5722); color:var(--accent,#ff5722); }
+  .mq-monitor section, .mq-monitor .mq-queue-panel { width:100%; max-width:none; margin:20px 0 0; padding:20px; background:#0a0a0a; border:1px solid #27272a; border-radius:12px; }
+  .mq-monitor .overflow-x-auto { width:100%; min-width:0; overflow-x:auto; margin-top:12px; border:1px solid #27272a; border-radius:8px; }
+  .mq-monitor table { width:100%; border-collapse:collapse; text-align:left; font-size:13px; font-variant-numeric:tabular-nums; }
+  .mq-monitor th, .mq-monitor td { padding:12px 14px; text-align:left; vertical-align:top; border-bottom:1px solid #27272a; white-space:nowrap; }
+  .mq-monitor th { background:#171717; color:#a1a1aa; font-size:12px; font-weight:600; text-transform:capitalize; }
+  .mq-monitor td { color:#e4e4e7; }
+  .mq-monitor tbody tr:last-child td { border-bottom:0; }
+  .mq-monitor tbody tr:hover { background:#141414; }
+  .mq-monitor .mq-status { display:inline-block; border:1px solid #3f3f46; background:#18181b; color:#d4d4d8; padding:3px 8px; border-radius:6px; font-size:12px; white-space:nowrap; }
+  .mq-monitor .mq-status[data-health="ready"] { color:#86efac; border-color:#166534; }
+  .mq-monitor .mq-status[data-health="stale"], .mq-monitor .mq-status[data-health="degraded"], .mq-monitor .mq-status[data-health="worker_unavailable"], .mq-monitor .mq-status[data-health="overdue"], .mq-monitor .mq-status[data-health="unexpected_schedule"] { color:#fca5a5; border-color:#991b1b; }
+  .mq-monitor form { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 12px; }
+  .mq-monitor button { min-height:38px; padding:8px 14px; border:1px solid #3f3f46; border-radius:8px; background:#171717; color:#f4f4f5; font:inherit; font-weight:600; cursor:pointer; }
+  .mq-monitor button[value="discover"]:not(:disabled) { background:#ff5722; border-color:#ff5722; color:#141414; }
+  .mq-monitor button:hover:not(:disabled) { border-color:#ff5722; }
+  .mq-monitor button:disabled { opacity:.45; cursor:not-allowed; }
+  .mq-monitor button:focus-visible,.mq-monitor a:focus-visible { outline:2px solid #ff5722; outline-offset:3px; }
+  .mq-monitor .mq-meter { width:100%; height:8px; accent-color:#ff5722; margin:8px 0; }
+  @media (max-width:640px) { .mq-monitor { padding:24px 0 32px; } .mq-monitor section,.mq-monitor .mq-queue-panel { padding:12px; } .mq-monitor th,.mq-monitor td { padding:10px; } }
+</style>
+<div class="mq-monitor">
+  <header class="mq-header">
+    <div>
+      <h1>Message Queue Monitor</h1>
+      <p class="text-gray-400">Private operational metrics. Admin access is read-only; Dev can control ingestion. Completed counts reflect retained jobs, not lifetime throughput. Queue availability does not establish worker health.</p>
+      <p class="text-gray-400">Snapshot: <%= snapshot.capturedAt %></p>
+    </div>
+    <a href="/dashboard/mq" class="mq-refresh">Check health / refresh</a>
+  </header>
+  <section>
+    <h2>Live ingestion health</h2>
+    <p class="text-gray-400">Read-only check · no jobs or paid API requests are triggered. Heartbeats every 15s, stale after 45s. Health data cached for at most 5s. A ready heartbeat indicates observed process liveness, not a successful PDF scan or provider request.</p>
+    <% if (health) { const labels={ready:'Ready',stale:'Stale / not confirmed',stopped:'Stopped',not_observed:'Not observed',degraded:'Degraded',disabled:'Disabled',unexpected_schedule:'Unexpected registered schedule',not_registered:'Not registered',paused:'Paused',worker_unavailable:'Worker unavailable',overdue:'Overdue'}; %>
+    <p class="text-gray-400">Health checked (UTC): <%= health.capturedAt %></p>
+    <div class="overflow-x-auto"><table><thead><tr><th>Component</th><th>Observed status</th><th>Last heartbeat (UTC)</th></tr></thead><tbody>
+    <% [['discovery','Discovery worker'],['processing','Processing worker'],['backfill','Backfill process']].forEach(([key,label])=>{ const w=health.workers[key]; %>
+      <tr><td><%= label %></td><td><span class="mq-status" data-health="<%= w.status %>"><%= labels[w.status] || w.status %></span></td><td><%= w.at ? new Date(w.at).toISOString() : 'Not recorded' %></td></tr>
+    <% }) %>
+    <tr><td>48-hour scheduler</td><td><span class="mq-status" data-health="<%= health.scheduler.status %>"><%= labels[health.scheduler.status] || health.scheduler.status %></span></td><td>Next: <%= health.scheduler.nextAt || 'Not registered' %></td></tr>
+    </tbody></table></div>
+    <p>Last recorded scheduled execution: <%= health.scheduler.lastRun ? health.scheduler.lastRun.status+' · '+new Date(health.scheduler.lastRun.startedAt).toISOString() : 'None recorded (older runs may not have trigger metadata)' %></p>
+    <p>Redis eviction policy: <strong><%= health.redis?.evictionPolicy || 'Unknown / unavailable' %></strong> · <%= health.redis?.healthy?'Queue-safe policy':'Production gate: require noeviction' %></p>
+    <p>Discovery queue: <%= health.discoveryPaused?'Paused':'Not paused' %> · Processing queue: <%= health.processingPaused?'Paused':'Not paused' %></p>
+    <h3>Existing notes fingerprinting</h3>
+    <p><strong><%= health.fingerprints.completed %> / <%= health.fingerprints.total %></strong> fingerprinted · <%= health.fingerprints.remaining %> remaining</p>
+    <progress class="mq-meter" value="<%= health.fingerprints.completed %>" max="<%= health.fingerprints.total || 1 %>" aria-label="Existing note fingerprint coverage"></progress>
+    <p>Last recorded scan: <%= health.fingerprints.lastAt ? new Date(health.fingerprints.lastAt).toISOString() : 'None recorded' %> · Description handoffs pending: <%= health.fingerprints.handoffs %></p>
+    <% if(health.fingerprints.errors.length){ %><div class="overflow-x-auto"><table><thead><tr><th>Unresolved fingerprint error</th><th>Notes</th></tr></thead><tbody><% health.fingerprints.errors.forEach(e=>{ %><tr><td><%= e._id %></td><td><%= e.count %></td></tr><% }) %></tbody></table></div><% } %>
+    <h3>Discovery candidate pipeline</h3>
+    <div class="overflow-x-auto"><table><thead><tr><th>Status</th><th>Candidates</th></tr></thead><tbody><% ['discovered','review','processing','validated','duplicate','pending_note','approved','published','rejected','failed'].forEach(s=>{ %><tr><td><%= s.replaceAll('_',' ') %></td><td><%= health.candidates[s]||0 %></td></tr><% }) %></tbody></table></div>
+    <p class="text-gray-400">An incomplete fingerprint inventory still blocks new imports. The backfill heartbeat appears only for executions started after this update.</p>
+    <% } else { %><p>Health unavailable: database or queue check did not complete. Do not interpret this as healthy.</p><% } %>
+  </section>
+  <div class="mq-queue-panel">
+    <h2>Queue overview</h2>
+    <div class="overflow-x-auto">
+    <table class="w-full text-sm text-left">
+      <thead><tr><th class="p-3">Queue</th><th class="p-3">Status</th><% states.forEach(state => { %><th class="p-3"><%= state %></th><% }) %></tr></thead>
+      <tbody>
+      <% snapshot.queues.forEach(row => { %>
+        <tr class="border-t border-gray-700"><td class="p-3 font-medium"><%= row.name %></td><td class="p-3"><span class="mq-status"><%= row.status.replaceAll('_', ' ') %></span></td><% states.forEach(state => { %><td class="p-3"><%= row.counts ? row.counts[state] : '—' %></td><% }) %></tr>
+      <% }) %>
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <section class="mt-8 rounded-xl border border-gray-700 p-4">
+    <h2 class="text-xl font-bold">Ingestion AI usage</h2>
+    <p class="text-sm text-gray-400">Separate ingestion budget; Campus AI chat usage is not included. Token counts are provider-reported, not invoice data.</p>
+    <% if (aiUsage) { %>
+      <p class="mt-3"><%= aiUsage.month %> (UTC): <strong><%= aiUsage.used %> / <%= aiUsage.limit %></strong> reserved attempts</p>
+      <progress class="mq-meter" value="<%= aiUsage.used %>" max="<%= aiUsage.limit || 1 %>" aria-label="Reserved ingestion AI attempts"></progress>
+      <div class="overflow-x-auto mt-3">
+        <table class="w-full text-sm text-left">
+          <thead><tr><th>Provider</th><th>Attempts</th><th>Successful</th><th>Input</th><th>Output</th><th>Reasoning</th><th>Reported total</th><th>Unknown usage</th></tr></thead>
+          <tbody><% aiUsage.providers.forEach(row => { %><tr class="border-t border-gray-700"><td class="p-2"><%= row.provider %></td><td><%= row.attempts %></td><td><%= row.success %></td><td><%= row.input %></td><td><%= row.output %></td><td><%= row.reasoning %></td><td><%= row.total %></td><td><%= row.unknownUsage %></td></tr><% }) %></tbody>
+        </table>
+      </div>
+    <% } else { %><p class="mt-2">Usage unavailable.</p><% } %>
+  </section>
+  <section class="mt-8 rounded-xl border border-gray-700 p-4">
+    <h2 class="text-xl font-bold">Content ingestion</h2>
+    <% if (operations) { %>
+      <p>Worker configuration: <%= operations.enabled ? 'Enabled' : 'Disabled' %> · Scheduler configuration: <%= operations.scheduleEnabled ? 'Enabled' : 'Disabled' %></p>
+      <p>Next scheduled job (UTC): <%= operations.nextAt || 'Not registered' %></p>
+      <p>Last completed discovery: <%= operations.lastSuccessfulRunAt ? new Date(operations.lastSuccessfulRunAt).toISOString() : 'None recorded' %></p>
+      <p>Discovery: <%= operations.discoveryPaused ? 'Paused' : 'Not paused' %> · Processing: <%= operations.processingPaused ? 'Paused' : 'Not paused' %></p>
+      <% operations.quota.forEach(q => { %><p><%= q.provider %>: <%= q.used %> / <%= q.limit %> monthly requests reserved</p><% }) %>
+      <% if (mqCsrf) { %>
+        <form action="/dashboard/mq/control" method="POST" class="flex flex-wrap gap-2 mt-4">
+          <input type="hidden" name="_csrf" value="<%= mqCsrf %>">
+          <% [['discover','Run now'],['dry-run','Dry run'],['pause','Pause'],['resume','Resume'],['retry','Retry discovery'],['process-reviewed','Process reviewed PDFs']].forEach(([action,label]) => { %>
+            <button type="submit" name="action" value="<%= action %>" class="rounded border border-gray-600 px-3 py-2" <%= (action==='process-reviewed' ? !operations.processingEnabled : !operations.enabled && !['pause','resume'].includes(action)) ? 'disabled' : '' %>><%= label %></button>
+          <% }) %>
+        </form>
+        <p class="text-sm text-gray-400">Manual discovery requests are coalesced into 15-minute slots. Dry run still consumes API credits. Pause does not cancel an active operation. Retry starts a fresh bounded discovery, not a replay of old API calls. Process reviewed PDFs enqueues a bounded processing sweep without spending search credits; rights and processing flags still apply.</p>
+      <% } %>
+      <h3 class="font-bold mt-5">Recent issues</h3>
+      <p class="text-sm text-gray-400">Terminal failures stop the current ingestion run. Completed work is retained. AI attempt errors may be recovered by retry or fallback.</p>
+      <div class="overflow-x-auto"><table class="w-full text-sm text-left">
+        <thead><tr><th>Time (UTC)</th><th>Queue / job</th><th>Stage</th><th>Error code</th><th>Outcome</th></tr></thead>
+        <tbody>
+        <% operations.recentIssues.forEach(run=>{ const issues=run.issues?.length?run.issues:[{stage:run.queue,code:run.errorCode||(run.status==='running'?'STALE_EXECUTION':'RUN_INCOMPLETE'),at:run.finishedAt||run.startedAt}]; issues.forEach(issue=>{ %>
+          <tr class="border-t border-gray-700"><td><%= issue.at ? new Date(issue.at).toISOString() : '—' %></td><td><%= run.queue %> / <%= run.jobName||'—' %></td><td><%= issue.stage %></td><td><%= issue.code %></td><td><%= run.status %></td></tr>
+        <% }) }) %>
+        <% operations.recentAiIssues.forEach(a=>{ %><tr class="border-t border-gray-700"><td><%= a.updatedAt ? new Date(a.updatedAt).toISOString() : '—' %></td><td>AI / <%= a.provider %></td><td>provider attempt</td><td><%= a.errorCode||'AI_ATTEMPT_FAILED' %></td><td><%= a.status %> (attempt)</td></tr><% }) %>
+        <% if(!operations.recentIssues.length&&!operations.recentAiIssues.length){ %><tr><td colspan="5">No recorded issues.</td></tr><% } %>
+        </tbody>
+      </table></div>
+      <h3 class="font-bold mt-5">Recent executions</h3>
+      <div class="overflow-x-auto"><table class="w-full text-sm text-left">
+        <thead><tr><th>Queue</th><th>Mode</th><th>Status</th><th>Start</th><th>Finish</th><th>Counters</th><th>Error code</th></tr></thead>
+        <tbody><% operations.runs.forEach(run => { %><tr class="border-t border-gray-700"><td><%= run.queue %></td><td><%= run.mode || 'processing' %></td><td><%= run.status === 'running' && Date.now() - new Date(run.startedAt).getTime() > 30*60*1000 ? 'running / stale' : run.status %></td><td><%= run.startedAt ? new Date(run.startedAt).toISOString() : '—' %></td><td><%= run.finishedAt ? new Date(run.finishedAt).toISOString() : '—' %></td><td><%= JSON.stringify(run.counters || {}) %></td><td><%= run.errorCode || '—' %></td></tr><% }) %></tbody>
+      </table></div>
+    <% } else { %><p>Ingestion operations unavailable. No control commands offered.</p><% } %>
+    <p class="text-sm text-gray-400 mt-4">Worker availability is not guaranteed by configuration. Free hosting sleep and offline local scanner workers may delay processing. Job payloads and error traces are intentionally excluded.</p>
+  </section>
+</div>

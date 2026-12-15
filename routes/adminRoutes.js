@@ -46,7 +46,7 @@ router.get("/", isLoggedIn, isModerator, async (req, res) => {
       { $limit: 3 }
     ]);
 
-    const notesPendingVerification = await Note.countDocuments({ isVerified: false });
+    const notesPendingVerification = await Note.countDocuments(require('../services/ingestion/noteVisibility').pendingNotes());
     const newNoteUploads = await Note.countDocuments({ createdAt: { $gte: sevenDaysAgo } });
 
     const courseWise = await Note.aggregate([
@@ -147,7 +147,7 @@ router.get("/api/analytics", isLoggedIn, isModerator, async (req, res) => {
       User.countDocuments(dateFilter),
       Note.countDocuments(dateFilterNotes),
       User.countDocuments({ ...dateFilter, "verification.verified": true }),
-      Note.countDocuments({ ...dateFilterNotes, isVerified: false }),
+      Note.countDocuments({ ...dateFilterNotes, ...require('../services/ingestion/noteVisibility').pendingNotes() }),
       Note.aggregate([
         { $match: dateFilterNotes },
         { $group: { _id: "$course", notes: { $sum: 1 } } },
