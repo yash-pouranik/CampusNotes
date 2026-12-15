@@ -19,6 +19,8 @@
   .mq-monitor tbody tr:last-child td { border-bottom:0; }
   .mq-monitor tbody tr:hover { background:#141414; }
   .mq-monitor .mq-status { display:inline-block; border:1px solid #3f3f46; background:#18181b; color:#d4d4d8; padding:3px 8px; border-radius:6px; font-size:12px; white-space:nowrap; }
+  .mq-monitor .mq-status[data-health="ready"] { color:#86efac; border-color:#166534; }
+  .mq-monitor .mq-status[data-health="stale"], .mq-monitor .mq-status[data-health="degraded"], .mq-monitor .mq-status[data-health="worker_unavailable"], .mq-monitor .mq-status[data-health="overdue"], .mq-monitor .mq-status[data-health="unexpected_schedule"] { color:#fca5a5; border-color:#991b1b; }
   .mq-monitor form { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 12px; }
   .mq-monitor button { min-height:38px; padding:8px 14px; border:1px solid #3f3f46; border-radius:8px; background:#171717; color:#f4f4f5; font:inherit; font-weight:600; cursor:pointer; }
   .mq-monitor button[value="discover"]:not(:disabled) { background:#ff5722; border-color:#ff5722; color:#141414; }
@@ -44,9 +46,9 @@
     <p class="text-gray-400">Health checked (UTC): <%= health.capturedAt %></p>
     <div class="overflow-x-auto"><table><thead><tr><th>Component</th><th>Observed status</th><th>Last heartbeat (UTC)</th></tr></thead><tbody>
     <% [['discovery','Discovery worker'],['processing','Processing worker'],['backfill','Backfill process']].forEach(([key,label])=>{ const w=health.workers[key]; %>
-      <tr><td><%= label %></td><td><span class="mq-status"><%= labels[w.status] || w.status %></span></td><td><%= w.at ? new Date(w.at).toISOString() : 'Not recorded' %></td></tr>
+      <tr><td><%= label %></td><td><span class="mq-status" data-health="<%= w.status %>"><%= labels[w.status] || w.status %></span></td><td><%= w.at ? new Date(w.at).toISOString() : 'Not recorded' %></td></tr>
     <% }) %>
-    <tr><td>48-hour scheduler</td><td><span class="mq-status"><%= labels[health.scheduler.status] || health.scheduler.status %></span></td><td>Next: <%= health.scheduler.nextAt || 'Not registered' %></td></tr>
+    <tr><td>48-hour scheduler</td><td><span class="mq-status" data-health="<%= health.scheduler.status %>"><%= labels[health.scheduler.status] || health.scheduler.status %></span></td><td>Next: <%= health.scheduler.nextAt || 'Not registered' %></td></tr>
     </tbody></table></div>
     <p>Last recorded scheduled execution: <%= health.scheduler.lastRun ? health.scheduler.lastRun.status+' · '+new Date(health.scheduler.lastRun.startedAt).toISOString() : 'None recorded (older runs may not have trigger metadata)' %></p>
     <p>Discovery queue: <%= health.discoveryPaused?'Paused':'Not paused' %> · Processing queue: <%= health.processingPaused?'Paused':'Not paused' %></p>
