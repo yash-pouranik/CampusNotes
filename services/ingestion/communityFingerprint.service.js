@@ -31,12 +31,13 @@ async function fingerprintNote(id,{env=process.env}={}){
  if(env.INGESTION_SCANNER_ISOLATED_CONFIRMED!=='true'||env.INGESTION_COMMUNITY_FINGERPRINT_ENABLED!=='true')throw fail('FINGERPRINT_DISABLED');
  const n=await Note.findOne({_id:id,'provenance.origin':{$ne:'imported'},status:{$ne:'rejected'},...missingFingerprint()}).lean();
  if(!n)return {status:'skipped',descriptionQueued:await handoffDescription(id)};
- const names=allowedAccounts(env),url=cloudUrl(n.fileUrl,names);
+ const names=allowedAccounts(env),legacy=!n.provenance?.origin||n.provenance.origin==='legacy_unknown';
+ const url=cloudUrl(n.fileUrl,names,{legacy});
  let temp;
  try{
    temp=await fs.mkdtemp(path.join(os.tmpdir(),'cn-backfill-'));await fs.chmod(temp,0o700);
    const destination=path.join(temp,'source.pdf');
-   const downloaded=await fetchPdf({url:url.href,destination,validateUrl:v=>{const next=cloudUrl(v,names);if(next.href!==url.href)throw fail('COMMUNITY_REDIRECT_DENIED');return next;}});
+   const downloaded=await fetchPdf({url:url.href,destination,validateUrl:v=>{const next=cloudUrl(v,names,{legacy});if(next.href!==url.href)throw fail('COMMUNITY_REDIRECT_DENIED');return next;}});
    if(n.fingerprints?.bytes&&n.fingerprints.bytes!==downloaded.bytes)throw fail('COMMUNITY_SIZE_CHANGED');
    const inspected=await inspectPdf(destination);
    const hashes={fileHash:downloaded.fileHash,textHash:inspected.textHash};
