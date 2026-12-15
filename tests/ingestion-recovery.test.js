@@ -17,3 +17,18 @@ test('recovery targets only pending import and its own recorded asset',()=>{
  assert.throws(()=>recoveryIntent({...note,fileUrl:'https://example.org/a.pdf'}),/RECOVERY_NOT_ELIGIBLE/);
  assert.throws(()=>recoveryIntent({...note,moderation:{...note.moderation,assetPublicId:'campusNotes/community/a.pdf'}}),/RECOVERY_INTENT_INVALID/);
 });
+
+test('legacy Cloudinary URLs permit encoded filenames and versioned historic PDF paths only',()=>{
+ const base='https://res.cloudinary.com/test/';
+ const encoded=base+'raw/upload/v123/campusNotes/Unit%201%20%E2%80%93%20SQL.pdf';
+ const historic=base+'image/upload/v123/trekStay_DEV/old.pdf';
+ for(const v of [encoded,historic]){
+   assert.equal(cloudUrl(v,['test'],{legacy:true}).href,v);
+   assert.throws(()=>cloudUrl(v,['test']),/COMMUNITY_URL_INVALID/);
+   assert.throws(()=>cloudUrl(v,['other'],{legacy:true}),/COMMUNITY_URL_INVALID/);
+ }
+ for(const tail of ['raw/upload/v123/campusNotes/%2e%2e/x.pdf','raw/upload/v123/campusNotes/sub/../x.pdf','raw/upload/v123/campusNotes/x%2Fy.pdf','raw/upload/v123/campusNotes/x%5Cy.pdf','raw/upload/v123/campusNotes/x%252fy.pdf','raw/upload/v123/campusNotes/x%00.pdf','raw/upload/v123/campusNotes/x%ZZ.pdf','raw/upload/v123/campusNotes/x%3Fy.pdf','image/upload/v123/trekStay_DEV/old.jpg','image/upload/trekStay_DEV/old.pdf','image/upload/v123/avatars/old.pdf','image/upload/f_pdf/v123/trekStay_DEV/old.pdf','image/upload/v123/trekStay_DEV/sub/old.pdf']){
+   assert.throws(()=>cloudUrl(base+tail,['test'],{legacy:true}),/COMMUNITY_URL_INVALID/);
+ }
+ assert.throws(()=>cloudUrl('https://drive.google.com/file/d/abc/view',['test'],{legacy:true}),/COMMUNITY_URL_INVALID/);
+});
