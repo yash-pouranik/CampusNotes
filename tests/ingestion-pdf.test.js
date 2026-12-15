@@ -77,8 +77,8 @@ test('text hashes normalize whitespace but do not hash empty/short text',()=>{
 });
 test('inspection fails closed on scanner errors, encrypted or active PDFs',async()=>{
   await assert.rejects(inspectPdf('/fixture.pdf',{run:async()=>{throw new Error('scan failed');}}),/scan failed/);
-  for(const metadata of [{pages:[{}],encrypt:{encrypted:true}},{pages:[{}],qpdf:[{'/S':'/JavaScript'}]}]){
-    await assert.rejects(inspectPdf('/fixture.pdf',{run:async(_binary,args)=>({stdout:args.includes('--json')?JSON.stringify(metadata):''})}),/PDF_ACTIVE_OR_ENCRYPTED/);
+  for(const [metadata,code] of [[{pages:[{}],encrypt:{encrypted:true}},'PDF_ENCRYPTED'],[{pages:[{}],qpdf:[{'/S':'/JavaScript'}]},'PDF_ACTIVE_CONTENT']]){
+    await assert.rejects(inspectPdf('/fixture.pdf',{run:async(_binary,args)=>({stdout:args.includes('--json')?JSON.stringify(metadata):''})}),{code});
   }
   const result=await inspectPdf('/fixture.pdf',{run:async(_binary,args)=>({stdout:args.includes('--json')?JSON.stringify({pages:[{}],encrypt:{encrypted:false}}):''})});
   assert.equal(result.pageCount,1);assert.equal(result.textHash,null);assert.equal(result.requiresManualTextReview,true);
