@@ -1,0 +1,25 @@
+[Unit]
+Description=CampusNotes isolated ingestion processor
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/CampusNotes
+ExecStartPre=/bin/sh -c '! /usr/bin/systemctl is-active --quiet campusnotes-backfill.service'
+ExecStart=/usr/bin/node scripts/ingestion-worker.js
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=180
+KillMode=control-group
+MemoryAccounting=true
+MemoryMax=1250M
+MemorySwapMax=1G
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target
