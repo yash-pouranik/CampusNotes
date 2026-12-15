@@ -11,6 +11,7 @@ const schema=new mongoose.Schema({
   provider:{type:String,enum:['tavily','zenodo'],required:true},
   subjectHint:String,subjectId:{type:mongoose.Schema.Types.ObjectId,ref:'Subject'},
   queryKey:String,originalAuthor:String,licenseHint:String,providerRecordId:String,
+  metadataVerified:Boolean,metadataBytes:Number,metadataEvidenceUrl:String,metadataEvidenceExcerpt:String,
   status:{type:String,enum:['discovered','processing','validated','pending_note','rejected','duplicate','review','approved','published','failed'],default:'discovered'},
   rightsStatus:{type:String,enum:['review_required','verified','restricted','unknown'],default:'review_required'},
   deliveryHint:{type:String,enum:['external','undecided'],default:'undecided'},
