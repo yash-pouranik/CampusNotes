@@ -9,7 +9,7 @@ function executionId(queue,jobId){return createHash('sha256').update(queue+'|'+S
 async function execute(queue,job,work){
  const id=executionId(queue,job.id);
  try{
-   await Execution.create({_id:id,queue,jobId:String(job.id),runId:id,mode:job.data?.mode,jobName:['discover','process','fingerprint-community','approve-import'].includes(job.name)?job.name:'unknown',status:'running',startedAt:new Date(),expiresAt:new Date(Date.now()+90*86400000)});
+   await Execution.create({_id:id,queue,jobId:String(job.id),runId:id,mode:job.data?.mode,...(['scheduled','manual'].includes(job.data?.trigger)?{trigger:job.data.trigger}:{}),jobName:['discover','process','fingerprint-community','approve-import'].includes(job.name)?job.name:'unknown',status:'running',startedAt:new Date(),expiresAt:new Date(Date.now()+90*86400000)});
  }catch(e){
    if(e?.code!==11000)throw e;
    // At-least-once delivery: never repeat an uncertain external request batch.
