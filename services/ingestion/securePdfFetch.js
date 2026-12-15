@@ -33,12 +33,12 @@ async function resolvePinned(host,lookup=dns.lookup){
   if(!Array.isArray(results)||!results.length||results.some(r=>!publicIPv4(r.address)))throw fail('UNSAFE_DNS');
   return results[0].address;
 }
-function requestPinned(u,ip,signal){
+function requestPinned(u,ip,signal,extraHeaders={}){
   return new Promise((resolve,reject)=>{
     const req=https.request(u,{
       method:'GET',agent:false,signal,autoSelectFamily:false,family:4,
       lookup:(_host,opts,cb)=>opts?.all?cb(null,[{address:ip,family:4}]):cb(null,ip,4),
-      headers:{'Accept':'application/pdf, application/octet-stream','Accept-Encoding':'identity','User-Agent':'CampusNotesIngestion/1.0 (+https://campusnotes.bitbros.in)'}
+      headers:{'Accept':'application/pdf, application/octet-stream','Accept-Encoding':'identity','User-Agent':'CampusNotesIngestion/1.0 (+https://campusnotes.bitbros.in)',...extraHeaders}
     },resolve);
     req.setTimeout(10000,()=>req.destroy(fail('FETCH_TIMEOUT')));
     req.on('error',reject);req.end();
@@ -96,4 +96,4 @@ async function fetchPdf({url,source,destination,limit=MAX_NOTE_BYTES,lookup=dns.
     throw err;
   }
 }
-module.exports={publicIPv4,checkedUrl,resolvePinned,byteGuard,fetchPdf};
+module.exports={publicIPv4,checkedUrl,resolvePinned,byteGuard,fetchPdf,requestPinned};
