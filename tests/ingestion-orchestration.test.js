@@ -74,3 +74,10 @@ test('health requires fresh observed heartbeat and registered unpaused scheduler
  assert.equal(schedulerStatus({...good,worker:'stale'}),'worker_unavailable');
  assert.equal(schedulerStatus({...good,nextAt:new Date(now-360000)}),'overdue');
 });
+
+test('process-reviewed enqueues no discovery and honors processing controls',async()=>{
+ const calls=[];const args={enabled:false,processingEnabled:true,processingQueue:{isPaused:async()=>false},enqueueReviewed:async()=>calls.push('process'),enqueueManual:async()=>assert.fail('No discovery')};
+ await performAction('process-reviewed',args);assert.deepEqual(calls,['process']);
+ await assert.rejects(performAction('process-reviewed',{...args,processingEnabled:false}),/PROCESSING_DISABLED/);
+ await assert.rejects(performAction('process-reviewed',{...args,processingQueue:{isPaused:async()=>true}}),/INGESTION_PAUSED/);
+});
