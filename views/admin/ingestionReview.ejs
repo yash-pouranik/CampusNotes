@@ -31,7 +31,7 @@
 <main class="ir-page">
 <h1 class="text-2xl font-bold">Imported resource review</h1>
 <p class="text-sm text-gray-400">Private candidate records. Verify item-level rights, source policy and actual academic mapping. This is not final publication approval.</p>
-<nav class="ir-nav"><a href="/dashboard/mq">MQ Monitor</a><a href="/admin/verify-notes">Pending notes</a></nav>
+<nav class="ir-nav"><a href="/dashboard/mq">MQ Monitor</a><a href="/admin/verify-notes">Pending notes</a><a href="/admin/ingestion-review<%= legacy?'':'?legacy=1' %>"><%= legacy?'Verified-metadata queue':'Include old unverified search results' %></a></nav>
 <div class="ir-intro"><strong><%= candidates.length %> candidates shown (up to 50)</strong><p>1. Open the source and check that redistribution and AI processing are permitted. 2. Confirm the PDF and course mapping. 3. Save review for processing. Saving does not publish a note.</p><p class="ir-muted">Only approve evidence you have actually verified. Reject unsuitable resources.</p></div>
 <% if(!candidates.length){ %><section>No candidates awaiting review.</section><% } %>
 <% candidates.forEach(c=>{ %>
@@ -40,16 +40,16 @@
 <p>Source: <a class="underline break-all" href="<%= c.sourcePageUrl %>" target="_blank" rel="noopener noreferrer"><%= c.sourcePageUrl %></a></p>
 <% if (c.status==='pending_note') { %><p class="text-amber-400">Renew rights only; keep the existing file URL and curriculum mapping. Finish or reconcile any in-flight approval first. Reject linked notes in Pending notes.</p><% } %>
 <% if (c.classification?.data?.lowConfidence===true || c.validation?.requiresManualTextReview===true) { %><p class="text-amber-400">Manual review required. This candidate is excluded from automatic import. Reject it if unsuitable; a separate reviewed classification is required before import.</p><% } %>
-<p>Suggested subject: <%= c.subjectHint %> · License hint (unverified): <%= c.licenseHint || 'Unknown' %></p>
+<p><%= c.metadataVerified?'PDF metadata verified (not content scanned)':'Legacy/unverified metadata' %><%= c.metadataBytes?' · '+Math.ceil(c.metadataBytes/1024)+' KiB':'' %><br>Suggested subject: <%= c.subjectHint %> · License hint (unverified): <%= c.licenseHint || 'Unknown' %></p>
 <details><summary><%= c.status==="pending_note"?"Renew rights review":"Open rights and curriculum review" %></summary>
 <form action="/admin/ingestion-review" method="POST" class="ir-form">
 <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= c._id %>">
 <div class="ir-wide ir-step">1. Document and license evidence</div>
 <label class="ir-wide">Direct PDF URL (approved host)<input class="block w-full bg-gray-900 border p-2" name="fileUrl" value="<%= c.fileUrl || '' %>" <%= ['validated','pending_note'].includes(c.status)?'readonly':'' %> required></label>
 <label>Original author<input class="block w-full bg-gray-900 border p-2" name="author" value="<%= c.originalAuthor || '' %>"></label>
-<label>Verified license<select class="bg-gray-900 border p-2" name="licenseId" required><option value="" disabled <%= !c.rightsReview?.licenseId?"selected":"" %>>Choose verified license</option><% licenses.forEach(l=>{ %><option <%= c.rightsReview?.licenseId===l?'selected':'' %>><%= l %></option><% }) %></select></label>
-<label class="ir-wide">Item-level evidence URL<input class="block w-full bg-gray-900 border p-2" name="evidenceUrl" type="url" required value="<%= c.rightsReview?.evidenceUrl || '' %>"></label>
-<label class="ir-wide">Evidence excerpt<textarea class="block w-full bg-gray-900 border p-2" name="evidenceExcerpt" maxlength="2000" required><%= c.rightsReview?.evidenceExcerpt || '' %></textarea></label>
+<label>Verified license<select class="bg-gray-900 border p-2" name="licenseId" required><option value="" disabled <%= !licenses.includes(c.rightsReview?.licenseId||c.licenseHint)?"selected":"" %>>Choose verified license</option><% licenses.forEach(l=>{ %><option <%= (c.rightsReview?.licenseId||c.licenseHint)===l?'selected':'' %>><%= l %></option><% }) %></select></label>
+<label class="ir-wide">Item-level evidence URL<input class="block w-full bg-gray-900 border p-2" name="evidenceUrl" type="url" required value="<%= c.rightsReview?.evidenceUrl || c.metadataEvidenceUrl || '' %>"></label>
+<label class="ir-wide">Evidence excerpt<textarea class="block w-full bg-gray-900 border p-2" name="evidenceExcerpt" maxlength="2000" required><%= c.rightsReview?.evidenceExcerpt || c.metadataEvidenceExcerpt || '' %></textarea></label>
 <div class="ir-wide ir-step">2. Confirm academic mapping</div>
 <label class="ir-wide">Subject<select name="subjectId" class="bg-gray-900 border p-2"><% subjects.forEach(s=>{ %><option value="<%= s._id %>" <%= String(c.curriculum?.subjectId||c.subjectId)===String(s._id)?'selected':'' %>><%= s.name %></option><% }) %></select></label>
 <label>Course<select name="course" class="bg-gray-900 border p-2" required><option value="" disabled <%= !c.curriculum?.course?"selected":"" %>>Choose course</option><% courses.forEach(x=>{ %><option <%= c.curriculum?.course===x?'selected':'' %>><%= x %></option><% }) %></select></label>
