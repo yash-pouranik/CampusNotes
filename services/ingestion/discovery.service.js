@@ -65,7 +65,11 @@ async function readExistingUrls() {
   return {documents,pages};
 }
 async function saveCandidate(c,mode) {
-  if(mode==='dry-run')return !(await Candidate.exists({_id:c._id}));
+  const upgrade={_id:c._id,status:'discovered',rightsStatus:'review_required',metadataVerified:{$ne:true}};
+  if(mode==='dry-run')return !(await Candidate.exists({_id:c._id}))||Boolean(await Candidate.exists(upgrade));
+  // Refresh only unreviewed legacy search hits, never overwrite human review.
+  const refreshed=await Candidate.updateOne(upgrade,{$set:{sourcePageUrl:c.sourcePageUrl,fileUrl:c.fileUrl,title:c.title,originalAuthor:c.originalAuthor,licenseHint:c.licenseHint,metadataVerified:true,metadataBytes:c.metadataBytes,metadataEvidenceUrl:c.metadataEvidenceUrl,metadataEvidenceExcerpt:c.metadataEvidenceExcerpt}},{runValidators:true});
+  if(refreshed.modifiedCount===1)return true;
   try {
     const result=await Candidate.updateOne({_id:c._id},{$setOnInsert:{...c,createdAt:new Date(),updatedAt:new Date()}},{upsert:true,runValidators:true,timestamps:false});
     return result.upsertedCount===1;
