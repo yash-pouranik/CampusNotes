@@ -27,4 +27,27 @@ function cloudUrl(value,allowedNames,{legacy=false}={}){
  return u;
 }
 function missingFingerprint(){return {$or:[{'fingerprints.fileHash':{$exists:false}},{'fingerprints.fileHash':null},{'fingerprints.fileHash':''}]};}
-module.exports={cloudUrl,missingFingerprint};
+// Each batch uses the existing retry cooldown and database guards.
+async function drainBackfill({runBatch,onBatch=()=>{},maxBatches=500}){
+ if(!Number.isSafeInteger(maxBatches)||maxBatches<1||maxBatches>500)throw new Error('INVALID_BATCH_LIMIT');
+ const counts={fingerprinted:0,duplicate:0,skipped:0,failed:0};
+ const failures=[],seen=new Set();let batches=0,stopReason='batch_limit';
+ while(batches<maxBatches){
+   const results=await runBatch();
+   if(!Array.isArray(results)||results.length>20)throw new Error('INVALID_BATCH_RESULT');
+   if(!results.length){stopReason='no_eligible_notes';break;}
+   batches++;
+   let repeated=false;
+   for(const result of results){
+     if(!Object.hasOwn(counts,result.status)||typeof result.noteId!=='string')throw new Error('INVALID_BACKFILL_RESULT');
+     if(seen.has(result.noteId))repeated=true;
+     seen.add(result.noteId);
+     counts[result.status]++;
+     if(result.status==='failed')failures.push({noteId:result.noteId,code:result.code});
+   }
+   await onBatch({batch:batches,counts:{...counts}});
+   if(repeated){stopReason='repeated_note';break;}
+ }
+ return {batches,counts,failures,stopReason};
+}
+module.exports={cloudUrl,missingFingerprint,drainBackfill};
