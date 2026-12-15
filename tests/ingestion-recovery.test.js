@@ -52,3 +52,17 @@ test('drain backfill stops on repeated record or bounded batch count',async()=>{
  const limited=await drainBackfill({maxBatches:1,runBatch:async()=>[{noteId:'b',status:'fingerprinted'}]});
  assert.equal(limited.stopReason,'batch_limit');
 });
+
+test('legacy Drive downloads require exact reviewed note and never forward credentials to redirects',()=>{
+ const {driveFile,driveDownload}=require('../services/ingestion/legacyDrive');
+ const id='abc1234567890',note={_id:'note1',fileUrl:'https://drive.google.com/file/d/'+id+'/view?usp=sharing&resourcekey=key123',provenance:{origin:'legacy_unknown'}};
+ assert.equal(driveFile(note.fileUrl).id,id);
+ assert.throws(()=>driveDownload(note,{}),/LEGACY_DRIVE_REVIEW_REQUIRED/);
+ const d=driveDownload(note,{INGESTION_DRIVE_LEGACY_NOTE_IDS:'note1',INGESTION_DRIVE_API_KEY:'test'});
+ assert.equal(d.url.href,'https://www.googleapis.com/drive/v3/files/'+id+'?alt=media');
+ assert.equal(d.headers['X-Goog-Api-Key'],'test');
+ assert.equal(d.headers['X-Goog-Drive-Resource-Keys'],id+'/key123');
+ assert.throws(()=>d.validateUrl('https://evil.example/'),/COMMUNITY_REDIRECT_DENIED/);
+ assert.throws(()=>driveFile('https://drive.google.com.evil.example/file/d/'+id+'/view'),/LEGACY_DRIVE_URL_INVALID/);
+ assert.throws(()=>driveDownload({...note,provenance:{origin:'user_upload'}},{INGESTION_DRIVE_LEGACY_NOTE_IDS:'note1',INGESTION_DRIVE_API_KEY:'test'}),/LEGACY_DRIVE_REVIEW_REQUIRED/);
+});
