@@ -1,22 +1,61 @@
-<main class="max-w-7xl mx-auto px-4 py-8 text-gray-200">
-  <h1 class="text-2xl font-bold">Message Queue Monitor</h1>
-  <p class="text-sm text-gray-400 mt-2">Private operational metrics. Admin access is read-only; Dev can control ingestion. Completed counts reflect retained jobs, not lifetime throughput. Queue availability does not establish worker health.</p>
-  <p class="text-sm text-gray-400 mt-2">Snapshot: <%= snapshot.capturedAt %> · <a href="/dashboard/mq" class="underline">Refresh</a></p>
-  <div class="overflow-x-auto mt-6 rounded-xl border border-gray-700">
+<style>
+  /* Page-scoped styling: no CDN or global theme overrides. */
+  .mq-monitor { width:100%; max-width:1280px; min-width:0; margin:0 auto; padding:36px 0 48px; color:#e5e7eb; font-size:14px; }
+  .mq-monitor h1 { margin:0 0 8px; color:#fff; font-size:clamp(24px,4vw,32px); line-height:1.2; letter-spacing:-.025em; }
+  .mq-monitor h2 { margin:0 0 12px; color:#fff; font-size:19px; }
+  .mq-monitor h3 { margin:24px 0 10px; font-size:16px; color:#fff; }
+  .mq-monitor p { margin:8px 0; line-height:1.6; overflow-wrap:anywhere; }
+  .mq-monitor .text-gray-400 { color:#a1a1aa; font-size:13px; }
+  .mq-monitor .mq-header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap; padding-bottom:20px; border-bottom:1px solid #27272a; }
+  .mq-monitor .mq-header > div { flex:1 1 400px; }
+  .mq-monitor .mq-refresh { display:inline-flex; align-items:center; padding:9px 14px; border:1px solid #3f3f46; background:#171717; border-radius:8px; color:#f4f4f5; font-weight:600; }
+  .mq-monitor .mq-refresh:hover { border-color:var(--accent,#ff5722); color:var(--accent,#ff5722); }
+  .mq-monitor section, .mq-monitor .mq-queue-panel { width:100%; max-width:none; margin:20px 0 0; padding:20px; background:#0a0a0a; border:1px solid #27272a; border-radius:12px; }
+  .mq-monitor .overflow-x-auto { width:100%; min-width:0; overflow-x:auto; margin-top:12px; border:1px solid #27272a; border-radius:8px; }
+  .mq-monitor table { width:100%; border-collapse:collapse; text-align:left; font-size:13px; font-variant-numeric:tabular-nums; }
+  .mq-monitor th, .mq-monitor td { padding:12px 14px; text-align:left; vertical-align:top; border-bottom:1px solid #27272a; white-space:nowrap; }
+  .mq-monitor th { background:#171717; color:#a1a1aa; font-size:12px; font-weight:600; text-transform:capitalize; }
+  .mq-monitor td { color:#e4e4e7; }
+  .mq-monitor tbody tr:last-child td { border-bottom:0; }
+  .mq-monitor tbody tr:hover { background:#141414; }
+  .mq-monitor .mq-status { display:inline-block; border:1px solid #3f3f46; background:#18181b; color:#d4d4d8; padding:3px 8px; border-radius:6px; font-size:12px; white-space:nowrap; }
+  .mq-monitor form { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 12px; }
+  .mq-monitor button { min-height:38px; padding:8px 14px; border:1px solid #3f3f46; border-radius:8px; background:#171717; color:#f4f4f5; font:inherit; font-weight:600; cursor:pointer; }
+  .mq-monitor button[value="discover"]:not(:disabled) { background:#ff5722; border-color:#ff5722; color:#141414; }
+  .mq-monitor button:hover:not(:disabled) { border-color:#ff5722; }
+  .mq-monitor button:disabled { opacity:.45; cursor:not-allowed; }
+  .mq-monitor button:focus-visible,.mq-monitor a:focus-visible { outline:2px solid #ff5722; outline-offset:3px; }
+  .mq-monitor .mq-meter { width:100%; height:8px; accent-color:#ff5722; margin:8px 0; }
+  @media (max-width:640px) { .mq-monitor { padding:24px 0 32px; } .mq-monitor section,.mq-monitor .mq-queue-panel { padding:12px; } .mq-monitor th,.mq-monitor td { padding:10px; } }
+</style>
+<div class="mq-monitor">
+  <header class="mq-header">
+    <div>
+      <h1>Message Queue Monitor</h1>
+      <p class="text-gray-400">Private operational metrics. Admin access is read-only; Dev can control ingestion. Completed counts reflect retained jobs, not lifetime throughput. Queue availability does not establish worker health.</p>
+      <p class="text-gray-400">Snapshot: <%= snapshot.capturedAt %></p>
+    </div>
+    <a href="/dashboard/mq" class="mq-refresh">Refresh snapshot</a>
+  </header>
+  <div class="mq-queue-panel">
+    <h2>Queue overview</h2>
+    <div class="overflow-x-auto">
     <table class="w-full text-sm text-left">
       <thead><tr><th class="p-3">Queue</th><th class="p-3">Status</th><% states.forEach(state => { %><th class="p-3"><%= state %></th><% }) %></tr></thead>
       <tbody>
       <% snapshot.queues.forEach(row => { %>
-        <tr class="border-t border-gray-700"><td class="p-3 font-medium"><%= row.name %></td><td class="p-3"><%= row.status.replaceAll('_', ' ') %></td><% states.forEach(state => { %><td class="p-3"><%= row.counts ? row.counts[state] : '—' %></td><% }) %></tr>
+        <tr class="border-t border-gray-700"><td class="p-3 font-medium"><%= row.name %></td><td class="p-3"><span class="mq-status"><%= row.status.replaceAll('_', ' ') %></span></td><% states.forEach(state => { %><td class="p-3"><%= row.counts ? row.counts[state] : '—' %></td><% }) %></tr>
       <% }) %>
       </tbody>
     </table>
+    </div>
   </div>
   <section class="mt-8 rounded-xl border border-gray-700 p-4">
     <h2 class="text-xl font-bold">Ingestion AI usage</h2>
     <p class="text-sm text-gray-400">Separate ingestion budget; Campus AI chat usage is not included. Token counts are provider-reported, not invoice data.</p>
     <% if (aiUsage) { %>
       <p class="mt-3"><%= aiUsage.month %> (UTC): <strong><%= aiUsage.used %> / <%= aiUsage.limit %></strong> reserved attempts</p>
+      <progress class="mq-meter" value="<%= aiUsage.used %>" max="<%= aiUsage.limit || 1 %>" aria-label="Reserved ingestion AI attempts"></progress>
       <div class="overflow-x-auto mt-3">
         <table class="w-full text-sm text-left">
           <thead><tr><th>Provider</th><th>Attempts</th><th>Successful</th><th>Input</th><th>Output</th><th>Reasoning</th><th>Reported total</th><th>Unknown usage</th></tr></thead>
@@ -62,4 +101,4 @@
     <% } else { %><p>Ingestion operations unavailable. No control commands offered.</p><% } %>
     <p class="text-sm text-gray-400 mt-4">Worker availability is not guaranteed by configuration. Free hosting sleep and offline local scanner workers may delay processing. Job payloads and error traces are intentionally excluded.</p>
   </section>
-</main>
+</div>
