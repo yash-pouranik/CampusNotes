@@ -10,7 +10,7 @@ const {createHash}=require('node:crypto');
 const {MAX_NOTE_BYTES,authorizeCandidate}=require('../services/ingestion/pdfPolicy');
 const {sourceForUrl}=require('../services/ingestion/sourceRegistry');
 const {publicIPv4,resolvePinned,checkedUrl,byteGuard,fetchPdf}=require('../services/ingestion/securePdfFetch');
-const {textFingerprint,containsActiveContent,inspectPdf}=require('../services/ingestion/pdfInspection');
+const {textFingerprint,containsActiveContent,inspectPdf,sandboxArguments}=require('../services/ingestion/pdfInspection');
 const {fingerprintKeys,reserveFingerprints}=require('../services/ingestion/fingerprint.service');
 const source=sourceForUrl('https://ocw.mit.edu/');
 function candidate(){
@@ -107,4 +107,21 @@ test('whole-fetch deadline maps to FETCH_TIMEOUT but unrelated errors survive',a
    const during=new AbortController();
    await assert.rejects(fetchPdf({url:'https://ocw.mit.edu/a.pdf',source,destination,lookup,signal:during.signal,request:async()=>{during.abort(new DOMException('deadline','TimeoutError'));throw Object.assign(new Error('aborted'),{name:'AbortError',code:'ABORT_ERR'});}}),{code:'FETCH_TIMEOUT'});
  });
+});
+
+test('sandbox mounts only the input file and required runtime, with no network or inherited env',()=>{
+ const fixture=path.resolve('/tmp/test.pdf');
+ const args=sandboxArguments('clamscan',['--no-summary','--infected',fixture],fixture);
+ for(const flag of ['--unshare-all','--unshare-user','--disable-userns','--clearenv','--die-with-parent','--remount-ro','--as=2147483648'])assert.ok(args.includes(flag),flag);
+ assert.ok(!args.includes('--share-net'));
+ assert.ok(!args.includes('--bind'));
+ assert.ok(!args.includes('/home'));
+ assert.ok(!args.includes(process.cwd()+'/.env'));
+ assert.deepEqual(args.slice(args.indexOf(fixture)-1,args.indexOf(fixture)+2),['--ro-bind',fixture,'/input.pdf']);
+ assert.equal(args.at(-1),'/input.pdf');
+ assert.ok(args.includes('--database=/var/lib/clamav'));
+ const parser=sandboxArguments('pdftotext',['-enc','UTF-8',fixture,'-'],fixture);
+ assert.ok(!parser.includes('/var/lib/clamav'));
+ assert.throws(()=>sandboxArguments('bash',[fixture],fixture),/PDF_INSPECTION_FAILED/);
+ assert.throws(()=>sandboxArguments('qpdf',['--check','/other.pdf'],fixture),/PDF_INSPECTION_FAILED/);
 });
