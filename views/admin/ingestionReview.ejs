@@ -38,6 +38,7 @@
 <section class="my-5 border border-gray-700 rounded-lg p-4">
 <h2><%= c.title %></h2><div class="ir-meta"><span class="ir-tag"><%= c.sourceName || c.sourceId %></span><span class="ir-tag"><%= c.status.replaceAll("_"," ") %></span><span class="ir-tag"><%= c.rightsStatus.replaceAll("_"," ") %></span><span class="ir-tag"><%= c.provider %></span></div>
 <p>Source: <a class="underline break-all" href="<%= c.sourcePageUrl %>" target="_blank" rel="noopener noreferrer"><%= c.sourcePageUrl %></a></p>
+<% if (c.metadataVerified && c.fileUrl && /^https:\/\//.test(c.fileUrl)) { %><p><a href="<%= c.fileUrl %>" target="_blank" rel="noopener noreferrer">Open source PDF</a> <span class="ir-muted">(external; confirm source rights)</span></p><% } %>
 <% if (c.status==='pending_note') { %><p class="text-amber-400">Renew rights only; keep the existing file URL and curriculum mapping. Finish or reconcile any in-flight approval first. Reject linked notes in Pending notes.</p><% } %>
 <% if (c.classification?.data?.lowConfidence===true || c.validation?.requiresManualTextReview===true) { %><p class="text-amber-400">Manual review required. This candidate is excluded from automatic import. Reject it if unsuitable; a separate reviewed classification is required before import.</p><% } %>
 <p><%= c.metadataVerified?'PDF metadata verified (not content scanned)':'Legacy/unverified metadata' %><%= c.metadataBytes?' · '+Math.ceil(c.metadataBytes/1024)+' KiB':'' %><br>Suggested subject: <%= c.subjectHint %> · License hint (unverified): <%= c.licenseHint || 'Unknown' %></p>
