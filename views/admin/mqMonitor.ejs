@@ -100,11 +100,11 @@
       <% if (mqCsrf) { %>
         <form action="/dashboard/mq/control" method="POST" class="flex flex-wrap gap-2 mt-4">
           <input type="hidden" name="_csrf" value="<%= mqCsrf %>">
-          <% [['discover','Run now'],['dry-run','Dry run'],['pause','Pause'],['resume','Resume'],['retry','Retry discovery']].forEach(([action,label]) => { %>
-            <button type="submit" name="action" value="<%= action %>" class="rounded border border-gray-600 px-3 py-2" <%= !operations.enabled && !['pause','resume'].includes(action) ? 'disabled' : '' %>><%= label %></button>
+          <% [['discover','Run now'],['dry-run','Dry run'],['pause','Pause'],['resume','Resume'],['retry','Retry discovery'],['process-reviewed','Process reviewed PDFs']].forEach(([action,label]) => { %>
+            <button type="submit" name="action" value="<%= action %>" class="rounded border border-gray-600 px-3 py-2" <%= (action==='process-reviewed' ? !operations.processingEnabled : !operations.enabled && !['pause','resume'].includes(action)) ? 'disabled' : '' %>><%= label %></button>
           <% }) %>
         </form>
-        <p class="text-sm text-gray-400">Manual discovery requests are coalesced into 15-minute slots. Dry run still consumes API credits. Pause does not cancel an active operation. Retry starts a fresh bounded discovery, not a replay of old API calls.</p>
+        <p class="text-sm text-gray-400">Manual discovery requests are coalesced into 15-minute slots. Dry run still consumes API credits. Pause does not cancel an active operation. Retry starts a fresh bounded discovery, not a replay of old API calls. Process reviewed PDFs enqueues a bounded processing sweep without spending search credits; rights and processing flags still apply.</p>
       <% } %>
       <h3 class="font-bold mt-5">Recent issues</h3>
       <p class="text-sm text-gray-400">Terminal failures stop the current ingestion run. Completed work is retained. AI attempt errors may be recovered by retry or fallback.</p>
