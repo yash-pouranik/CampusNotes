@@ -56,3 +56,21 @@ test('completed work remains counted when pending insertion fails',async()=>{
  const counts=await processBatch({candidates:[{_id:'a',status:'validated'},{_id:'b',status:'validated'}],runId:'r',markAttempt:async()=>true,validate:async()=>{},classify:async id=>calls.push(id),createPending:async()=>{throw {code:'SERVICE_USER_REQUIRED'};},onIssue:i=>issues.push(i)});
  assert.deepEqual(calls,['a']);assert.equal(counts.classified,1);assert.equal(counts.failed,1);assert.deepEqual(issues,[{stage:'pending_note',code:'SERVICE_USER_REQUIRED'}]);
 });
+
+test('health requires fresh observed heartbeat and registered unpaused scheduler',()=>{
+ const {heartbeatStatus,schedulerStatus}=require('../services/ingestion/healthMonitor');
+ const now=1700000000000;
+ assert.equal(heartbeatStatus(null,now),'not_observed');
+ assert.equal(heartbeatStatus({at:new Date(now-46000),state:'ready'},now),'stale');
+ assert.equal(heartbeatStatus({at:new Date(now),state:'stopped'},now),'stopped');
+ assert.equal(heartbeatStatus({at:new Date(now),state:'degraded'},now),'degraded');
+ assert.equal(heartbeatStatus({at:new Date(now),state:'ready'},now),'ready');
+ const good={enabled:true,registered:true,nextAt:new Date(now+100000),paused:false,worker:'ready',now};
+ assert.equal(schedulerStatus(good),'ready');
+ assert.equal(schedulerStatus({...good,enabled:false}),'unexpected_schedule');
+ assert.equal(schedulerStatus({...good,enabled:false,registered:false}),'disabled');
+ assert.equal(schedulerStatus({...good,registered:false}),'not_registered');
+ assert.equal(schedulerStatus({...good,paused:true}),'paused');
+ assert.equal(schedulerStatus({...good,worker:'stale'}),'worker_unavailable');
+ assert.equal(schedulerStatus({...good,nextAt:new Date(now-360000)}),'overdue');
+});
