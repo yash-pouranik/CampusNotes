@@ -8,11 +8,15 @@ const {startHeartbeat}=require('../services/ingestion/healthMonitor');
 let stopHeartbeat;
 async function main(){
  const mode=process.argv[2];
- if(process.argv.length!==3||!['--plan','--apply','--apply-all'].includes(mode)||!process.env.MONGODB_URI)throw new Error('CONFIGURATION_REQUIRED');
+ if(process.argv.length!==3||!['--plan','--report','--apply','--apply-all'].includes(mode)||!process.env.MONGODB_URI)throw new Error('CONFIGURATION_REQUIRED');
  await mongoose.connect(process.env.MONGODB_URI,{serverSelectionTimeoutMS:10000});
  const filter={'provenance.origin':{$ne:'imported'},status:{$ne:'rejected'},...missingFingerprint()};
  const remaining=await Note.countDocuments(filter);
  const descriptionHandoffs=await Note.countDocuments(pendingHandoff());
+ if(mode==='--report'){
+   const failed=await Note.find({...filter,fingerprintError:{$type:'string'}}).select('_id fingerprintError fingerprintRetryAt').sort({_id:1}).limit(5000).lean();
+   console.log(JSON.stringify({remaining,descriptionHandoffs,failed:failed.map(n=>({noteId:String(n._id),code:n.fingerprintError,retryAt:n.fingerprintRetryAt}))},null,2));return;
+ }
  if(mode==='--plan'){console.log(JSON.stringify({remaining,descriptionHandoffs,maximumBatch:20}));return;}
  if(process.env.INGESTION_SCANNER_ISOLATED_CONFIRMED!=='true'||process.env.INGESTION_COMMUNITY_FINGERPRINT_ENABLED!=='true')throw new Error('FINGERPRINT_DISABLED');
  stopHeartbeat=startHeartbeat('backfill',()=>mongoose.connection.readyState===1);
