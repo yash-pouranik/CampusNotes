@@ -63,7 +63,7 @@ async function fingerprintNote(id,{env=process.env}={}){
    return {status:duplicate?'duplicate':'fingerprinted',descriptionQueued:await handoffDescription(id)};
  }finally{if(temp)await fs.rm(temp,{recursive:true,force:true});}
 }
-async function runBackfill({env=process.env,limit=20}={}){
+async function runBackfill({env=process.env,limit=20,onResult=()=>{}}={}){
  if(env.INGESTION_SCANNER_ISOLATED_CONFIRMED!=='true'||env.INGESTION_COMMUNITY_FINGERPRINT_ENABLED!=='true')throw fail('FINGERPRINT_DISABLED');
  const notes=await Note.find({'provenance.origin':{$ne:'imported'},status:{$ne:'rejected'},$and:[{$or:[missingFingerprint(),pendingHandoff()]},{$or:[{fingerprintRetryAt:{$exists:false}},{fingerprintRetryAt:{$lte:new Date()}}]}]}).select('_id').sort({_id:1}).limit(Math.max(1,Math.min(20,limit))).lean();
  const results=[];
@@ -74,6 +74,7 @@ async function runBackfill({env=process.env,limit=20}={}){
      await Note.updateOne({_id:n._id,$or:[missingFingerprint(),pendingHandoff()]},{$set:{fingerprintError:code,fingerprintRetryAt:new Date(Date.now()+86400000)}});
      results.push({noteId:String(n._id),status:'failed',code});
    }
+   await onResult(results[results.length-1]);
  }
  return results;
 }
