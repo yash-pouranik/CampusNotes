@@ -47,7 +47,15 @@ async function command(binary,args,{maxBuffer=4*1024*1024,timeout=20000,pdfPath}
   try{
     if(!(await lstat(pdfPath)).isFile())throw fail('PDF_INSPECTION_FAILED');
     return await exec('/usr/bin/bwrap',sandboxArguments(binary,args,pdfPath),{timeout,maxBuffer,killSignal:'SIGKILL',windowsHide:true,encoding:'utf8',env:{PATH:'/usr/bin',LANG:'C.UTF-8'}});
-  }catch{throw fail('PDF_INSPECTION_FAILED');}
+  }catch(err){
+    if(err?.killed||err?.signal==='SIGKILL')throw fail('PDF_SCAN_TIMEOUT_OR_KILLED');
+    if(binary==='clamscan'){
+      if(err?.code===1&&/\bFOUND\s*$/m.test(String(err.stdout||'')))throw fail('PDF_MALWARE_DETECTED');
+      throw fail('PDF_SCANNER_ERROR');
+    }
+    if(binary==='qpdf')throw fail(args.includes('--check')?'PDF_QPDF_CHECK_FAILED':'PDF_QPDF_METADATA_FAILED');
+    throw fail('PDF_TEXT_EXTRACTION_FAILED');
+  }
 }
 // No shell, no API, no unsandboxed fallback. Update signatures on the host.
 async function inspectPdf(path,{run=(binary,args,opts)=>command(binary,args,{...opts,pdfPath:path})}={}){
@@ -55,7 +63,8 @@ async function inspectPdf(path,{run=(binary,args,opts)=>command(binary,args,{...
   await run('qpdf',['--check',path],{timeout:15000,maxBuffer:128*1024});
   const meta=await run('qpdf',['--json','--json-stream-data=none',path],{timeout:15000});
   let parsed;try{parsed=JSON.parse(meta.stdout);}catch{throw fail('PDF_METADATA_INVALID');}
-  if(parsed.encrypt?.encrypted===true||containsActiveContent(parsed))throw fail('PDF_ACTIVE_OR_ENCRYPTED');
+  if(parsed.encrypt?.encrypted===true)throw fail('PDF_ENCRYPTED');
+  if(containsActiveContent(parsed))throw fail('PDF_ACTIVE_CONTENT');
   const pageCount=Array.isArray(parsed.pages)?parsed.pages.length:0;
   if(pageCount<1||pageCount>500)throw fail('PDF_PAGE_LIMIT');
   const output=await run('pdftotext',['-enc','UTF-8','-layout','-nopgbrk',path,'-'],{timeout:20000,maxBuffer:2*1024*1024});
