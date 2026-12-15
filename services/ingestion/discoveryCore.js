@@ -22,7 +22,7 @@ function makeCandidate(raw, query, enabledSources) {
   const fileUrl = normalizeUrl(raw.fileUrl);
   const source = sourceForUrl(sourcePageUrl);
   if (!source || !enabledSources.some(s=>s.id===source.id)) return null;
-  if (!fileUrl || sourceForUrl(fileUrl)?.id !== source.id || source.rightsHint==='link_only_default') return null;
+  if (raw.metadataVerified!==true || !fileUrl || sourceForUrl(fileUrl)?.id !== source.id || source.rightsHint==='link_only_default') return null;
   const title = clean(raw.title);
   if (!title) return null;
   const canonicalUrl = fileUrl || sourcePageUrl;
@@ -41,8 +41,6 @@ function makeCandidate(raw, query, enabledSources) {
 function planQueries(subjects, histories, enabledSources, {limit=20, now=Date.now(), zenodoEnabled=false, tavilyEnabled=true}={}) {
   const cooldown = 30*86400000;
   const history = new Map(histories.map(h=>[h._id,new Date(h.lastAttemptAt).getTime()]));
-  const domains = enabledSources.flatMap(s=>s.hosts);
-  const localDomains = enabledSources.filter(s=>['svvv','rgpv'].includes(s.id)).flatMap(s=>s.hosts);
   const academicDomains = enabledSources.filter(s=>s.id==='wikimedia').flatMap(s=>s.hosts);
   const choices = [];
   for (const subject of subjects) {
