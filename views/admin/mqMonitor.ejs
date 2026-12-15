@@ -51,6 +51,7 @@
     <tr><td>48-hour scheduler</td><td><span class="mq-status" data-health="<%= health.scheduler.status %>"><%= labels[health.scheduler.status] || health.scheduler.status %></span></td><td>Next: <%= health.scheduler.nextAt || 'Not registered' %></td></tr>
     </tbody></table></div>
     <p>Last recorded scheduled execution: <%= health.scheduler.lastRun ? health.scheduler.lastRun.status+' · '+new Date(health.scheduler.lastRun.startedAt).toISOString() : 'None recorded (older runs may not have trigger metadata)' %></p>
+    <p>Redis eviction policy: <strong><%= health.redis?.evictionPolicy || 'Unknown / unavailable' %></strong> · <%= health.redis?.healthy?'Queue-safe policy':'Production gate: require noeviction' %></p>
     <p>Discovery queue: <%= health.discoveryPaused?'Paused':'Not paused' %> · Processing queue: <%= health.processingPaused?'Paused':'Not paused' %></p>
     <h3>Existing notes fingerprinting</h3>
     <p><strong><%= health.fingerprints.completed %> / <%= health.fingerprints.total %></strong> fingerprinted · <%= health.fingerprints.remaining %> remaining</p>
