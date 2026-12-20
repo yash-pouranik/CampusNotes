@@ -3,6 +3,9 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <!-- <link rel="stylesheet" href="/css/explore.css"> --> <!-- Legacy CSS disabled -->
     
+    <!-- Garet Font -->
+    <link href="https://fonts.cdnfonts.com/css/garet" rel="stylesheet" />
+
     <!-- Google Material Icons -->
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
@@ -21,13 +24,14 @@
               "accent-blue": "#3B82F6",
               "accent-green": "#22C55E",
               "accent-purple": "#A855F7",
-              "background-dark": "#050505", // Deep Black
-              "surface-dark": "#0A0A0A",
-              "surface-dark-lighter": "#171717",
-              "border-dark": "#27272A",
+              "background-dark": "#0a0a0a", // Shade 1: Deep Black
+              "surface-dark": "#141414",    // Shade 2: Soft Black
+              "surface-dark-lighter": "#1d1d1d", // Shade 3: Charcoal
+              "border-dark": "#262626",     // Subtle Border
             },
             fontFamily: {
-              "display": ["Inter", "system-ui", "sans-serif"]
+              "display": ["Garet", "system-ui", "sans-serif"],
+              "sans": ["Garet", "system-ui", "sans-serif"]
             },
             animation: {
               "fade-in-up": "fadeInUp 0.5s ease-out forwards",
@@ -44,15 +48,17 @@
     </script>
     <style>
       /* Custom Scrollbar */
-      ::-webkit-scrollbar { width: 6px; }
-      ::-webkit-scrollbar-track { background: #050505; }
-      ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
-      ::-webkit-scrollbar-thumb:hover { background: #555; }
+      ::-webkit-scrollbar { width: 5px; }
+      ::-webkit-scrollbar-track { background: #0a0a0a; }
+      ::-webkit-scrollbar-thumb { background: #262626; border-radius: 3px; }
+      ::-webkit-scrollbar-thumb:hover { background: #FF5722; }
       
+      * {
+        font-family: 'Garet', system-ui, -apple-system, sans-serif;
+      }
       body {
-        background-color: #050505 !important;
-        color: #ffffff;
-        font-family: 'Inter', sans-serif;
+        background-color: #0a0a0a !important;
+        color: #ffffff !important;
       }
       
       .glass-panel {
