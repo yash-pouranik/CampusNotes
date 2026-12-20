@@ -133,34 +133,55 @@
     <button onclick="setColor('#22C55E')" class="w-5 h-5 rounded-sm bg-[#22C55E] border border-white/40 cursor-pointer m-0.5 flex-shrink-0" title="Green"></button>
     <button onclick="setColor('#EAB308')" class="w-5 h-5 rounded-sm bg-[#EAB308] border border-white/40 cursor-pointer m-0.5 flex-shrink-0" title="Yellow"></button>
 
-    <select id="stroke-width" onchange="strokeWidth = parseInt(this.value)"
-      class="custom-select ml-1 m-0.5">
-      <option value="2">Thin</option>
-      <option value="3" selected>Medium</option>
-      <option value="6">Thick</option>
-    </select>
+    <!-- Custom Stroke Width Dropdown -->
+    <div class="relative m-0.5" data-dropdown>
+      <button type="button" onclick="toggleMenu('menu-stroke')" class="px-2.5 py-1.5 bg-[#1d1d1d] hover:bg-[#242424] border border-[#262626] hover:border-[#FF5722] rounded-md text-[11px] text-white flex items-center gap-1.5 cursor-pointer">
+        <span id="label-stroke">Medium</span>
+        <span class="material-icons text-[14px] text-[#FF5722]">expand_more</span>
+      </button>
+      <div id="menu-stroke" class="hidden fixed mt-1 w-28 bg-[#141414] border border-[#262626] rounded-md shadow-2xl py-1 z-50">
+        <button type="button" onclick="selectStroke(2, 'Thin')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#FF5722] cursor-pointer">Thin</button>
+        <button type="button" onclick="selectStroke(3, 'Medium')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#FF5722] cursor-pointer">Medium</button>
+        <button type="button" onclick="selectStroke(6, 'Thick')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#FF5722] cursor-pointer">Thick</button>
+      </div>
+    </div>
 
-    <select id="text-font" onchange="textFont = this.value; if (selectedIndex >= 0 && shapes[selectedIndex]?.type === 'text') { shapes[selectedIndex].font = textFont; redraw(); }"
-      class="custom-select m-0.5" title="Text Font">
-      <option value="Poppins, sans-serif">Poppins</option>
-      <option value="'Times New Roman', serif">Times New Roman</option>
-      <option value="monospace">Monospace</option>
-    </select>
+    <!-- Custom Font Dropdown -->
+    <div class="relative m-0.5" data-dropdown>
+      <button type="button" onclick="toggleMenu('menu-font')" class="px-2.5 py-1.5 bg-[#1d1d1d] hover:bg-[#242424] border border-[#262626] hover:border-[#FF5722] rounded-md text-[11px] text-white flex items-center gap-1.5 cursor-pointer">
+        <span id="label-font">Poppins</span>
+        <span class="material-icons text-[14px] text-[#FF5722]">expand_more</span>
+      </button>
+      <div id="menu-font" class="hidden fixed mt-1 w-36 bg-[#141414] border border-[#262626] rounded-md shadow-2xl py-1 z-50">
+        <button type="button" onclick="selectFont('Poppins, sans-serif', 'Poppins')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#FF5722] cursor-pointer">Poppins</button>
+        <button type="button" onclick="selectFont('\'Times New Roman\', serif', 'Times New Roman')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#FF5722] cursor-pointer">Times New Roman</button>
+        <button type="button" onclick="selectFont('monospace', 'Monospace')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#FF5722] cursor-pointer">Monospace</button>
+      </div>
+    </div>
 
     <div class="h-5 w-[1px] bg-[#262626] mx-1"></div>
 
     <!-- Actions -->
-    <button onclick="undo()" class="px-2.5 py-1.5 bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded-md text-xs text-white/80 hover:text-white flex items-center gap-1 cursor-pointer m-0.5" title="Undo">
+    <button onclick="undo()" class="px-2.5 py-1.5 bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded-md text-xs text-white/80 hover:text-white flex items-center gap-1 cursor-pointer m-0.5" title="Undo (Ctrl+Z)">
       <span class="material-icons text-[15px]">undo</span>
     </button>
     <button onclick="clearCanvas()" class="px-2.5 py-1.5 bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded-md text-xs text-white/80 hover:text-[#FF5722] flex items-center gap-1 cursor-pointer m-0.5" title="Clear">
       <span class="material-icons text-[15px]">delete_outline</span>
     </button>
-    <select id="export-format" class="custom-select m-0.5">
-      <option value="png">PNG</option>
-      <option value="jpg">JPG</option>
-      <option value="pdf">PDF</option>
-    </select>
+
+    <!-- Custom Export Dropdown -->
+    <div class="relative m-0.5" data-dropdown>
+      <button type="button" onclick="toggleMenu('menu-export')" class="px-2.5 py-1.5 bg-[#1d1d1d] hover:bg-[#242424] border border-[#262626] hover:border-[#FF5722] rounded-md text-[11px] text-white flex items-center gap-1.5 cursor-pointer">
+        <span id="label-export">PNG</span>
+        <span class="material-icons text-[14px] text-[#FF5722]">expand_more</span>
+      </button>
+      <div id="menu-export" class="hidden fixed mt-1 w-24 bg-[#141414] border border-[#262626] rounded-md shadow-2xl py-1 z-50">
+        <button type="button" onclick="selectExport('png', 'PNG')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#FF5722] cursor-pointer">PNG</button>
+        <button type="button" onclick="selectExport('jpg', 'JPG')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#FF5722] cursor-pointer">JPG</button>
+        <button type="button" onclick="selectExport('pdf', 'PDF')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#FF5722] cursor-pointer">PDF</button>
+      </div>
+    </div>
+    <input type="hidden" id="export-format" value="png" />
     <button onclick="exportDrawing()" class="px-3 py-1.5 bg-[#FF5722] hover:bg-[#F4511E] rounded-md text-xs font-medium text-white flex items-center gap-1 cursor-pointer m-0.5">
       <span class="material-icons text-[15px]">download</span>
       Export
@@ -528,6 +549,42 @@
     }
   });
   textBox.addEventListener("blur", commitTextBox);
+
+  function toggleMenu(id) {
+    ["menu-stroke", "menu-font", "menu-export"].forEach((m) => {
+      if (m !== id) document.getElementById(m).classList.add("hidden");
+    });
+    document.getElementById(id).classList.toggle("hidden");
+  }
+
+  function selectStroke(val, label) {
+    strokeWidth = val;
+    document.getElementById("label-stroke").textContent = label;
+    document.getElementById("menu-stroke").classList.add("hidden");
+  }
+
+  function selectFont(val, label) {
+    textFont = val;
+    document.getElementById("label-font").textContent = label;
+    document.getElementById("menu-font").classList.add("hidden");
+    if (selectedIndex >= 0 && shapes[selectedIndex]?.type === "text") {
+      shapes[selectedIndex].font = textFont;
+      pushHistory();
+      redraw();
+    }
+  }
+
+  function selectExport(val, label) {
+    document.getElementById("export-format").value = val;
+    document.getElementById("label-export").textContent = label;
+    document.getElementById("menu-export").classList.add("hidden");
+  }
+
+  window.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-dropdown]")) {
+      ["menu-stroke", "menu-font", "menu-export"].forEach((m) => document.getElementById(m).classList.add("hidden"));
+    }
+  });
 
   function exportDrawing() {
     selectedIndex = -1;
