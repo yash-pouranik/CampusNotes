@@ -5,6 +5,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/showdown/2.1.0/showdown.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <link href="https://fonts.cdnfonts.com/css/garet" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons|Material+Icons+Outlined" rel="stylesheet"/>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <script>
@@ -15,28 +16,33 @@
             colors: {
               "primary": "#FF5722", 
               "primary-hover": "#F4511E",
-              "background-dark": "#050505", // Deep Black
-              "surface-dark": "#0A0A0A",    // Soft Black
-              "surface-dark-lighter": "#171717", // Lighter Black
-              "border-dark": "#27272A",     // Border Gray
+              "background-dark": "#0a0a0a", // Shade 1: Deep Black
+              "surface-dark": "#141414",    // Shade 2: Soft Black
+              "surface-dark-lighter": "#1d1d1d", // Shade 3: Charcoal
+              "border-dark": "#262626",     // Subtle Border
             },
             fontFamily: {
-              "display": ["Inter", "system-ui", "sans-serif"]
+              "display": ["Garet", "system-ui", "sans-serif"],
+              "sans": ["Garet", "system-ui", "sans-serif"]
             }
           },
         },
       }
     </script>
     <style>
-        /* Force Full Screen Layout */
+        /* Force Full Screen Layout & Garet Font */
+        * {
+            font-family: 'Garet', system-ui, -apple-system, sans-serif;
+        }
         body { 
             overflow: hidden !important; 
             padding: 0 !important;
             margin: 0 !important;
             height: 100vh;
-            background-color: #050505 !important;
-            color: #ececf1;
+            background-color: #0a0a0a !important;
+            color: #ffffff !important;
             padding-top: 70px !important; /* Navbar Safe Area */
+            font-size: 13px;
         }
         .page-wrapper {
              max-width: 100vw !important;
@@ -47,22 +53,34 @@
         footer { display: none !important; }
 
         /* Custom Scrollbar */
-        .custom-scroll { scrollbar-width: thin; scrollbar-color: #27272A transparent; }
-        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll { scrollbar-width: thin; scrollbar-color: #262626 transparent; }
+        .custom-scroll::-webkit-scrollbar { width: 5px; }
         .custom-scroll::-webkit-scrollbar-track { background: transparent; }
-        .custom-scroll::-webkit-scrollbar-thumb { background-color: #27272A; border-radius: 20px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background-color: #262626; border-radius: 3px; }
         .custom-scroll::-webkit-scrollbar-thumb:hover { background-color: #FF5722; }
 
         /* Markdown Style Overrides for Dark Theme */
-        .markdown-body { font-size: 0.95rem; line-height: 1.6; color: #d1d5db; }
-        .markdown-body strong { color: white; }
-        .markdown-body h1, .markdown-body h2, .markdown-body h3 { color: white; font-weight: 600; margin-top: 1rem; margin-bottom: 0.5rem; }
-        .markdown-body p { margin-bottom: 0.75rem; }
-        .markdown-body ul, .markdown-body ol { padding-left: 1.5rem; margin-bottom: 0.75rem; list-style: disc; }
+        .markdown-body { font-size: 0.82rem; line-height: 1.55; color: #ffffff; }
+        .markdown-body strong { color: #ffffff; font-weight: 600; }
+        .markdown-body h1, .markdown-body h2, .markdown-body h3 { color: #ffffff; font-weight: 600; margin-top: 0.75rem; margin-bottom: 0.4rem; font-size: 0.92rem; }
+        .markdown-body p { margin-bottom: 0.6rem; }
+        .markdown-body p:last-child { margin-bottom: 0; }
+        .markdown-body ul, .markdown-body ol { padding-left: 1.25rem; margin-bottom: 0.6rem; list-style: disc; }
         .markdown-body a { color: #FF5722; text-decoration: underline; }
-        .markdown-body code { background: rgba(255,87,34,0.1); color: #FF8A65; padding: 2px 4px; border-radius: 4px; font-family: monospace; font-size: 0.9em; }
-        .markdown-body pre { background: #000000; padding: 15px; border-radius: 8px; overflow-x: auto; margin-bottom: 1rem; border: 1px solid #27272A; }
-        .markdown-body pre code { background: transparent; color: #e5e7eb; padding: 0; border: none; }
+        .markdown-body code { background: #1d1d1d; color: #FF8A65; padding: 1px 4px; border-radius: 3px; font-family: monospace; font-size: 0.85em; }
+        .markdown-body pre { background: #0a0a0a; padding: 12px; border-radius: 4px; overflow-x: auto; margin-bottom: 0.75rem; border: 1px solid #262626; }
+        .markdown-body pre code { background: transparent; color: #ffffff; padding: 0; border: none; }
+
+        /* Desktop Sidebar Collapsed State */
+        @media (min-width: 769px) {
+            #chat-sidebar.desktop-collapsed {
+                width: 0 !important;
+                min-width: 0 !important;
+                border-right-width: 0 !important;
+                overflow: hidden !important;
+                opacity: 0;
+            }
+        }
         
         /* Typing Cursor Animation */
         .typing-cursor {
@@ -88,52 +106,53 @@
     </style>
 </head>
 
-<div class="flex h-full w-full overflow-hidden text-gray-100 font-display relative bg-background-dark">
+<div class="flex h-full w-full overflow-hidden text-white font-display relative bg-[#0a0a0a]">
 
     <!-- SIDEBAR: Chat History -->
-    <aside id="chat-sidebar" class="w-full md:w-[280px] flex-shrink-0 flex flex-col bg-[#09090B] border-r border-white/[0.07] transition-all duration-300 z-20 h-full <%= currentChat ? 'mobile-hidden' : '' %>">
+    <aside id="chat-sidebar" class="w-full md:w-[250px] flex-shrink-0 flex flex-col bg-[#141414] border-r border-[#262626] transition-all duration-200 z-20 h-full <%= currentChat ? 'mobile-hidden' : '' %>">
         
-        <!-- New Chat Button -->
-        <div class="p-4 border-b border-white/[0.05]">
+        <!-- New Chat Button (Solid, No Gradient, Sharp) -->
+        <div class="p-3 border-b border-[#262626] flex items-center gap-2">
             <button onclick="openNewChatModal()" <%= userChatsCount >= maxChats ? 'disabled' : '' %> 
-                class="w-full bg-gradient-to-r from-primary to-orange-500 hover:from-primary-hover hover:to-orange-600 text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition-all flex items-center gap-2 justify-center shadow-lg shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed group cursor-pointer">
-                <span class="material-icons text-[18px] group-hover:rotate-90 transition-transform duration-200">add</span>
+                class="flex-1 bg-[#1d1d1d] hover:bg-[#262626] border border-[#303030] hover:border-[#FF5722]/60 text-white font-medium text-xs py-2 px-3 rounded-md transition-all flex items-center gap-2 justify-center disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                <span class="material-icons text-[#FF5722] text-[15px]">add</span>
                 New Chat
+            </button>
+            <button onclick="toggleDesktopSidebar()" title="Collapse Sidebar"
+                class="hidden md:flex items-center justify-center w-8 h-8 rounded-md bg-[#1d1d1d] hover:bg-[#262626] border border-[#303030] text-white/80 hover:text-white transition-colors cursor-pointer">
+                <span class="material-icons text-[16px]">chevron_left</span>
             </button>
         </div>
 
         <!-- Limit Warning -->
         <% if (userChatsCount >= maxChats) { %>
-            <div class="mx-4 mt-3 px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-400 text-center">
+            <div class="mx-3 mt-2.5 px-2.5 py-1.5 rounded-md bg-[#1d1d1d] border border-red-500/40 text-[11px] text-white text-center">
                 Chat limit reached (<%= maxChats %>)
             </div>
         <% } %>
 
         <!-- List -->
-        <div class="flex-1 overflow-y-auto custom-scroll px-3 py-3 space-y-1">
+        <div class="flex-1 overflow-y-auto custom-scroll px-2.5 py-2.5 space-y-1">
             <% if (chatHistory.length === 0) { %>
-                <div class="text-center py-12 px-4 text-zinc-500 text-sm">
-                    <span class="material-icons text-2xl mb-2 block opacity-40">forum</span>
-                    No chats yet
-                </div>
+                <div class="text-center py-10 text-white/50 text-xs">No chats yet</div>
             <% } else { %>
-                <div class="text-[11px] font-semibold text-zinc-500 px-2.5 py-1.5 uppercase tracking-wider">Recent Chats</div>
+                <div class="text-[10px] font-semibold text-white/50 px-2 py-1 uppercase tracking-wider">Recents</div>
                 <% chatHistory.forEach(chat => { 
                     const isActive = currentChat && currentChat._id.toString() === chat._id.toString();
                 %>
                     <div onclick="window.location.href='/chat?id=<%= chat._id %>'" 
-                         class="group relative flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer transition-all border <%= isActive ? 'bg-white/[0.07] border-white/10 text-white shadow-sm' : 'border-transparent text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200' %>">
+                         class="group relative flex items-center gap-2.5 px-2.5 py-2 rounded-md cursor-pointer transition-all border <%= isActive ? 'bg-[#1d1d1d] border-[#FF5722]/50 text-white' : 'border-transparent text-white/80 hover:bg-[#1d1d1d] hover:text-white' %>">
                         
-                        <span class="material-icons text-[17px] <%= isActive ? 'text-primary' : 'text-zinc-500 group-hover:text-zinc-300' %> transition-colors">chat_bubble_outline</span>
+                        <span class="material-icons text-[14px] <%= isActive ? 'text-[#FF5722]' : 'text-white/50 group-hover:text-[#FF5722]' %> transition-colors">chat_bubble_outline</span>
                         
                         <div class="flex-1 min-w-0 overflow-hidden">
-                            <h3 class="text-sm font-medium truncate"><%= chat.noteTitle || chat.title || 'General Chat' %></h3>
+                            <h3 class="text-xs font-normal truncate text-white"><%= chat.noteTitle || chat.title || 'General Chat' %></h3>
                         </div>
                         
                         <!-- Delete specific chat -->
                         <button onclick="event.stopPropagation(); deleteChat('<%= chat._id %>')" title="Delete chat"
-                            class="text-zinc-500 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all p-1 rounded-md hover:bg-red-500/10">
-                             <span class="material-icons text-[16px]">delete_outline</span>
+                            class="text-white/50 hover:text-[#FF5722] opacity-0 group-hover:opacity-100 transition-opacity p-0.5">
+                             <span class="material-icons text-[14px]">delete_outline</span>
                         </button>
                     </div>
                 <% }) %>
@@ -143,47 +162,49 @@
 
 
     <!-- MAIN: Chat Area -->
-    <main id="chat-main" class="flex-1 flex flex-col relative h-full bg-[#050507] <%= currentChat ? '' : 'mobile-hidden' %>" style="background-image: radial-gradient(circle at 50% 0%, rgba(255, 87, 34, 0.06), transparent 55%);">
+    <main id="chat-main" class="flex-1 flex flex-col relative h-full bg-[#0a0a0a] <%= currentChat ? '' : 'mobile-hidden' %>">
         
         <% if (currentChat) { %>
             <!-- Header (Desktop & Mobile) -->
-            <header class="flex items-center justify-between px-4 md:px-6 py-3.5 border-b border-white/[0.07] bg-[#09090B]/80 backdrop-blur-xl z-10">
-                <div class="flex items-center gap-3 min-w-0">
-                    <button onclick="toggleMobileSidebar()" class="md:hidden text-zinc-300 hover:text-white p-1.5 rounded-lg hover:bg-white/5">
-                        <span class="material-icons text-[20px]">arrow_back</span>
+            <header class="flex items-center justify-between px-3 md:px-5 py-2.5 border-b border-[#262626] bg-[#141414] z-10">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <!-- Mobile Back -->
+                    <button onclick="toggleMobileSidebar()" class="md:hidden text-white p-1 rounded-md bg-[#1d1d1d] border border-[#303030]">
+                        <span class="material-icons text-[16px]">menu</span>
                     </button>
-                    <div class="w-8 h-8 rounded-lg bg-primary/15 border border-primary/25 flex items-center justify-center flex-shrink-0">
-                        <span class="material-icons text-primary text-[16px]">auto_awesome</span>
+                    <!-- Desktop Sidebar Expand/Collapse -->
+                    <button onclick="toggleDesktopSidebar()" title="Toggle Sidebar" class="hidden md:flex items-center justify-center w-7 h-7 rounded-md bg-[#1d1d1d] hover:bg-[#262626] border border-[#303030] text-white cursor-pointer">
+                        <span class="material-icons text-[16px]">menu</span>
+                    </button>
+                    <div class="w-6 h-6 rounded-md bg-[#1d1d1d] border border-[#FF5722]/40 flex items-center justify-center flex-shrink-0">
+                        <span class="material-icons text-[#FF5722] text-[13px]">auto_awesome</span>
                     </div>
-                    <div class="min-w-0">
-                        <div class="font-semibold truncate text-sm text-white"><%= currentChat.noteTitle || currentChat.title || 'General Chat' %></div>
-                        <div class="text-[11px] text-zinc-500">CampusNotes AI</div>
-                    </div>
+                    <div class="font-medium truncate text-xs text-white"><%= currentChat.noteTitle || currentChat.title || 'General Chat' %></div>
                 </div>
-                <button onclick="openNewChatModal()" class="md:hidden text-primary p-1.5 rounded-lg hover:bg-primary/10">
-                    <span class="material-icons text-[20px]">add</span>
+                <button onclick="openNewChatModal()" class="md:hidden text-[#FF5722] p-1 rounded-md bg-[#1d1d1d] border border-[#303030]">
+                    <span class="material-icons text-[16px]">add</span>
                 </button>
             </header>
 
             <!-- Messages Container -->
-            <div id="chat-messages" class="flex-1 overflow-y-auto custom-scroll w-full scroll-smooth pb-36 pt-6 px-4">
-                <div class="max-w-3xl mx-auto space-y-6">
+            <div id="chat-messages" class="flex-1 overflow-y-auto custom-scroll w-full scroll-smooth pb-28 pt-4 px-3 md:px-5">
+                <div class="max-w-3xl mx-auto space-y-4">
                  <% currentChat.messages.forEach(msg => { %>
                     <% if (msg.role !== 'system') { %>
                         <% if (msg.role === 'user') { %>
                             <!-- User Message -->
                             <div class="flex justify-end">
-                                <div class="max-w-[82%] md:max-w-[75%] bg-gradient-to-br from-primary to-orange-600 text-white px-4 py-3 rounded-2xl rounded-tr-sm shadow-lg shadow-primary/15 border border-white/10 text-[14.5px] leading-relaxed">
-                                    <div class="markdown-body !text-white"><%= msg.content %></div>
+                                <div class="max-w-[85%] md:max-w-[75%] bg-[#1d1d1d] border border-[#FF5722]/35 text-white px-3.5 py-2.5 rounded-md">
+                                    <div class="markdown-body"><%= msg.content %></div>
                                 </div>
                             </div>
                         <% } else { %>
                             <!-- AI Message -->
-                            <div class="flex items-start gap-3.5">
-                                <div class="w-8 h-8 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
-                                    <span class="material-icons text-primary text-[16px]">auto_awesome</span>
+                            <div class="flex items-start gap-2.5">
+                                <div class="w-6 h-6 rounded-md bg-[#1d1d1d] border border-[#262626] flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <span class="material-icons text-[#FF5722] text-[13px]">auto_awesome</span>
                                 </div>
-                                <div class="flex-1 min-w-0 bg-white/[0.03] border border-white/[0.07] rounded-2xl rounded-tl-sm px-5 py-4">
+                                <div class="flex-1 min-w-0 bg-[#141414] border border-[#262626] rounded-md px-3.5 py-2.5">
                                     <div class="markdown-body"><%= msg.content %></div>
                                 </div>
                             </div>
@@ -194,34 +215,39 @@
             </div>
 
             <!-- Input Area (Fixed Bottom) -->
-            <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-[#050507] via-[#050507]/95 to-transparent pt-10 pb-5 px-4">
+            <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a] to-transparent pt-6 pb-3 px-3 md:px-5">
                 <div class="max-w-3xl mx-auto relative">
-                    <div class="relative flex items-end w-full p-1.5 bg-[#111115]/90 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/15 transition-all">
+                    <div class="relative flex items-end w-full p-1.5 bg-[#141414] border border-[#262626] rounded-md focus-within:border-[#FF5722] transition-colors">
                         <textarea id="chat-input" rows="1"
-                            class="w-full max-h-[180px] bg-transparent border-0 text-white text-sm focus:ring-0 resize-none py-3 pr-12 pl-4 custom-scroll outline-none placeholder-zinc-500"
+                            class="w-full max-h-[160px] bg-transparent border-0 text-white text-xs focus:ring-0 resize-none py-2 pr-10 pl-3 custom-scroll outline-none placeholder-white/40"
                             placeholder="Ask anything about your notes..."></textarea>
                         
                         <button onclick="sendMessage()" id="send-btn" 
-                            class="absolute right-2.5 bottom-2.5 w-9 h-9 rounded-xl bg-primary hover:bg-primary-hover text-white shadow-lg shadow-primary/25 transition-all disabled:opacity-40 disabled:grayscale cursor-pointer flex items-center justify-center">
-                            <span class="material-icons text-[18px]">arrow_upward</span>
+                            class="absolute right-2 bottom-1.5 w-7 h-7 rounded-md bg-[#FF5722] hover:bg-[#F4511E] text-white transition-colors disabled:opacity-40 cursor-pointer flex items-center justify-center">
+                            <span class="material-icons text-[15px]">arrow_upward</span>
                         </button>
                     </div>
-                    <p class="text-[11px] text-center text-zinc-600 mt-2.5">CampusNotes AI can make mistakes. Verify important info.</p>
+                    <p class="text-[10px] text-center text-white/40 mt-1.5">CampusNotes AI can make mistakes. Verify important info.</p>
                 </div>
             </div>
 
         <% } else { %>
+            <!-- Top bar for desktop collapse when empty -->
+            <div class="hidden md:flex items-center px-4 py-2.5 border-b border-[#262626] bg-[#141414]">
+                <button onclick="toggleDesktopSidebar()" title="Toggle Sidebar" class="flex items-center justify-center w-7 h-7 rounded-md bg-[#1d1d1d] hover:bg-[#262626] border border-[#303030] text-white cursor-pointer">
+                    <span class="material-icons text-[16px]">menu</span>
+                </button>
+            </div>
             <!-- Empty State -->
-            <div class="flex-1 flex flex-col items-center justify-center text-center p-8 h-full">
-                <div class="w-20 h-20 bg-white/[0.04] border border-white/10 rounded-3xl flex items-center justify-center mb-7 shadow-2xl relative">
-                    <div class="absolute inset-0 bg-primary/20 blur-2xl rounded-full"></div>
-                    <span class="material-icons text-4xl text-primary relative z-10">auto_awesome</span>
+            <div class="flex-1 flex flex-col items-center justify-center text-center p-6 h-full bg-[#0a0a0a]">
+                <div class="w-12 h-12 bg-[#141414] border border-[#262626] rounded-md flex items-center justify-center mb-5">
+                    <span class="material-icons text-2xl text-[#FF5722]">auto_awesome</span>
                 </div>
-                <h2 class="text-3xl font-bold tracking-tight text-white mb-3">CampusNotes AI</h2>
-                <p class="text-zinc-400 mb-8 max-w-md text-sm leading-relaxed">Unlock insights from your study materials. Select a note to start a focused AI conversation.</p>
+                <h2 class="text-lg font-semibold text-white mb-2">CampusNotes AI</h2>
+                <p class="text-white/60 mb-6 max-w-sm text-xs leading-relaxed">Select a note to start a focused AI conversation.</p>
                 
-                <button onclick="openNewChatModal()" class="px-6 py-3 bg-gradient-to-r from-primary to-orange-500 hover:from-primary-hover hover:to-orange-600 text-white font-semibold text-sm rounded-full transition-all flex items-center gap-2 shadow-xl shadow-primary/25 hover:-translate-y-0.5 cursor-pointer">
-                    <span class="material-icons text-[18px]">add</span>
+                <button onclick="openNewChatModal()" class="px-4 py-2 bg-[#FF5722] hover:bg-[#F4511E] text-white font-medium text-xs rounded-md transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <span class="material-icons text-[15px]">add</span>
                     Start New Chat
                 </button>
             </div>
@@ -231,36 +257,36 @@
 </div>
 
 <!-- Modal: New Chat -->
-<div id="new-chat-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-    <div class="w-full max-w-lg bg-[#111115] border border-white/10 rounded-2xl shadow-2xl flex flex-col max-h-[80vh] overflow-hidden">
+<div id="new-chat-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/80 backdrop-blur-sm p-3">
+    <div class="w-full max-w-md bg-[#141414] border border-[#262626] rounded-md shadow-2xl flex flex-col max-h-[80vh] overflow-hidden">
         
         <!-- Header -->
-        <div class="flex items-center justify-between px-5 py-4 border-b border-white/[0.07]">
-            <h3 class="text-base font-semibold text-white">Select a Note</h3>
-            <button onclick="closeNewChatModal()" class="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-white/5 transition-colors">
-                <span class="material-icons text-[20px]">close</span>
+        <div class="flex items-center justify-between px-4 py-3 border-b border-[#262626]">
+            <h3 class="text-sm font-semibold text-white">Select a Note</h3>
+            <button onclick="closeNewChatModal()" class="text-white/60 hover:text-white p-1 rounded-md hover:bg-[#1d1d1d] transition-colors">
+                <span class="material-icons text-[18px]">close</span>
             </button>
         </div>
         
         <!-- Search -->
-        <div class="p-4 border-b border-white/[0.05]">
+        <div class="p-3 border-b border-[#262626]">
              <div class="relative">
-                <span class="material-icons absolute left-3.5 top-2.5 text-zinc-500 text-[18px]">search</span>
+                <span class="material-icons absolute left-3 top-2.5 text-white/40 text-[15px]">search</span>
                 <input type="text" id="modal-search" onkeyup="filterModalNotes()" 
-                    class="w-full bg-white/[0.04] border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-primary/60 transition-colors"
+                    class="w-full bg-[#0a0a0a] border border-[#262626] rounded-md py-2 pl-9 pr-3 text-xs text-white placeholder-white/40 focus:outline-none focus:border-[#FF5722] transition-colors"
                     placeholder="Search your notes...">
             </div>
         </div>
         
         <!-- List -->
-        <div id="modal-note-list" class="flex-1 overflow-y-auto custom-scroll p-2.5 space-y-1">
+        <div id="modal-note-list" class="flex-1 overflow-y-auto custom-scroll p-2 space-y-1">
             <!-- Populated by JS -->
         </div>
 
-        <div class="p-4 border-t border-white/[0.07] bg-white/[0.02]">
-             <button onclick="createChatWithNote(null)" class="w-full py-2.5 bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-primary font-medium rounded-xl text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer">
+        <div class="p-3 border-t border-[#262626] bg-[#1d1d1d]">
+             <button onclick="createChatWithNote(null)" class="w-full py-2 bg-[#141414] hover:bg-[#262626] border border-[#303030] text-[#FF5722] font-medium rounded-md text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
                 Skip &amp; Start General Chat
-                <span class="material-icons text-[16px]">arrow_forward</span>
+                <span class="material-icons text-[14px]">arrow_forward</span>
             </button>
         </div>
     </div>
@@ -312,6 +338,10 @@
         window.toggleMobileSidebar = function() {
             sidebar.classList.remove('mobile-hidden');
             main.classList.add('mobile-hidden');
+        };
+
+        window.toggleDesktopSidebar = function() {
+            sidebar.classList.toggle('desktop-collapsed');
         };
 
         // --- New Chat Modal ---
@@ -463,17 +493,17 @@
             const rendered = role !== 'error' ? converter.makeHtml(text) : text;
 
             const html = isUser ? `
-                <div class="flex justify-end animate-fade-in-up">
-                    <div class="max-w-[82%] md:max-w-[75%] bg-gradient-to-br from-primary to-orange-600 text-white px-4 py-3 rounded-2xl rounded-tr-sm shadow-lg shadow-primary/15 border border-white/10 text-[14.5px] leading-relaxed">
-                        <div class="markdown-body !text-white">${rendered}</div>
+                <div class="flex justify-end">
+                    <div class="max-w-[85%] md:max-w-[75%] bg-[#1d1d1d] border border-[#FF5722]/35 text-white px-3.5 py-2.5 rounded-md">
+                        <div class="markdown-body">${rendered}</div>
                     </div>
                 </div>
             ` : `
-                <div class="flex items-start gap-3.5 animate-fade-in-up">
-                    <div class="w-8 h-8 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
-                        <span class="material-icons text-primary text-[16px]">auto_awesome</span>
+                <div class="flex items-start gap-2.5">
+                    <div class="w-6 h-6 rounded-md bg-[#1d1d1d] border border-[#262626] flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <span class="material-icons text-[#FF5722] text-[13px]">auto_awesome</span>
                     </div>
-                    <div class="flex-1 min-w-0 bg-white/[0.03] border border-white/[0.07] rounded-2xl rounded-tl-sm px-5 py-4">
+                    <div class="flex-1 min-w-0 bg-[#141414] border border-[#262626] rounded-md px-3.5 py-2.5">
                         <div class="markdown-body">${rendered}</div>
                     </div>
                 </div>
@@ -486,11 +516,11 @@
         function appendStreamingMessage(id) {
             const container = messageBox.querySelector('.max-w-3xl') || messageBox;
             const html = `
-                <div id="${id}" class="flex items-start gap-3.5">
-                    <div class="w-8 h-8 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
-                        <span class="material-icons text-primary text-[16px]">auto_awesome</span>
+                <div id="${id}" class="flex items-start gap-2.5">
+                    <div class="w-6 h-6 rounded-md bg-[#1d1d1d] border border-[#262626] flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <span class="material-icons text-[#FF5722] text-[13px]">auto_awesome</span>
                     </div>
-                    <div class="flex-1 min-w-0 bg-white/[0.03] border border-white/[0.07] rounded-2xl rounded-tl-sm px-5 py-4">
+                    <div class="flex-1 min-w-0 bg-[#141414] border border-[#262626] rounded-md px-3.5 py-2.5">
                         <div class="markdown-body" data-content=""><span class="typing-cursor"></span></div>
                     </div>
                 </div>
