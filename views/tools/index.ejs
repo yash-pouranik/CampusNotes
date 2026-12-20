@@ -1,0 +1,97 @@
+<%- contentFor('body') %>
+
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#FF5722",
+            "primary-hover": "#F4511E",
+            "background-dark": "#0a0a0a",
+            "surface-dark": "#141414",
+            "surface-dark-lighter": "#1d1d1d",
+            "border-dark": "#262626",
+          },
+          fontFamily: {
+            display: ["Poppins", "system-ui", "sans-serif"],
+            sans: ["Poppins", "system-ui", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { font-family: 'Poppins', system-ui, -apple-system, sans-serif; }
+    body { background-color: #0a0a0a !important; color: #ffffff !important; padding-top: 76px !important; }
+  </style>
+</head>
+
+<div class="min-h-screen bg-[#0a0a0a] text-white px-4 py-8 md:px-8">
+  <div class="max-w-5xl mx-auto">
+
+    <!-- Header -->
+    <div class="mb-8 pb-5 border-b border-[#262626]">
+      <div class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#FF5722] uppercase tracking-wider mb-1">
+        <span class="material-icons text-[14px]">build</span>
+        100% Free &bull; Browser-Side
+      </div>
+      <h1 class="text-2xl md:text-3xl font-semibold text-white">CampusNotes Student Tools</h1>
+      <p class="text-xs md:text-sm text-white/60 mt-1.5">Fast, zero-login utilities built for college assignments, notes, and submissions.</p>
+    </div>
+
+    <!-- Tools Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+      <!-- Tool 1: Front Page Generator -->
+      <a href="/tools/front-page" class="group bg-[#141414] hover:bg-[#1d1d1d] border border-[#262626] hover:border-[#FF5722]/60 rounded-md p-5 flex flex-col justify-between transition-all">
+        <div>
+          <div class="w-10 h-10 rounded-md bg-[#1d1d1d] border border-[#262626] group-hover:border-[#FF5722]/50 flex items-center justify-center mb-4">
+            <span class="material-icons text-[#FF5722] text-[20px]">description</span>
+          </div>
+          <h2 class="text-sm font-semibold text-white mb-1.5">Assignment Front Page</h2>
+          <p class="text-xs text-white/60 leading-relaxed">Generate a print-ready A4 university front page with logo, subject, and enrollment details.</p>
+        </div>
+        <div class="mt-5 pt-3 border-t border-[#262626] flex items-center justify-between text-xs font-medium text-[#FF5722]">
+          <span>Open Tool</span>
+          <span class="material-icons text-[15px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+        </div>
+      </a>
+
+      <!-- Tool 2: Images to PDF -->
+      <a href="/tools/image-to-pdf" class="group bg-[#141414] hover:bg-[#1d1d1d] border border-[#262626] hover:border-[#FF5722]/60 rounded-md p-5 flex flex-col justify-between transition-all">
+        <div>
+          <div class="w-10 h-10 rounded-md bg-[#1d1d1d] border border-[#262626] group-hover:border-[#FF5722]/50 flex items-center justify-center mb-4">
+            <span class="material-icons text-[#FF5722] text-[20px]">picture_as_pdf</span>
+          </div>
+          <h2 class="text-sm font-semibold text-white mb-1.5">Images to PDF</h2>
+          <p class="text-xs text-white/60 leading-relaxed">Convert handwritten notes or assignment photos into a single A4 PDF directly in your browser.</p>
+        </div>
+        <div class="mt-5 pt-3 border-t border-[#262626] flex items-center justify-between text-xs font-medium text-[#FF5722]">
+          <span>Open Tool</span>
+          <span class="material-icons text-[15px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+        </div>
+      </a>
+
+      <!-- Tool 3: PDF Compressor -->
+      <a href="/tools/pdf-compress" class="group bg-[#141414] hover:bg-[#1d1d1d] border border-[#262626] hover:border-[#FF5722]/60 rounded-md p-5 flex flex-col justify-between transition-all">
+        <div>
+          <div class="w-10 h-10 rounded-md bg-[#1d1d1d] border border-[#262626] group-hover:border-[#FF5722]/50 flex items-center justify-center mb-4">
+            <span class="material-icons text-[#FF5722] text-[20px]">compress</span>
+          </div>
+          <h2 class="text-sm font-semibold text-white mb-1.5">PDF Compressor</h2>
+          <p class="text-xs text-white/60 leading-relaxed">Reduce PDF file size under 2MB/5MB for college portal uploads without uploading to any server.</p>
+        </div>
+        <div class="mt-5 pt-3 border-t border-[#262626] flex items-center justify-between text-xs font-medium text-[#FF5722]">
+          <span>Open Tool</span>
+          <span class="material-icons text-[15px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</div>

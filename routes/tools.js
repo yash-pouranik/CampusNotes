@@ -2,7 +2,10 @@ const express = require("express");
 const router = express.Router();
 
 router.get("/tools", (req, res) => {
-  res.redirect("/tools/front-page");
+  res.render("tools/index", {
+    title: "Free Student Tools | CampusNotes",
+    currUser: req.user || null,
+  });
 });
 
 router.get("/tools/front-page", (req, res) => {
