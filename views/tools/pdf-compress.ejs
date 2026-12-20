@@ -235,6 +235,7 @@
     a.download = selectedFile.name.replace(/\.pdf$/i, "") + "_compressed.pdf";
     a.click();
     URL.revokeObjectURL(url);
+    fetch("/tools/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tool: "pdf-compress", action: "use" }) }).catch(() => {});
 
     btn.disabled = false;
   }
