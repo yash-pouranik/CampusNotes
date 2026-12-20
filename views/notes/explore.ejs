@@ -221,9 +221,9 @@
                 <!-- Card Footer (Stats) -->
                 <div class="px-5 py-3 bg-black/20 border-t border-border-dark flex items-center justify-between text-xs text-gray-500">
                   <div class="flex items-center gap-3">
-                    <span class="flex items-center gap-1">
-                        <span class="material-icons-outlined text-[14px]">download</span>
-                        <%= note.downloadCount %>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface-dark-lighter border border-border-dark text-white font-medium text-[11px]" title="Downloads">
+                        <span class="material-icons-outlined text-[13px] text-primary">download</span>
+                        <span><%= note.downloadCount || 0 %></span>
                     </span>
                      <span class="flex items-center gap-1">
                         <span class="material-icons-outlined text-[14px]">calendar_today</span>
@@ -395,9 +395,9 @@
     
                   <div class="px-5 py-3 bg-black/20 border-t border-border-dark flex items-center justify-between text-xs text-gray-500">
                     <div class="flex items-center gap-3">
-                      <span class="flex items-center gap-1">
-                          <span class="material-icons-outlined text-[14px]">download</span>
-                          ${note.downloadCount}
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface-dark-lighter border border-border-dark text-white font-medium text-[11px]" title="Downloads">
+                          <span class="material-icons-outlined text-[13px] text-primary">download</span>
+                          <span>${note.downloadCount || 0}</span>
                       </span>
                        <span class="flex items-center gap-1">
                           <span class="material-icons-outlined text-[14px]">calendar_today</span>
