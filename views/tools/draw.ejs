@@ -4,6 +4,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: "class",
@@ -73,20 +74,36 @@
       <option value="6">Thick</option>
     </select>
 
+    <select id="text-font" onchange="textFont = this.value; if (selectedIndex >= 0 && shapes[selectedIndex]?.type === 'text') { shapes[selectedIndex].font = textFont; redraw(); }"
+      class="bg-[#1d1d1d] border border-[#262626] rounded-md px-2 py-1.5 text-[11px] text-white outline-none m-0.5" title="Text Font">
+      <option value="Poppins, sans-serif">Poppins</option>
+      <option value="'Times New Roman', serif">Times New Roman</option>
+      <option value="monospace">Monospace</option>
+    </select>
+
     <div class="h-5 w-[1px] bg-[#262626] mx-1"></div>
 
     <!-- Actions -->
-    <button onclick="undo()" class="px-2.5 py-1.5 bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded-md text-xs text-white/80 hover:text-white flex items-center gap-1 cursor-pointer m-0.5">
+    <button onclick="undo()" class="px-2.5 py-1.5 bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded-md text-xs text-white/80 hover:text-white flex items-center gap-1 cursor-pointer m-0.5" title="Undo">
       <span class="material-icons text-[15px]">undo</span>
     </button>
-    <button onclick="clearCanvas()" class="px-2.5 py-1.5 bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded-md text-xs text-white/80 hover:text-[#FF5722] flex items-center gap-1 cursor-pointer m-0.5">
+    <button onclick="clearCanvas()" class="px-2.5 py-1.5 bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded-md text-xs text-white/80 hover:text-[#FF5722] flex items-center gap-1 cursor-pointer m-0.5" title="Clear">
       <span class="material-icons text-[15px]">delete_outline</span>
     </button>
-    <button onclick="exportPNG()" class="px-3 py-1.5 bg-[#FF5722] hover:bg-[#F4511E] rounded-md text-xs font-medium text-white flex items-center gap-1 cursor-pointer m-0.5">
+    <select id="export-format" class="bg-[#1d1d1d] border border-[#262626] rounded-md px-2 py-1.5 text-[11px] text-white outline-none m-0.5">
+      <option value="png">PNG</option>
+      <option value="jpg">JPG</option>
+      <option value="pdf">PDF</option>
+    </select>
+    <button onclick="exportDrawing()" class="px-3 py-1.5 bg-[#FF5722] hover:bg-[#F4511E] rounded-md text-xs font-medium text-white flex items-center gap-1 cursor-pointer m-0.5">
       <span class="material-icons text-[15px]">download</span>
-      PNG
+      Export
     </button>
   </div>
+
+  <!-- Inline Floating Text Box -->
+  <input type="text" id="canvas-text-input" placeholder="Type & press Enter..."
+    class="hidden fixed z-40 bg-[#141414]/95 border border-[#FF5722] rounded-md px-2.5 py-1 text-sm text-white outline-none shadow-lg min-w-[160px]" />
 
   <!-- Full-Screen Canvas -->
   <canvas id="draw-canvas" class="w-full h-full"></canvas>
@@ -99,6 +116,7 @@
   let tool = "pen";
   let color = "#ffffff";
   let strokeWidth = 3;
+  let textFont = "Poppins, sans-serif";
   let shapes = [];
   let activeShape = null;
   let selectedIndex = -1;
@@ -212,7 +230,7 @@
       ctx.lineTo(s.x2 - head * Math.cos(angle + Math.PI / 6), s.y2 - head * Math.sin(angle + Math.PI / 6));
       ctx.stroke();
     } else if (s.type === "text") {
-      ctx.font = `${s.size}px Poppins, sans-serif`;
+      ctx.font = `${s.size}px ${s.font || "Poppins, sans-serif"}`;
       ctx.fillText(s.text, s.x, s.y);
     }
 
@@ -256,11 +274,7 @@
     }
 
     if (tool === "text") {
-      const txt = prompt("Enter text:");
-      if (txt) {
-        shapes.push({ type: "text", x: pos.x, y: pos.y, text: txt, color, size: Math.max(15, strokeWidth * 5) });
-        redraw();
-      }
+      openTextBox(e, pos);
       return;
     }
 
@@ -322,13 +336,68 @@
     redraw();
   }
 
-  function exportPNG() {
+  const textBox = document.getElementById("canvas-text-input");
+  let pendingTextPos = null;
+
+  function openTextBox(e, pos) {
+    pendingTextPos = pos;
+    const rect = canvas.getBoundingClientRect();
+    textBox.style.left = `${rect.left + pos.x}px`;
+    textBox.style.top = `${rect.top + pos.y - 16}px`;
+    textBox.style.fontFamily = textFont;
+    textBox.style.color = color;
+    textBox.value = "";
+    textBox.classList.remove("hidden");
+    setTimeout(() => textBox.focus(), 10);
+  }
+
+  function commitTextBox() {
+    if (textBox.classList.contains("hidden")) return;
+    const txt = textBox.value.trim();
+    if (txt && pendingTextPos) {
+      shapes.push({
+        type: "text",
+        x: pendingTextPos.x,
+        y: pendingTextPos.y,
+        text: txt,
+        color,
+        font: textFont,
+        size: Math.max(16, strokeWidth * 5),
+      });
+      redraw();
+    }
+    textBox.classList.add("hidden");
+    pendingTextPos = null;
+  }
+
+  textBox.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      commitTextBox();
+    } else if (e.key === "Escape") {
+      textBox.classList.add("hidden");
+      pendingTextPos = null;
+    }
+  });
+  textBox.addEventListener("blur", commitTextBox);
+
+  function exportDrawing() {
     selectedIndex = -1;
     redraw();
-    const a = document.createElement("a");
-    a.download = "CampusNotes_Diagram.png";
-    a.href = canvas.toDataURL("image/png");
-    a.click();
+    const fmt = document.getElementById("export-format").value;
+    if (fmt === "png" || fmt === "jpg") {
+      const mime = fmt === "jpg" ? "image/jpeg" : "image/png";
+      const a = document.createElement("a");
+      a.download = `CampusNotes_Diagram.${fmt}`;
+      a.href = canvas.toDataURL(mime, 0.95);
+      a.click();
+    } else if (fmt === "pdf") {
+      const { jsPDF } = window.jspdf;
+      const orientation = canvas.width > canvas.height ? "landscape" : "portrait";
+      const pdf = new jsPDF({ orientation, unit: "px", format: [canvas.width, canvas.height], hotfixes: ["px_scaling"] });
+      pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, canvas.width, canvas.height);
+      pdf.save("CampusNotes_Diagram.pdf");
+    }
   }
 
   canvas.addEventListener("mousedown", startDraw);
