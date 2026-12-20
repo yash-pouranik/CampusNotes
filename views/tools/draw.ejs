@@ -499,11 +499,50 @@
       undo();
       return;
     }
+    if ((e.ctrlKey || e.metaKey) && key === "d" && selectedIndex >= 0) {
+      e.preventDefault();
+      const copy = JSON.parse(JSON.stringify(shapes[selectedIndex]));
+      if (copy.type === "pen") copy.points.forEach((p) => { p.x += 20; p.y += 20; });
+      else if (copy.type === "text") { copy.x += 20; copy.y += 20; }
+      else { copy.x1 += 20; copy.y1 += 20; copy.x2 += 20; copy.y2 += 20; }
+      shapes.push(copy);
+      selectedIndex = shapes.length - 1;
+      redraw();
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && key === "s") {
+      e.preventDefault();
+      exportDrawing();
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && (key === "delete" || key === "backspace")) {
+      e.preventDefault();
+      clearCanvas();
+      return;
+    }
+    if (key === "escape") {
+      selectedIndex = -1;
+      setTool("select");
+      return;
+    }
     if ((key === "delete" || key === "backspace") && selectedIndex >= 0) {
       e.preventDefault();
       shapes.splice(selectedIndex, 1);
       selectedIndex = -1;
       redraw();
+      return;
+    }
+    const colorKeys = { "1": "#ffffff", "2": "#FF5722", "3": "#3B82F6", "4": "#22C55E", "5": "#EAB308" };
+    if (colorKeys[key]) {
+      setColor(colorKeys[key]);
+      return;
+    }
+    if (e.key === "[") {
+      strokeWidth = Math.max(1, strokeWidth - 1);
+      return;
+    }
+    if (e.key === "]") {
+      strokeWidth = Math.min(12, strokeWidth + 1);
       return;
     }
     const toolMap = { v: "select", h: "pan", p: "pen", r: "rect", c: "circle", a: "arrow", t: "text" };
