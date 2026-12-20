@@ -95,26 +95,33 @@
   <!-- Floating Toolbar -->
   <div class="fixed top-[76px] left-1/2 -translate-x-1/2 z-40 max-w-[92vw] overflow-x-auto bg-[#141414]/95 backdrop-blur-md border border-[#262626] rounded-md px-3 py-2 shadow-2xl flex items-center gap-2">
     <!-- Tools -->
-    <button onclick="setTool('select')" id="tool-select" class="tool-btn p-2 rounded-md bg-[#1d1d1d] border border-[#262626] text-white/80 hover:text-white flex items-center justify-center cursor-pointer m-0.5" title="Select & Move">
-      <span class="material-icons text-[16px]">near_me</span>
+    <button onclick="setTool('select')" id="tool-select" class="tool-btn px-2 py-1 rounded-md bg-[#1d1d1d] border border-[#262626] text-white/80 hover:text-white flex flex-col items-center justify-center cursor-pointer m-0.5" title="Select & Move (M / V)">
+      <span class="material-icons text-[13px]">near_me</span>
+      <span class="text-[9px] leading-none opacity-70 mt-0.5">M</span>
     </button>
-    <button onclick="setTool('pan')" id="tool-pan" class="tool-btn p-2 rounded-md bg-[#1d1d1d] border border-[#262626] text-white/80 hover:text-white flex items-center justify-center cursor-pointer m-0.5" title="Pan / Navigate">
-      <span class="material-icons text-[16px]">pan_tool</span>
+    <button onclick="setTool('pan')" id="tool-pan" class="tool-btn px-2 py-1 rounded-md bg-[#1d1d1d] border border-[#262626] text-white/80 hover:text-white flex flex-col items-center justify-center cursor-pointer m-0.5" title="Pan / Navigate (H)">
+      <span class="material-icons text-[13px]">pan_tool</span>
+      <span class="text-[9px] leading-none opacity-70 mt-0.5">H</span>
     </button>
-    <button onclick="setTool('pen')" id="tool-pen" class="tool-btn p-2 rounded-md bg-[#FF5722] border border-[#FF5722] text-white flex items-center justify-center cursor-pointer m-0.5" title="Pen">
-      <span class="material-icons text-[16px]">edit</span>
+    <button onclick="setTool('pen')" id="tool-pen" class="tool-btn px-2 py-1 rounded-md bg-[#FF5722] border border-[#FF5722] text-white flex flex-col items-center justify-center cursor-pointer m-0.5" title="Pen (P)">
+      <span class="material-icons text-[13px]">edit</span>
+      <span class="text-[9px] leading-none opacity-85 mt-0.5">P</span>
     </button>
-    <button onclick="setTool('rect')" id="tool-rect" class="tool-btn p-2 rounded-md bg-[#1d1d1d] border border-[#262626] text-white/80 hover:text-white flex items-center justify-center cursor-pointer m-0.5" title="Rectangle">
-      <span class="material-icons text-[16px]">crop_square</span>
+    <button onclick="setTool('rect')" id="tool-rect" class="tool-btn px-2 py-1 rounded-md bg-[#1d1d1d] border border-[#262626] text-white/80 hover:text-white flex flex-col items-center justify-center cursor-pointer m-0.5" title="Rectangle (R)">
+      <span class="material-icons text-[13px]">crop_square</span>
+      <span class="text-[9px] leading-none opacity-70 mt-0.5">R</span>
     </button>
-    <button onclick="setTool('circle')" id="tool-circle" class="tool-btn p-2 rounded-md bg-[#1d1d1d] border border-[#262626] text-white/80 hover:text-white flex items-center justify-center cursor-pointer m-0.5" title="Circle">
-      <span class="material-icons text-[16px]">radio_button_unchecked</span>
+    <button onclick="setTool('circle')" id="tool-circle" class="tool-btn px-2 py-1 rounded-md bg-[#1d1d1d] border border-[#262626] text-white/80 hover:text-white flex flex-col items-center justify-center cursor-pointer m-0.5" title="Circle (C)">
+      <span class="material-icons text-[13px]">radio_button_unchecked</span>
+      <span class="text-[9px] leading-none opacity-70 mt-0.5">C</span>
     </button>
-    <button onclick="setTool('arrow')" id="tool-arrow" class="tool-btn p-2 rounded-md bg-[#1d1d1d] border border-[#262626] text-white/80 hover:text-white flex items-center justify-center cursor-pointer m-0.5" title="Arrow">
-      <span class="material-icons text-[16px]">north_east</span>
+    <button onclick="setTool('arrow')" id="tool-arrow" class="tool-btn px-2 py-1 rounded-md bg-[#1d1d1d] border border-[#262626] text-white/80 hover:text-white flex flex-col items-center justify-center cursor-pointer m-0.5" title="Arrow (A)">
+      <span class="material-icons text-[13px]">north_east</span>
+      <span class="text-[9px] leading-none opacity-70 mt-0.5">A</span>
     </button>
-    <button onclick="setTool('text')" id="tool-text" class="tool-btn p-2 rounded-md bg-[#1d1d1d] border border-[#262626] text-white/80 hover:text-white flex items-center justify-center cursor-pointer m-0.5" title="Text">
-      <span class="material-icons text-[16px]">title</span>
+    <button onclick="setTool('text')" id="tool-text" class="tool-btn px-2 py-1 rounded-md bg-[#1d1d1d] border border-[#262626] text-white/80 hover:text-white flex flex-col items-center justify-center cursor-pointer m-0.5" title="Text (T)">
+      <span class="material-icons text-[13px]">title</span>
+      <span class="text-[9px] leading-none opacity-70 mt-0.5">T</span>
     </button>
 
     <div class="h-5 w-[1px] bg-[#262626] mx-1"></div>
