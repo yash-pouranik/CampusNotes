@@ -29,4 +29,18 @@ router.get("/tools/pdf-compress", (req, res) => {
   });
 });
 
+router.get("/tools/attendance-calculator", (req, res) => {
+  res.render("tools/attendance-calculator", {
+    title: "Attendance & Bunk Calculator | CampusNotes",
+    currUser: req.user || null,
+  });
+});
+
+router.get("/tools/cgpa-calculator", (req, res) => {
+  res.render("tools/cgpa-calculator", {
+    title: "SGPA / CGPA Calculator | CampusNotes",
+    currUser: req.user || null,
+  });
+});
+
 module.exports = router;

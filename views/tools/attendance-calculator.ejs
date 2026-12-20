@@ -1,0 +1,123 @@
+<%- contentFor('body') %>
+
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#FF5722",
+            "primary-hover": "#F4511E",
+            "background-dark": "#0a0a0a",
+            "surface-dark": "#141414",
+            "surface-dark-lighter": "#1d1d1d",
+            "border-dark": "#262626",
+          },
+          fontFamily: {
+            display: ["Poppins", "system-ui", "sans-serif"],
+            sans: ["Poppins", "system-ui", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { font-family: 'Poppins', system-ui, -apple-system, sans-serif; }
+    body { background-color: #0a0a0a !important; color: #ffffff !important; padding-top: 76px !important; }
+  </style>
+</head>
+
+<div class="min-h-screen bg-[#0a0a0a] text-white px-4 py-6 md:px-8">
+  <div class="max-w-2xl mx-auto">
+
+    <!-- Header -->
+    <div class="mb-6 pb-4 border-b border-[#262626]">
+      <div class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#FF5722] uppercase tracking-wider mb-1">
+        <span class="material-icons text-[14px]">event_available</span>
+        100% Browser-Side &bull; Instant Result
+      </div>
+      <h1 class="text-xl md:text-2xl font-semibold text-white">Attendance &amp; Bunk Calculator</h1>
+      <p class="text-xs text-white/60 mt-1">Check how many classes you need to attend (or can safely bunk) to maintain your target percentage.</p>
+    </div>
+
+    <!-- Calculator Card -->
+    <div class="bg-[#141414] border border-[#262626] rounded-md p-5 space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-[11px] text-white/70 mb-1">Target %</label>
+          <select id="att-target" onchange="calcAttendance()"
+            class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none">
+            <option value="75" selected>75% (Standard)</option>
+            <option value="80">80%</option>
+            <option value="85">85%</option>
+            <option value="65">65%</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] text-white/70 mb-1">Classes Attended</label>
+          <input type="number" id="att-present" min="0" value="42" oninput="calcAttendance()"
+            class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-white/70 mb-1">Total Classes Held</label>
+          <input type="number" id="att-total" min="1" value="60" oninput="calcAttendance()"
+            class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+        </div>
+      </div>
+
+      <!-- Result Box -->
+      <div id="att-result" class="bg-[#1d1d1d] border border-[#262626] rounded-md p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-white/60">Current Attendance</span>
+          <span id="att-pct" class="text-lg font-bold text-[#FF5722]">70.0%</span>
+        </div>
+        <div class="w-full h-1.5 bg-[#0a0a0a] rounded-sm overflow-hidden">
+          <div id="att-bar" class="h-full bg-[#FF5722] transition-all duration-200" style="width: 70%"></div>
+        </div>
+        <p id="att-msg" class="text-xs text-white pt-1"></p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function calcAttendance() {
+    const target = parseFloat(document.getElementById("att-target").value) || 75;
+    const present = Math.max(0, parseInt(document.getElementById("att-present").value) || 0);
+    const total = Math.max(1, parseInt(document.getElementById("att-total").value) || 1);
+
+    const pctEl = document.getElementById("att-pct");
+    const barEl = document.getElementById("att-bar");
+    const msgEl = document.getElementById("att-msg");
+
+    if (present > total) {
+      pctEl.textContent = "—";
+      barEl.style.width = "0%";
+      msgEl.textContent = "Attended classes cannot be greater than total classes.";
+      return;
+    }
+
+    const currentPct = (present / total) * 100;
+    pctEl.textContent = currentPct.toFixed(1) + "%";
+    barEl.style.width = Math.min(100, currentPct).toFixed(1) + "%";
+
+    const t = target / 100;
+    if (currentPct < target) {
+      const need = Math.ceil((t * total - present) / (1 - t));
+      msgEl.innerHTML = `You need to attend <strong class="text-[#FF5722]">${need} more</strong> consecutive class${need === 1 ? "" : "es"} to reach <strong>${target}%</strong>.`;
+    } else {
+      const canBunk = Math.floor((present - t * total) / t);
+      if (canBunk > 0) {
+        msgEl.innerHTML = `Safe zone! You can bunk <strong class="text-[#FF5722]">${canBunk}</strong> class${canBunk === 1 ? "" : "es"} and still stay above <strong>${target}%</strong>.`;
+      } else {
+        msgEl.innerHTML = `You are right at <strong>${target}%</strong> — don't miss the next class!`;
+      }
+    }
+  }
+  calcAttendance();
+</script>
