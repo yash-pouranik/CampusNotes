@@ -1,0 +1,240 @@
+<%- contentFor('body') %>
+
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#FF5722",
+            "primary-hover": "#F4511E",
+            "background-dark": "#0a0a0a",
+            "surface-dark": "#141414",
+            "surface-dark-lighter": "#1d1d1d",
+            "border-dark": "#262626",
+          },
+          fontFamily: {
+            display: ["Poppins", "system-ui", "sans-serif"],
+            sans: ["Poppins", "system-ui", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { font-family: 'Poppins', system-ui, -apple-system, sans-serif; }
+    body { background-color: #0a0a0a !important; color: #ffffff !important; padding-top: 70px !important; overflow: hidden; }
+    footer { display: none !important; }
+    #draw-canvas { touch-action: none; cursor: crosshair; }
+  </style>
+</head>
+
+<div class="flex flex-col h-[calc(100vh-70px)] bg-[#0a0a0a] text-white">
+
+  <!-- Top Toolbar -->
+  <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#141414] border-b border-[#262626]">
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <button onclick="setTool('pen')" id="tool-pen" class="tool-btn px-2.5 py-1.5 rounded-md bg-[#FF5722] text-white text-xs flex items-center gap-1 cursor-pointer" title="Pen">
+        <span class="material-icons text-[15px]">edit</span>
+      </button>
+      <button onclick="setTool('rect')" id="tool-rect" class="tool-btn px-2.5 py-1.5 rounded-md bg-[#1d1d1d] border border-[#262626] text-white/80 text-xs flex items-center gap-1 cursor-pointer" title="Rectangle">
+        <span class="material-icons text-[15px]">crop_square</span>
+      </button>
+      <button onclick="setTool('circle')" id="tool-circle" class="tool-btn px-2.5 py-1.5 rounded-md bg-[#1d1d1d] border border-[#262626] text-white/80 text-xs flex items-center gap-1 cursor-pointer" title="Circle">
+        <span class="material-icons text-[15px]">radio_button_unchecked</span>
+      </button>
+      <button onclick="setTool('arrow')" id="tool-arrow" class="tool-btn px-2.5 py-1.5 rounded-md bg-[#1d1d1d] border border-[#262626] text-white/80 text-xs flex items-center gap-1 cursor-pointer" title="Arrow">
+        <span class="material-icons text-[15px]">north_east</span>
+      </button>
+      <button onclick="setTool('text')" id="tool-text" class="tool-btn px-2.5 py-1.5 rounded-md bg-[#1d1d1d] border border-[#262626] text-white/80 text-xs flex items-center gap-1 cursor-pointer" title="Text">
+        <span class="material-icons text-[15px]">title</span>
+      </button>
+      <button onclick="setTool('eraser')" id="tool-eraser" class="tool-btn px-2.5 py-1.5 rounded-md bg-[#1d1d1d] border border-[#262626] text-white/80 text-xs flex items-center gap-1 cursor-pointer" title="Eraser">
+        <span class="material-icons text-[15px]">auto_fix_normal</span>
+      </button>
+
+      <div class="h-5 w-[1px] bg-[#262626] mx-1"></div>
+
+      <!-- Colors -->
+      <button onclick="setColor('#ffffff')" class="w-5 h-5 rounded-sm bg-white border border-white/40 cursor-pointer" title="White"></button>
+      <button onclick="setColor('#FF5722')" class="w-5 h-5 rounded-sm bg-[#FF5722] border border-white/40 cursor-pointer" title="Orange"></button>
+      <button onclick="setColor('#3B82F6')" class="w-5 h-5 rounded-sm bg-[#3B82F6] border border-white/40 cursor-pointer" title="Blue"></button>
+      <button onclick="setColor('#22C55E')" class="w-5 h-5 rounded-sm bg-[#22C55E] border border-white/40 cursor-pointer" title="Green"></button>
+      <button onclick="setColor('#EAB308')" class="w-5 h-5 rounded-sm bg-[#EAB308] border border-white/40 cursor-pointer" title="Yellow"></button>
+
+      <select id="stroke-width" onchange="strokeWidth = parseInt(this.value)"
+        class="ml-1 bg-[#1d1d1d] border border-[#262626] rounded-md px-2 py-1 text-[11px] text-white outline-none">
+        <option value="2">Thin</option>
+        <option value="4" selected>Medium</option>
+        <option value="8">Thick</option>
+      </select>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button onclick="undo()" class="px-2.5 py-1.5 bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded-md text-xs text-white/80 hover:text-white flex items-center gap-1 cursor-pointer">
+        <span class="material-icons text-[15px]">undo</span>
+        Undo
+      </button>
+      <button onclick="clearCanvas()" class="px-2.5 py-1.5 bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded-md text-xs text-white/80 hover:text-[#FF5722] flex items-center gap-1 cursor-pointer">
+        <span class="material-icons text-[15px]">delete_outline</span>
+        Clear
+      </button>
+      <button onclick="exportPNG()" class="px-3 py-1.5 bg-[#FF5722] hover:bg-[#F4511E] rounded-md text-xs font-medium text-white flex items-center gap-1 cursor-pointer">
+        <span class="material-icons text-[15px]">download</span>
+        PNG
+      </button>
+    </div>
+  </div>
+
+  <!-- Canvas Area -->
+  <div class="flex-1 relative overflow-hidden bg-[#0a0a0a]" id="canvas-wrap">
+    <canvas id="draw-canvas" class="w-full h-full block"></canvas>
+  </div>
+</div>
+
+<script>
+  const canvas = document.getElementById("draw-canvas");
+  const ctx = canvas.getContext("2d");
+  const wrap = document.getElementById("canvas-wrap");
+
+  let tool = "pen";
+  let color = "#ffffff";
+  let strokeWidth = 4;
+  let drawing = false;
+  let startX = 0;
+  let startY = 0;
+  let snapshot = null;
+  let history = [];
+
+  function resizeCanvas() {
+    const img = ctx.getImageData(0, 0, canvas.width || 1, canvas.height || 1);
+    canvas.width = wrap.clientWidth;
+    canvas.height = wrap.clientHeight;
+    ctx.fillStyle = "#0a0a0a";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (history.length > 0) ctx.putImageData(img, 0, 0);
+  }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+  saveHistory();
+
+  function saveHistory() {
+    if (history.length > 25) history.shift();
+    history.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+  }
+
+  function undo() {
+    if (history.length <= 1) return;
+    history.pop();
+    ctx.putImageData(history[history.length - 1], 0, 0);
+  }
+
+  function clearCanvas() {
+    ctx.fillStyle = "#0a0a0a";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    saveHistory();
+  }
+
+  function setTool(t) {
+    tool = t;
+    document.querySelectorAll(".tool-btn").forEach((b) => {
+      b.classList.remove("bg-[#FF5722]", "text-white");
+      b.classList.add("bg-[#1d1d1d]", "border", "border-[#262626]", "text-white/80");
+    });
+    const active = document.getElementById(`tool-${t}`);
+    active.classList.remove("bg-[#1d1d1d]", "border", "border-[#262626]", "text-white/80");
+    active.classList.add("bg-[#FF5722]", "text-white");
+  }
+
+  function setColor(c) {
+    color = c;
+    if (tool === "eraser") setTool("pen");
+  }
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: clientX - rect.left, y: clientY - rect.top };
+  }
+
+  function startDraw(e) {
+    const pos = getPos(e);
+    if (tool === "text") {
+      const txt = prompt("Enter text:");
+      if (txt) {
+        ctx.fillStyle = color;
+        ctx.font = `${Math.max(14, strokeWidth * 4)}px Poppins, sans-serif`;
+        ctx.fillText(txt, pos.x, pos.y);
+        saveHistory();
+      }
+      return;
+    }
+    drawing = true;
+    startX = pos.x;
+    startY = pos.y;
+    snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    ctx.beginPath();
+    ctx.moveTo(startX, startY);
+  }
+
+  function moveDraw(e) {
+    if (!drawing) return;
+    const pos = getPos(e);
+    ctx.lineWidth = tool === "eraser" ? strokeWidth * 3 : strokeWidth;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = tool === "eraser" ? "#0a0a0a" : color;
+
+    if (tool === "pen" || tool === "eraser") {
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    } else {
+      ctx.putImageData(snapshot, 0, 0);
+      ctx.beginPath();
+      if (tool === "rect") {
+        ctx.strokeRect(startX, startY, pos.x - startX, pos.y - startY);
+      } else if (tool === "circle") {
+        const r = Math.hypot(pos.x - startX, pos.y - startY);
+        ctx.arc(startX, startY, r, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (tool === "arrow") {
+        ctx.moveTo(startX, startY);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+        const angle = Math.atan2(pos.y - startY, pos.x - startX);
+        const head = 12;
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+        ctx.lineTo(pos.x - head * Math.cos(angle - Math.PI / 6), pos.y - head * Math.sin(angle - Math.PI / 6));
+        ctx.moveTo(pos.x, pos.y);
+        ctx.lineTo(pos.x - head * Math.cos(angle + Math.PI / 6), pos.y - head * Math.sin(angle + Math.PI / 6));
+        ctx.stroke();
+      }
+    }
+  }
+
+  function endDraw() {
+    if (!drawing) return;
+    drawing = false;
+    saveHistory();
+  }
+
+  canvas.addEventListener("mousedown", startDraw);
+  canvas.addEventListener("mousemove", moveDraw);
+  window.addEventListener("mouseup", endDraw);
+  canvas.addEventListener("touchstart", (e) => { e.preventDefault(); startDraw(e); });
+  canvas.addEventListener("touchmove", (e) => { e.preventDefault(); moveDraw(e); });
+  window.addEventListener("touchend", endDraw);
+
+  function exportPNG() {
+    const a = document.createElement("a");
+    a.download = "CampusNotes_Diagram.png";
+    a.href = canvas.toDataURL("image/png");
+    a.click();
+  }
+</script>
