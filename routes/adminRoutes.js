@@ -4,9 +4,27 @@ const Note = require("../models/note");
 const User = require("../models/user");
 const DownloadLog = require("../models/downloadLog");
 const RequestNote = require("../models/reqNotes");
+const ToolUsage = require("../models/toolUsage");
 const { isLoggedIn, isModerator } = require("../middlewares");
 const { queueInvitationEmails } = require("../queues/bulkEmail.queue");
 const emailLimiter = require("../services/emailLimiter");
+
+router.get("/tools", async (req, res) => {
+  if (!req.user || !req.user.roles || !req.user.roles.isDev) {
+    return res.status(404).send("Not Found");
+  }
+  try {
+    const stats = await ToolUsage.find({}).sort({ uses: -1, views: -1 }).lean();
+    res.render("dashboard/tools", {
+      title: "Tools Analytics | CampusNotes Dashboard",
+      currUser: req.user,
+      stats,
+    });
+  } catch (err) {
+    console.error("Dashboard Tools Error:", err);
+    res.status(500).send("Failed to load tools analytics");
+  }
+});
 
 router.get("/", isLoggedIn, isModerator, async (req, res) => {
 
