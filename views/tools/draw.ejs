@@ -43,6 +43,31 @@
       pointer-events: auto !important;
     }
     #draw-canvas { touch-action: none; display: block; }
+    .custom-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: #1d1d1d;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FF5722' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      padding: 6px 26px 6px 10px;
+      border: 1px solid #262626;
+      border-radius: 6px;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 500;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .custom-select:hover, .custom-select:focus {
+      border-color: #FF5722;
+      background-color: #242424;
+    }
+    .custom-select option {
+      background-color: #141414;
+      color: #ffffff;
+    }
   </style>
 </head>
 
@@ -83,14 +108,14 @@
     <button onclick="setColor('#EAB308')" class="w-5 h-5 rounded-sm bg-[#EAB308] border border-white/40 cursor-pointer m-0.5 flex-shrink-0" title="Yellow"></button>
 
     <select id="stroke-width" onchange="strokeWidth = parseInt(this.value)"
-      class="ml-1 bg-[#1d1d1d] border border-[#262626] rounded-md px-2 py-1.5 text-[11px] text-white outline-none m-0.5">
+      class="custom-select ml-1 m-0.5">
       <option value="2">Thin</option>
       <option value="3" selected>Medium</option>
       <option value="6">Thick</option>
     </select>
 
     <select id="text-font" onchange="textFont = this.value; if (selectedIndex >= 0 && shapes[selectedIndex]?.type === 'text') { shapes[selectedIndex].font = textFont; redraw(); }"
-      class="bg-[#1d1d1d] border border-[#262626] rounded-md px-2 py-1.5 text-[11px] text-white outline-none m-0.5" title="Text Font">
+      class="custom-select m-0.5" title="Text Font">
       <option value="Poppins, sans-serif">Poppins</option>
       <option value="'Times New Roman', serif">Times New Roman</option>
       <option value="monospace">Monospace</option>
@@ -105,7 +130,7 @@
     <button onclick="clearCanvas()" class="px-2.5 py-1.5 bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded-md text-xs text-white/80 hover:text-[#FF5722] flex items-center gap-1 cursor-pointer m-0.5" title="Clear">
       <span class="material-icons text-[15px]">delete_outline</span>
     </button>
-    <select id="export-format" class="bg-[#1d1d1d] border border-[#262626] rounded-md px-2 py-1.5 text-[11px] text-white outline-none m-0.5">
+    <select id="export-format" class="custom-select m-0.5">
       <option value="png">PNG</option>
       <option value="jpg">JPG</option>
       <option value="pdf">PDF</option>
