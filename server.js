@@ -215,6 +215,7 @@ app.get("/sitemap.xml", async (req, res) => {
       { url: "/tools/attendance-calculator", priority: "0.9", changefreq: "weekly" },
       { url: "/tools/cgpa-calculator", priority: "0.9", changefreq: "weekly" },
       { url: "/tools/word-counter", priority: "0.9", changefreq: "weekly" },
+      { url: "/tools/draw", priority: "0.9", changefreq: "weekly" },
       { url: "/requestnotes", priority: "0.7", changefreq: "weekly" },
       { url: "/rankings", priority: "0.7", changefreq: "weekly" },
       { url: "/login-n", priority: "0.5", changefreq: "monthly" },
