@@ -591,7 +591,7 @@
       strokeWidth = Math.min(12, strokeWidth + 1);
       return;
     }
-    const toolMap = { v: "select", h: "pan", p: "pen", r: "rect", c: "circle", a: "arrow", t: "text" };
+    const toolMap = { v: "select", m: "select", h: "pan", p: "pen", r: "rect", c: "circle", a: "arrow", t: "text" };
     if (toolMap[key]) {
       setTool(toolMap[key]);
     } else if (e.key === "=" || e.key === "+") {
