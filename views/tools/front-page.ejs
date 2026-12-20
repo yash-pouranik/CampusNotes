@@ -151,7 +151,7 @@
             </div>
             <div>
               <label class="block text-[11px] text-white/70 mb-1">Enrollment No.</label>
-              <input type="text" id="in-roll" value="23100BTCSE15205" oninput="syncPreview()"
+              <input type="text" id="in-roll" value="23100BTCSE0001" oninput="syncPreview()"
                 class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
             </div>
           </div>
@@ -159,12 +159,12 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-[11px] text-white/70 mb-1">Submitted To (Faculty)</label>
-              <input type="text" id="in-faculty" value="Prof. Khushbu Rajak" oninput="syncPreview()"
+              <input type="text" id="in-faculty" value="Prof. Faculty Name" oninput="syncPreview()"
                 class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
             </div>
             <div>
               <label class="block text-[11px] text-white/70 mb-1">Submitted By (Student)</label>
-              <input type="text" id="in-student" value="Yash Pouranik" oninput="syncPreview()"
+              <input type="text" id="in-student" value="Student Name" oninput="syncPreview()"
                 class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
             </div>
           </div>
@@ -209,18 +209,18 @@
             <div class="text-left space-y-2.5 text-[14px] text-black my-4">
               <div>SUBJECT: <span id="out-subject">Introduction to Quantum Computing</span></div>
               <div>COURSE CODE: <span id="out-code">BTCS711</span></div>
-              <div>ENROLLMENT NO:- <span id="out-roll">23100BTCSE15205</span></div>
+              <div>ENROLLMENT NO:- <span id="out-roll">23100BTCSE0001</span></div>
             </div>
 
             <!-- Bottom: Submitted To / Submitted By -->
             <div class="flex justify-between items-start text-[14px] text-black pt-6 pb-4">
               <div>
                 <div>SUBMITTED TO:</div>
-                <div id="out-faculty" class="mt-0.5">Prof. Khushbu Rajak</div>
+                <div id="out-faculty" class="mt-0.5">Prof. Faculty Name</div>
               </div>
               <div class="pr-4">
                 <div>SUBMITTED BY:</div>
-                <div id="out-student" class="mt-0.5">Yash Pouranik</div>
+                <div id="out-student" class="mt-0.5">Student Name</div>
               </div>
             </div>
           </div>
@@ -276,22 +276,41 @@
 
   function downloadPDF() {
     const btn = document.getElementById("download-btn");
-    const element = document.getElementById("pdf-preview");
+    const source = document.getElementById("pdf-preview");
     const subject = (document.getElementById("in-subject").value || "Assignment").replace(/\s+/g, "_");
     btn.disabled = true;
     btn.innerHTML = '<span class="material-icons text-[16px] animate-spin">sync</span> Generating...';
 
+    // Clone at exact A4 pixel dimensions (96 DPI: 794 x 1122) so PDF fills the entire page
+    const wrapper = document.createElement("div");
+    wrapper.style.position = "fixed";
+    wrapper.style.left = "-9999px";
+    wrapper.style.top = "0";
+    wrapper.style.width = "794px";
+    wrapper.style.height = "1122px";
+    wrapper.style.background = "#ffffff";
+
+    const clone = source.cloneNode(true);
+    clone.style.width = "794px";
+    clone.style.height = "1122px";
+    clone.style.maxWidth = "none";
+    clone.style.boxShadow = "none";
+    clone.style.margin = "0";
+    wrapper.appendChild(clone);
+    document.body.appendChild(wrapper);
+
     html2pdf()
       .set({
-        margin: 0.4,
+        margin: 0,
         filename: `${subject}_Front_Page.pdf`,
         image: { type: "jpeg", quality: 0.98 },
-        html2canvas: { scale: 2 },
-        jsPDF: { unit: "in", format: "a4", orientation: "portrait" },
+        html2canvas: { scale: 2, width: 794, height: 1122, windowWidth: 794, useCORS: true },
+        jsPDF: { unit: "px", format: [794, 1122], orientation: "portrait", hotfixes: ["px_scaling"] },
       })
-      .from(element)
+      .from(clone)
       .save()
       .finally(() => {
+        document.body.removeChild(wrapper);
         btn.disabled = false;
         btn.innerHTML = '<span class="material-icons text-[16px]">download</span> Download PDF';
       });
