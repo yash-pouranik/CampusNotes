@@ -115,7 +115,9 @@ app.use('/', userRoutes);
 app.use("/", reqNotes)
 app.use("/", verifyRRoute)
 app.use("/", companyRoutes)
-app.use("/", chatRoutes); 
+app.use("/", chatRoutes);
+const toolsRoutes = require("./routes/tools");
+app.use("/", toolsRoutes); 
 
 
 let cachedContributors = null;

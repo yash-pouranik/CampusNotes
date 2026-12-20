@@ -1,0 +1,261 @@
+<%- contentFor('body') %>
+
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#FF5722",
+            "primary-hover": "#F4511E",
+            "background-dark": "#0a0a0a",
+            "surface-dark": "#141414",
+            "surface-dark-lighter": "#1d1d1d",
+            "border-dark": "#262626",
+          },
+          fontFamily: {
+            display: ["Poppins", "system-ui", "sans-serif"],
+            sans: ["Poppins", "system-ui", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { font-family: 'Poppins', system-ui, -apple-system, sans-serif; }
+    body {
+      background-color: #0a0a0a !important;
+      color: #ffffff !important;
+      padding-top: 76px !important;
+    }
+    .a4-sheet {
+      width: 100%;
+      max-width: 595px;
+      aspect-ratio: 210 / 297;
+      background: #ffffff;
+      color: #111111;
+      padding: 36px 40px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    @media (max-width: 640px) {
+      .a4-sheet { padding: 20px; }
+    }
+  </style>
+</head>
+
+<div class="min-h-screen bg-[#0a0a0a] text-white px-4 py-6 md:px-8">
+  <div class="max-w-6xl mx-auto">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 pb-4 border-b border-[#262626]">
+      <div>
+        <div class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#FF5722] uppercase tracking-wider mb-1">
+          <span class="material-icons text-[14px]">description</span>
+          CampusNotes Free Tool
+        </div>
+        <h1 class="text-xl md:text-2xl font-semibold text-white">Assignment Front Page Generator</h1>
+        <p class="text-xs text-white/60 mt-1">Fill your details and download a clean, print-ready A4 PDF in seconds.</p>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <button onclick="downloadPDF()" id="download-btn"
+          class="px-4 py-2 bg-[#FF5722] hover:bg-[#F4511E] text-white text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 cursor-pointer">
+          <span class="material-icons text-[16px]">download</span>
+          Download PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left: Form -->
+      <div class="lg:col-span-5 bg-[#141414] border border-[#262626] rounded-md p-4 md:p-5 space-y-4">
+        <div class="text-xs font-semibold text-white/80 uppercase tracking-wider pb-2 border-b border-[#262626]">
+          Document Details
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-[11px] text-white/70 mb-1">University / College Name</label>
+            <input type="text" id="in-college" value="Shri Vaishnav Vidyapeeth Vishwavidyalaya, Indore" oninput="syncPreview()"
+              class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] text-white/70 mb-1">Document Type</label>
+              <select id="in-type" onchange="syncPreview()"
+                class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none">
+                <option value="ASSIGNMENT">Assignment</option>
+                <option value="PRACTICAL FILE">Practical File</option>
+                <option value="LAB REPORT">Lab Report</option>
+                <option value="PROJECT REPORT">Project Report</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-white/70 mb-1">Department / Branch</label>
+              <input type="text" id="in-dept" value="Department of Computer Science & Engineering" oninput="syncPreview()"
+                class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] text-white/70 mb-1">Subject Name</label>
+              <input type="text" id="in-subject" value="Database Management Systems" oninput="syncPreview()"
+                class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-white/70 mb-1">Subject Code</label>
+              <input type="text" id="in-code" value="BTCS-502" oninput="syncPreview()"
+                class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] text-white/70 mb-1">Topic / Title</label>
+            <input type="text" id="in-topic" value="Normalization & Transaction Management" oninput="syncPreview()"
+              class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] text-white/70 mb-1">Student Name</label>
+              <input type="text" id="in-student" value="Aarav Sharma" oninput="syncPreview()"
+                class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-white/70 mb-1">Enrollment / Roll No.</label>
+              <input type="text" id="in-roll" value="22100BTCSE0123" oninput="syncPreview()"
+                class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] text-white/70 mb-1">Course & Semester</label>
+              <input type="text" id="in-sem" value="B.Tech CSE — 5th Sem" oninput="syncPreview()"
+                class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-white/70 mb-1">Submitted To (Faculty)</label>
+              <input type="text" id="in-faculty" value="Prof. R. K. Verma" oninput="syncPreview()"
+                class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] text-white/70 mb-1">Submission Date</label>
+            <input type="text" id="in-date" value="December 2026" oninput="syncPreview()"
+              class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Live A4 Preview -->
+      <div class="lg:col-span-7 flex flex-col items-center bg-[#141414] border border-[#262626] rounded-md p-4 md:p-6">
+        <div class="w-full flex items-center justify-between mb-3 text-xs text-white/60">
+          <span>Live A4 Preview</span>
+          <a href="/explore" class="text-[#FF5722] hover:underline">Explore Notes &rarr;</a>
+        </div>
+
+        <div id="pdf-preview" class="a4-sheet border-2 border-gray-800 rounded-sm">
+          <!-- Top -->
+          <div class="text-center border-b-2 border-gray-900 pb-4">
+            <h2 id="out-college" class="text-base md:text-lg font-bold uppercase tracking-wide text-gray-900">
+              Shri Vaishnav Vidyapeeth Vishwavidyalaya, Indore
+            </h2>
+            <p id="out-dept" class="text-xs font-medium text-gray-600 mt-1">
+              Department of Computer Science & Engineering
+            </p>
+          </div>
+
+          <!-- Center -->
+          <div class="text-center my-auto py-6">
+            <div class="inline-block px-4 py-1 border-2 border-gray-900 text-xs font-bold tracking-widest uppercase mb-5" id="out-type">
+              ASSIGNMENT
+            </div>
+            <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Subject</div>
+            <h3 class="text-base md:text-lg font-bold text-gray-900">
+              <span id="out-subject">Database Management Systems</span>
+              <span class="text-gray-600 font-semibold">(<span id="out-code">BTCS-502</span>)</span>
+            </h3>
+            <div class="mt-5 text-xs text-gray-500 uppercase tracking-wider mb-1">Topic</div>
+            <p id="out-topic" class="text-sm md:text-base font-semibold text-gray-800 max-w-md mx-auto">
+              Normalization & Transaction Management
+            </p>
+          </div>
+
+          <!-- Bottom -->
+          <div class="border-t-2 border-gray-900 pt-5 grid grid-cols-2 gap-4 text-xs">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold mb-1">Submitted By</div>
+              <div id="out-student" class="font-bold text-gray-900 text-sm">Aarav Sharma</div>
+              <div id="out-roll" class="text-gray-700 mt-0.5">22100BTCSE0123</div>
+              <div id="out-sem" class="text-gray-600 mt-0.5">B.Tech CSE — 5th Sem</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold mb-1">Submitted To</div>
+              <div id="out-faculty" class="font-bold text-gray-900 text-sm">Prof. R. K. Verma</div>
+              <div class="text-gray-600 mt-2">Date: <span id="out-date" class="font-medium text-gray-800">December 2026</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  function syncPreview() {
+    const map = {
+      "in-college": "out-college",
+      "in-type": "out-type",
+      "in-dept": "out-dept",
+      "in-subject": "out-subject",
+      "in-code": "out-code",
+      "in-topic": "out-topic",
+      "in-student": "out-student",
+      "in-roll": "out-roll",
+      "in-sem": "out-sem",
+      "in-faculty": "out-faculty",
+      "in-date": "out-date",
+    };
+    Object.entries(map).forEach(([inputId, outId]) => {
+      const val = document.getElementById(inputId).value.trim();
+      document.getElementById(outId).textContent = val || "—";
+    });
+  }
+
+  function downloadPDF() {
+    const btn = document.getElementById("download-btn");
+    const element = document.getElementById("pdf-preview");
+    const subject = (document.getElementById("in-subject").value || "Assignment").replace(/\s+/g, "_");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="material-icons text-[16px] animate-spin">sync</span> Generating...';
+
+    html2pdf()
+      .set({
+        margin: 0.4,
+        filename: `${subject}_Front_Page.pdf`,
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: "in", format: "a4", orientation: "portrait" },
+      })
+      .from(element)
+      .save()
+      .finally(() => {
+        btn.disabled = false;
+        btn.innerHTML = '<span class="material-icons text-[16px]">download</span> Download PDF';
+      });
+  }
+</script>
