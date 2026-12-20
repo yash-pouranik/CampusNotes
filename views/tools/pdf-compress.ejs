@@ -1,0 +1,222 @@
+<%- contentFor('body') %>
+
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#FF5722",
+            "primary-hover": "#F4511E",
+            "background-dark": "#0a0a0a",
+            "surface-dark": "#141414",
+            "surface-dark-lighter": "#1d1d1d",
+            "border-dark": "#262626",
+          },
+          fontFamily: {
+            display: ["Poppins", "system-ui", "sans-serif"],
+            sans: ["Poppins", "system-ui", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { font-family: 'Poppins', system-ui, -apple-system, sans-serif; }
+    body { background-color: #0a0a0a !important; color: #ffffff !important; padding-top: 76px !important; }
+  </style>
+</head>
+
+<div class="min-h-screen bg-[#0a0a0a] text-white px-4 py-6 md:px-8">
+  <div class="max-w-3xl mx-auto">
+
+    <!-- Header -->
+    <div class="mb-6 pb-4 border-b border-[#262626]">
+      <div class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#FF5722] uppercase tracking-wider mb-1">
+        <span class="material-icons text-[14px]">compress</span>
+        100% Browser-Side &bull; Zero Server Upload
+      </div>
+      <h1 class="text-xl md:text-2xl font-semibold text-white">PDF Compressor</h1>
+      <p class="text-xs text-white/60 mt-1">Shrink PDF size for college portals (under 2MB / 5MB) right inside your browser.</p>
+    </div>
+
+    <!-- Upload Box -->
+    <label for="pdf-input"
+      class="block bg-[#141414] hover:bg-[#1d1d1d] border border-dashed border-[#303030] hover:border-[#FF5722] rounded-md p-8 text-center cursor-pointer transition-colors mb-5">
+      <span class="material-icons text-3xl text-[#FF5722] mb-2">upload_file</span>
+      <div class="text-sm font-medium text-white" id="file-label">Click to select a PDF file</div>
+      <div class="text-xs text-white/50 mt-1" id="file-meta">Processed locally on your device</div>
+      <input type="file" id="pdf-input" accept="application/pdf" class="hidden" onchange="handlePDFSelect(event)" />
+    </label>
+
+    <!-- Compression Options -->
+    <div id="options-card" class="hidden bg-[#141414] border border-[#262626] rounded-md p-4 md:p-5 space-y-4">
+      <div>
+        <label class="block text-xs font-medium text-white/80 mb-2">Compression Level</label>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" onclick="setLevel('low')" id="lvl-low"
+            class="lvl-btn px-3 py-2.5 rounded-md border border-[#262626] bg-[#1d1d1d] text-xs text-left cursor-pointer">
+            <div class="font-semibold text-white">Light</div>
+            <div class="text-[10px] text-white/50">Best quality</div>
+          </button>
+          <button type="button" onclick="setLevel('medium')" id="lvl-medium"
+            class="lvl-btn px-3 py-2.5 rounded-md border border-[#FF5722] bg-[#1d1d1d] text-xs text-left cursor-pointer">
+            <div class="font-semibold text-[#FF5722]">Balanced</div>
+            <div class="text-[10px] text-white/50">Recommended</div>
+          </button>
+          <button type="button" onclick="setLevel('high')" id="lvl-high"
+            class="lvl-btn px-3 py-2.5 rounded-md border border-[#262626] bg-[#1d1d1d] text-xs text-left cursor-pointer">
+            <div class="font-semibold text-white">Extreme</div>
+            <div class="text-[10px] text-white/50">Smallest size</div>
+          </button>
+        </div>
+      </div>
+
+      <button onclick="compressPDF()" id="compress-btn"
+        class="w-full py-2.5 bg-[#FF5722] hover:bg-[#F4511E] text-white text-xs font-medium rounded-md transition-colors flex items-center justify-center gap-2 cursor-pointer">
+        <span class="material-icons text-[16px]">compress</span>
+        Compress &amp; Download PDF
+      </button>
+
+      <!-- Progress -->
+      <div id="progress-wrap" class="hidden space-y-1.5">
+        <div class="flex justify-between text-[11px] text-white/70">
+          <span id="progress-text">Processing...</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="w-full h-1.5 bg-[#1d1d1d] rounded-sm overflow-hidden">
+          <div id="progress-bar" class="h-full bg-[#FF5722] transition-all duration-150" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div id="result-box" class="hidden bg-[#1d1d1d] border border-[#262626] rounded-md p-3.5 flex items-center justify-between text-xs">
+        <div>
+          <div class="text-white/60 text-[11px]">Original: <span id="res-orig" class="text-white font-medium">—</span></div>
+          <div class="text-white/60 text-[11px] mt-0.5">Compressed: <span id="res-comp" class="text-[#FF5722] font-semibold">—</span></div>
+        </div>
+        <div id="res-saved" class="px-2.5 py-1 rounded-md bg-[#141414] border border-[#FF5722]/40 text-[#FF5722] font-semibold text-[11px]">
+          —
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+  let selectedFile = null;
+  let compressionLevel = "medium";
+
+  const presets = {
+    low: { scale: 1.5, quality: 0.78 },
+    medium: { scale: 1.2, quality: 0.55 },
+    high: { scale: 0.9, quality: 0.35 },
+  };
+
+  function formatBytes(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+  }
+
+  function setLevel(lvl) {
+    compressionLevel = lvl;
+    ["low", "medium", "high"].forEach((k) => {
+      const el = document.getElementById(`lvl-${k}`);
+      const title = el.querySelector("div:first-child");
+      if (k === lvl) {
+        el.classList.remove("border-[#262626]");
+        el.classList.add("border-[#FF5722]");
+        title.classList.remove("text-white");
+        title.classList.add("text-[#FF5722]");
+      } else {
+        el.classList.remove("border-[#FF5722]");
+        el.classList.add("border-[#262626]");
+        title.classList.remove("text-[#FF5722]");
+        title.classList.add("text-white");
+      }
+    });
+  }
+
+  function handlePDFSelect(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    selectedFile = file;
+    document.getElementById("file-label").textContent = file.name;
+    document.getElementById("file-meta").textContent = `Size: ${formatBytes(file.size)}`;
+    document.getElementById("options-card").classList.remove("hidden");
+    document.getElementById("result-box").classList.add("hidden");
+  }
+
+  async function compressPDF() {
+    if (!selectedFile) return;
+    const btn = document.getElementById("compress-btn");
+    const progressWrap = document.getElementById("progress-wrap");
+    const progressBar = document.getElementById("progress-bar");
+    const progressText = document.getElementById("progress-text");
+    const progressPct = document.getElementById("progress-pct");
+
+    btn.disabled = true;
+    progressWrap.classList.remove("hidden");
+    document.getElementById("result-box").classList.add("hidden");
+
+    const { scale, quality } = presets[compressionLevel];
+    const arrayBuffer = await selectedFile.arrayBuffer();
+    const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    const total = pdfDoc.numPages;
+
+    const { jsPDF } = window.jspdf;
+    let outPdf = null;
+
+    for (let i = 1; i <= total; i++) {
+      const page = await pdfDoc.getPage(i);
+      const viewport = page.getViewport({ scale });
+      const canvas = document.createElement("canvas");
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      const ctx = canvas.getContext("2d");
+
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      const imgData = canvas.toDataURL("image/jpeg", quality);
+
+      const orientation = viewport.width > viewport.height ? "landscape" : "portrait";
+      if (i === 1) {
+        outPdf = new jsPDF({ orientation, unit: "px", format: [viewport.width, viewport.height], hotfixes: ["px_scaling"] });
+      } else {
+        outPdf.addPage([viewport.width, viewport.height], orientation);
+      }
+      outPdf.addImage(imgData, "JPEG", 0, 0, viewport.width, viewport.height, undefined, "FAST");
+
+      const pct = Math.round((i / total) * 100);
+      progressBar.style.width = `${pct}%`;
+      progressPct.textContent = `${pct}%`;
+      progressText.textContent = `Compressing page ${i} of ${total}...`;
+    }
+
+    const blob = outPdf.output("blob");
+    const savedPct = Math.max(0, Math.round(((selectedFile.size - blob.size) / selectedFile.size) * 100));
+
+    document.getElementById("res-orig").textContent = formatBytes(selectedFile.size);
+    document.getElementById("res-comp").textContent = formatBytes(blob.size);
+    document.getElementById("res-saved").textContent = `-${savedPct}%`;
+    document.getElementById("result-box").classList.remove("hidden");
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = selectedFile.name.replace(/\.pdf$/i, "") + "_compressed.pdf";
+    a.click();
+    URL.revokeObjectURL(url);
+
+    btn.disabled = false;
+  }
+</script>

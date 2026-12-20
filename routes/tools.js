@@ -12,4 +12,18 @@ router.get("/tools/front-page", (req, res) => {
   });
 });
 
+router.get("/tools/image-to-pdf", (req, res) => {
+  res.render("tools/image-to-pdf", {
+    title: "Images to PDF Converter | CampusNotes",
+    currUser: req.user || null,
+  });
+});
+
+router.get("/tools/pdf-compress", (req, res) => {
+  res.render("tools/pdf-compress", {
+    title: "PDF Compressor | CampusNotes",
+    currUser: req.user || null,
+  });
+});
+
 module.exports = router;

@@ -274,18 +274,18 @@
     placeholder.classList.remove("hidden");
   }
 
-  function downloadPDF() {
+  async function downloadPDF() {
     const btn = document.getElementById("download-btn");
     const source = document.getElementById("pdf-preview");
     const subject = (document.getElementById("in-subject").value || "Assignment").replace(/\s+/g, "_");
     btn.disabled = true;
     btn.innerHTML = '<span class="material-icons text-[16px] animate-spin">sync</span> Generating...';
 
-    // Clone at exact A4 pixel dimensions (96 DPI: 794 x 1122) so PDF fills the entire page
     const wrapper = document.createElement("div");
     wrapper.style.position = "fixed";
-    wrapper.style.left = "-9999px";
+    wrapper.style.left = "0";
     wrapper.style.top = "0";
+    wrapper.style.zIndex = "-9999";
     wrapper.style.width = "794px";
     wrapper.style.height = "1122px";
     wrapper.style.background = "#ffffff";
@@ -299,20 +299,29 @@
     wrapper.appendChild(clone);
     document.body.appendChild(wrapper);
 
-    html2pdf()
-      .set({
+    try {
+      const worker = html2pdf().set({
         margin: 0,
-        filename: `${subject}_Front_Page.pdf`,
         image: { type: "jpeg", quality: 0.98 },
-        html2canvas: { scale: 2, width: 794, height: 1122, windowWidth: 794, useCORS: true },
-        jsPDF: { unit: "px", format: [794, 1122], orientation: "portrait", hotfixes: ["px_scaling"] },
-      })
-      .from(clone)
-      .save()
-      .finally(() => {
-        document.body.removeChild(wrapper);
-        btn.disabled = false;
-        btn.innerHTML = '<span class="material-icons text-[16px]">download</span> Download PDF';
+        html2canvas: { scale: 2, width: 794, height: 1122, scrollX: 0, scrollY: 0, useCORS: true },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
       });
+      const canvas = await worker.from(clone).toCanvas().get("canvas");
+      const imgData = canvas.toDataURL("image/jpeg", 0.98);
+      const { jsPDF } = window.jspdf || {};
+      const pdf = jsPDF
+        ? new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" })
+        : await worker.toPdf().get("pdf");
+      if (jsPDF) {
+        pdf.addImage(imgData, "JPEG", 0, 0, 210, 297);
+        pdf.save(`${subject}_Front_Page.pdf`);
+      } else {
+        await worker.from(clone).save(`${subject}_Front_Page.pdf`);
+      }
+    } finally {
+      document.body.removeChild(wrapper);
+      btn.disabled = false;
+      btn.innerHTML = '<span class="material-icons text-[16px]">download</span> Download PDF';
+    }
   }
 </script>
