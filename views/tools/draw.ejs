@@ -28,19 +28,34 @@
   </script>
   <style>
     * { font-family: 'Poppins', system-ui, -apple-system, sans-serif; }
-    body { background-color: #0a0a0a !important; color: #ffffff !important; padding-top: 70px !important; overflow: hidden; }
+    body { background-color: #0a0a0a !important; color: #ffffff !important; padding-top: 0 !important; overflow: hidden; }
     footer { display: none !important; }
+    /* Make main navbar non-blocking: keep only logo & right toggle clickable */
+    header, nav, .navbar {
+      background: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      pointer-events: none !important;
+    }
+    header a, nav a, .navbar a,
+    header button, nav button, .navbar button,
+    .nav-toggle, #nav-toggle, .menu-toggle {
+      pointer-events: auto !important;
+    }
     #draw-canvas { touch-action: none; display: block; }
   </style>
 </head>
 
-<div class="relative w-full h-[calc(100vh-70px)] bg-[#0a0a0a] text-white overflow-hidden">
+<div class="relative w-full h-screen bg-[#0a0a0a] text-white overflow-hidden">
 
   <!-- Floating Toolbar -->
-  <div class="fixed top-[84px] left-1/2 -translate-x-1/2 z-30 max-w-[95vw] overflow-x-auto bg-[#141414]/95 backdrop-blur-md border border-[#262626] rounded-md px-3 py-2 shadow-2xl flex items-center gap-2">
+  <div class="fixed top-4 left-1/2 -translate-x-1/2 z-30 max-w-[92vw] overflow-x-auto bg-[#141414]/95 backdrop-blur-md border border-[#262626] rounded-md px-3 py-2 shadow-2xl flex items-center gap-2">
     <!-- Tools -->
     <button onclick="setTool('select')" id="tool-select" class="tool-btn p-2 rounded-md bg-[#1d1d1d] border border-[#262626] text-white/80 hover:text-white flex items-center justify-center cursor-pointer m-0.5" title="Select & Move">
       <span class="material-icons text-[16px]">near_me</span>
+    </button>
+    <button onclick="setTool('pan')" id="tool-pan" class="tool-btn p-2 rounded-md bg-[#1d1d1d] border border-[#262626] text-white/80 hover:text-white flex items-center justify-center cursor-pointer m-0.5" title="Pan / Navigate">
+      <span class="material-icons text-[16px]">pan_tool</span>
     </button>
     <button onclick="setTool('pen')" id="tool-pen" class="tool-btn p-2 rounded-md bg-[#FF5722] border border-[#FF5722] text-white flex items-center justify-center cursor-pointer m-0.5" title="Pen">
       <span class="material-icons text-[16px]">edit</span>
@@ -107,6 +122,17 @@
 
   <!-- Full-Screen Canvas -->
   <canvas id="draw-canvas" class="w-full h-full"></canvas>
+
+  <!-- Floating Zoom Controls -->
+  <div class="fixed bottom-4 right-4 z-30 bg-[#141414]/95 border border-[#262626] rounded-md px-2 py-1.5 flex items-center gap-1.5 shadow-xl text-xs">
+    <button onclick="zoomBy(-0.15)" class="p-1 rounded hover:bg-[#262626] text-white/80 hover:text-white cursor-pointer" title="Zoom Out">
+      <span class="material-icons text-[15px]">remove</span>
+    </button>
+    <button onclick="resetView()" id="zoom-label" class="px-2 py-0.5 rounded hover:bg-[#262626] text-white/90 font-medium cursor-pointer" title="Reset View">100%</button>
+    <button onclick="zoomBy(0.15)" class="p-1 rounded hover:bg-[#262626] text-white/80 hover:text-white cursor-pointer" title="Zoom In">
+      <span class="material-icons text-[15px]">add</span>
+    </button>
+  </div>
 </div>
 
 <script>
@@ -121,8 +147,12 @@
   let activeShape = null;
   let selectedIndex = -1;
   let isDragging = false;
+  let isPanning = false;
   let dragLastX = 0;
   let dragLastY = 0;
+  let viewScale = 1;
+  let viewOffsetX = 0;
+  let viewOffsetY = 0;
 
   function resizeCanvas() {
     const rect = canvas.getBoundingClientRect();
@@ -136,7 +166,7 @@
   function setTool(t) {
     tool = t;
     selectedIndex = -1;
-    canvas.style.cursor = t === "select" ? "move" : t === "text" ? "text" : "crosshair";
+    canvas.style.cursor = t === "select" ? "move" : t === "pan" ? "grab" : t === "text" ? "text" : "crosshair";
     document.querySelectorAll(".tool-btn").forEach((b) => {
       b.classList.remove("bg-[#FF5722]", "border-[#FF5722]", "text-white");
       b.classList.add("bg-[#1d1d1d]", "border-[#262626]", "text-white/80");
@@ -159,7 +189,28 @@
     const rect = canvas.getBoundingClientRect();
     const clientX = e.touches ? e.touches[0].clientX : e.clientX;
     const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-    return { x: clientX - rect.left, y: clientY - rect.top };
+    return {
+      x: (clientX - rect.left - viewOffsetX) / viewScale,
+      y: (clientY - rect.top - viewOffsetY) / viewScale,
+    };
+  }
+
+  function zoomBy(delta, centerX = canvas.width / 2, centerY = canvas.height / 2) {
+    const nextScale = Math.min(4, Math.max(0.25, viewScale + delta));
+    const factor = nextScale / viewScale;
+    viewOffsetX = centerX - (centerX - viewOffsetX) * factor;
+    viewOffsetY = centerY - (centerY - viewOffsetY) * factor;
+    viewScale = nextScale;
+    document.getElementById("zoom-label").textContent = Math.round(viewScale * 100) + "%";
+    redraw();
+  }
+
+  function resetView() {
+    viewScale = 1;
+    viewOffsetX = 0;
+    viewOffsetY = 0;
+    document.getElementById("zoom-label").textContent = "100%";
+    redraw();
   }
 
   function hitTest(shape, x, y) {
@@ -252,11 +303,22 @@
   function redraw() {
     ctx.fillStyle = "#0a0a0a";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.translate(viewOffsetX, viewOffsetY);
+    ctx.scale(viewScale, viewScale);
     shapes.forEach((s, idx) => drawShape(s, idx === selectedIndex));
     if (activeShape) drawShape(activeShape, false);
+    ctx.restore();
   }
 
   function startDraw(e) {
+    if (tool === "pan" || e.button === 1) {
+      isPanning = true;
+      dragLastX = e.touches ? e.touches[0].clientX : e.clientX;
+      dragLastY = e.touches ? e.touches[0].clientY : e.clientY;
+      canvas.style.cursor = "grabbing";
+      return;
+    }
     const pos = getPos(e);
     if (tool === "select") {
       selectedIndex = -1;
@@ -287,6 +349,16 @@
   }
 
   function moveDraw(e) {
+    if (isPanning) {
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      viewOffsetX += cx - dragLastX;
+      viewOffsetY += cy - dragLastY;
+      dragLastX = cx;
+      dragLastY = cy;
+      redraw();
+      return;
+    }
     const pos = getPos(e);
     if (tool === "select" && isDragging && selectedIndex >= 0) {
       const dx = pos.x - dragLastX;
@@ -317,6 +389,10 @@
 
   function endDraw() {
     isDragging = false;
+    if (isPanning) {
+      isPanning = false;
+      canvas.style.cursor = tool === "pan" ? "grab" : "crosshair";
+    }
     if (activeShape) {
       shapes.push(activeShape);
       activeShape = null;
@@ -399,6 +475,12 @@
       pdf.save("CampusNotes_Diagram.pdf");
     }
   }
+
+  canvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    zoomBy(e.deltaY < 0 ? 0.1 : -0.1, e.clientX - rect.left, e.clientY - rect.top);
+  }, { passive: false });
 
   canvas.addEventListener("mousedown", startDraw);
   canvas.addEventListener("mousemove", moveDraw);
