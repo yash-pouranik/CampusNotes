@@ -49,7 +49,7 @@
 <div class="relative w-full h-screen bg-[#0a0a0a] text-white overflow-hidden">
 
   <!-- Floating Toolbar -->
-  <div class="fixed top-4 left-1/2 -translate-x-1/2 z-30 max-w-[92vw] overflow-x-auto bg-[#141414]/95 backdrop-blur-md border border-[#262626] rounded-md px-3 py-2 shadow-2xl flex items-center gap-2">
+  <div class="fixed top-[76px] left-1/2 -translate-x-1/2 z-40 max-w-[92vw] overflow-x-auto bg-[#141414]/95 backdrop-blur-md border border-[#262626] rounded-md px-3 py-2 shadow-2xl flex items-center gap-2">
     <!-- Tools -->
     <button onclick="setTool('select')" id="tool-select" class="tool-btn p-2 rounded-md bg-[#1d1d1d] border border-[#262626] text-white/80 hover:text-white flex items-center justify-center cursor-pointer m-0.5" title="Select & Move">
       <span class="material-icons text-[16px]">near_me</span>
@@ -488,4 +488,33 @@
   canvas.addEventListener("touchstart", (e) => { e.preventDefault(); startDraw(e); });
   canvas.addEventListener("touchmove", (e) => { e.preventDefault(); moveDraw(e); });
   window.addEventListener("touchend", endDraw);
+
+  // Keyboard Shortcuts
+  window.addEventListener("keydown", (e) => {
+    if (!textBox.classList.contains("hidden") || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+
+    const key = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && key === "z") {
+      e.preventDefault();
+      undo();
+      return;
+    }
+    if ((key === "delete" || key === "backspace") && selectedIndex >= 0) {
+      e.preventDefault();
+      shapes.splice(selectedIndex, 1);
+      selectedIndex = -1;
+      redraw();
+      return;
+    }
+    const toolMap = { v: "select", h: "pan", p: "pen", r: "rect", c: "circle", a: "arrow", t: "text" };
+    if (toolMap[key]) {
+      setTool(toolMap[key]);
+    } else if (e.key === "=" || e.key === "+") {
+      zoomBy(0.15);
+    } else if (e.key === "-") {
+      zoomBy(-0.15);
+    } else if (e.key === "0") {
+      resetView();
+    }
+  });
 </script>
