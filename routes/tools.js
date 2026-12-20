@@ -50,4 +50,11 @@ router.get("/tools/word-counter", (req, res) => {
   });
 });
 
+router.get("/tools/draw", (req, res) => {
+  res.render("tools/draw", {
+    title: "CampusNotes Draw | Free Whiteboard",
+    currUser: req.user || null,
+  });
+});
+
 module.exports = router;
