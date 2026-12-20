@@ -169,9 +169,19 @@
   let strokeWidth = 3;
   let textFont = "Poppins, sans-serif";
   let shapes = [];
+  let historyStack = [JSON.stringify([])];
   let activeShape = null;
   let selectedIndex = -1;
   let isDragging = false;
+  let didMove = false;
+
+  function pushHistory() {
+    const snap = JSON.stringify(shapes);
+    if (historyStack[historyStack.length - 1] !== snap) {
+      if (historyStack.length > 40) historyStack.shift();
+      historyStack.push(snap);
+    }
+  }
   let isPanning = false;
   let dragLastX = 0;
   let dragLastY = 0;
@@ -351,6 +361,7 @@
         if (hitTest(shapes[i], pos.x, pos.y)) {
           selectedIndex = i;
           isDragging = true;
+          didMove = false;
           dragLastX = pos.x;
           dragLastY = pos.y;
           break;
@@ -388,6 +399,7 @@
     if (tool === "select" && isDragging && selectedIndex >= 0) {
       const dx = pos.x - dragLastX;
       const dy = pos.y - dragLastY;
+      if (dx !== 0 || dy !== 0) didMove = true;
       dragLastX = pos.x;
       dragLastY = pos.y;
       const s = shapes[selectedIndex];
@@ -413,7 +425,11 @@
   }
 
   function endDraw() {
+    if (isDragging && didMove) {
+      pushHistory();
+    }
     isDragging = false;
+    didMove = false;
     if (isPanning) {
       isPanning = false;
       canvas.style.cursor = tool === "pan" ? "grab" : "crosshair";
@@ -421,12 +437,15 @@
     if (activeShape) {
       shapes.push(activeShape);
       activeShape = null;
+      pushHistory();
       redraw();
     }
   }
 
   function undo() {
-    shapes.pop();
+    if (historyStack.length <= 1) return;
+    historyStack.pop();
+    shapes = JSON.parse(historyStack[historyStack.length - 1]);
     selectedIndex = -1;
     redraw();
   }
@@ -434,6 +453,7 @@
   function clearCanvas() {
     shapes = [];
     selectedIndex = -1;
+    pushHistory();
     redraw();
   }
 
@@ -465,6 +485,7 @@
         font: textFont,
         size: Math.max(16, strokeWidth * 5),
       });
+      pushHistory();
       redraw();
     }
     textBox.classList.add("hidden");
