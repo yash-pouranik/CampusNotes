@@ -90,24 +90,26 @@
   <%- include("partials/footer") %>
 
   <div id="ai-chat-widget" style="display: none;">
-    <div class="ai-chat-toggle" onclick="toggleChat()">
-      <i class="fa-solid fa-dice"></i>
+    <div class="ai-chat-toggle" onclick="toggleChat()" title="Open Campus AI">
+      <i class="fa-solid fa-wand-magic-sparkles"></i>
     </div>
 
     <div class="ai-chat-container" id="chat-container">
       <div class="ai-chat-header">
         <h4><i class="fa-solid fa-sparkles"></i> Campus AI</h4>
-        <div style="display:flex; gap:10px;">
-             <button class="ai-chat-close" onclick="maximizeChat()" title="Maximize / History"><i class="fa-solid fa-up-right-from-square"></i></button>
-             <button class="ai-chat-close" onclick="toggleChat()"><i class="fa-solid fa-xmark"></i></button>
+        <div style="display:flex; gap:8px;">
+             <button class="ai-chat-close" onclick="maximizeChat()" title="Maximize &amp; Save History"><i class="fa-solid fa-up-right-from-square"></i></button>
+             <button class="ai-chat-close" onclick="toggleChat()" title="Close"><i class="fa-solid fa-xmark"></i></button>
         </div>
       </div>
 
       <div class="ai-chat-messages" id="chat-messages">
         <div class="message system">
-          Hello! Click the <strong>+</strong> button to select a note.
-          <br><br>
-          <small>Unsaved chat. Click <i class="fa-solid fa-up-right-from-square"></i> to save & maximize.</small>
+          <div style="font-weight: 600; color: #f4f4f5; margin-bottom: 4px;">Ask Campus AI</div>
+          Click <strong>+</strong> below to attach a note for context, or start chatting right away.
+          <div style="margin-top: 8px; font-size: 11px; color: #71717a;">
+            Unsaved session &bull; Click <i class="fa-solid fa-up-right-from-square"></i> to save &amp; expand
+          </div>
         </div>
       </div>
 
