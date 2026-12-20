@@ -203,6 +203,7 @@
 
     const name = (document.getElementById("pdf-name").value || "CampusNotes_Scan").trim();
     pdf.save(`${name}.pdf`);
+    fetch("/tools/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tool: "image-to-pdf", action: "use" }) }).catch(() => {});
 
     btn.disabled = false;
     btn.innerHTML = '<span class="material-icons text-[16px]">download</span> Download PDF';
