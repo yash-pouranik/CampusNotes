@@ -76,7 +76,7 @@ router.get("/", isLoggedIn, isModerator, async (req, res) => {
       { $match: { downloadedAt: { $gte: sevenDaysAgo } } },
       {
         $group: {
-          _id: { $dateToString: { format: "%Y-%m-%d", date: "$downloadedAt" } },
+          _id: { $dateToString: { format: "%Y-%m-%d", date: "$downloadedAt", timezone: "+05:30" } },
           count: { $sum: 1 }
         }
       },
@@ -126,11 +126,9 @@ router.get("/api/analytics", isLoggedIn, isModerator, async (req, res) => {
     let dateFilterNotes = {};
     let dateFilterDownloads = {};
     
-    if (startDate && endDate) {
-      const start = new Date(startDate);
-      start.setHours(0, 0, 0, 0);
-      const end = new Date(endDate);
-      end.setHours(23, 59, 59, 999);
+    if (startDate || endDate) {
+      const start = startDate ? new Date(`${startDate}T00:00:00.000+05:30`) : new Date(0);
+      const end = endDate ? new Date(`${endDate}T23:59:59.999+05:30`) : new Date();
       
       dateFilter = { createdAt: { $gte: start, $lte: end } };
       dateFilterNotes = { createdAt: { $gte: start, $lte: end } };
@@ -175,7 +173,7 @@ router.get("/api/analytics", isLoggedIn, isModerator, async (req, res) => {
         { $match: dateFilterDownloads },
         {
           $group: {
-            _id: { $dateToString: { format: "%Y-%m-%d", date: "$downloadedAt" } },
+            _id: { $dateToString: { format: "%Y-%m-%d", date: "$downloadedAt", timezone: "+05:30" } },
             count: { $sum: 1 }
           }
         },
