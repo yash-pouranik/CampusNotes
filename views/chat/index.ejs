@@ -91,42 +91,49 @@
 <div class="flex h-full w-full overflow-hidden text-gray-100 font-display relative bg-background-dark">
 
     <!-- SIDEBAR: Chat History -->
-    <aside id="chat-sidebar" class="w-full md:w-[280px] flex-shrink-0 flex flex-col bg-surface-dark border-r border-border-dark transition-all duration-300 z-20 h-full <%= currentChat ? 'mobile-hidden' : '' %>">
+    <aside id="chat-sidebar" class="w-full md:w-[280px] flex-shrink-0 flex flex-col bg-[#09090B] border-r border-white/[0.07] transition-all duration-300 z-20 h-full <%= currentChat ? 'mobile-hidden' : '' %>">
         
         <!-- New Chat Button -->
-        <div class="p-4">
+        <div class="p-4 border-b border-white/[0.05]">
             <button onclick="openNewChatModal()" <%= userChatsCount >= maxChats ? 'disabled' : '' %> 
-                class="w-full bg-primary/10 hover:bg-primary/20 border border-primary/20 text-primary font-medium text-sm py-3 px-3 rounded-xl transition-all flex items-center gap-3 justify-center group">
-                <span class="material-icons text-sm group-hover:rotate-90 transition-transform">add</span>
+                class="w-full bg-gradient-to-r from-primary to-orange-500 hover:from-primary-hover hover:to-orange-600 text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition-all flex items-center gap-2 justify-center shadow-lg shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed group cursor-pointer">
+                <span class="material-icons text-[18px] group-hover:rotate-90 transition-transform duration-200">add</span>
                 New Chat
             </button>
         </div>
 
         <!-- Limit Warning -->
         <% if (userChatsCount >= maxChats) { %>
-            <div class="px-4 pb-2 text-xs text-red-400 text-center">Chat limit reached (<%= maxChats %>)</div>
+            <div class="mx-4 mt-3 px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-400 text-center">
+                Chat limit reached (<%= maxChats %>)
+            </div>
         <% } %>
 
         <!-- List -->
-        <div class="flex-1 overflow-y-auto custom-scroll px-3 space-y-1 pb-4">
+        <div class="flex-1 overflow-y-auto custom-scroll px-3 py-3 space-y-1">
             <% if (chatHistory.length === 0) { %>
-                <div class="text-center py-10 text-gray-500 text-sm">No chats yet</div>
+                <div class="text-center py-12 px-4 text-zinc-500 text-sm">
+                    <span class="material-icons text-2xl mb-2 block opacity-40">forum</span>
+                    No chats yet
+                </div>
             <% } else { %>
-                <div class="text-xs font-bold text-gray-500 px-2 py-2 uppercase tracking-wide">Recents</div>
-                <% chatHistory.forEach(chat => { %>
+                <div class="text-[11px] font-semibold text-zinc-500 px-2.5 py-1.5 uppercase tracking-wider">Recent Chats</div>
+                <% chatHistory.forEach(chat => { 
+                    const isActive = currentChat && currentChat._id.toString() === chat._id.toString();
+                %>
                     <div onclick="window.location.href='/chat?id=<%= chat._id %>'" 
-                         class="group relative flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-all border border-transparent <%= currentChat && currentChat._id.toString() === chat._id.toString() ? 'bg-surface-dark-lighter border-border-dark shadow-sm' : 'hover:bg-surface-dark-lighter' %>">
+                         class="group relative flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer transition-all border <%= isActive ? 'bg-white/[0.07] border-white/10 text-white shadow-sm' : 'border-transparent text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200' %>">
                         
-                        <span class="material-icons text-gray-500 group-hover:text-primary transition-colors text-sm">chat_bubble_outline</span>
+                        <span class="material-icons text-[17px] <%= isActive ? 'text-primary' : 'text-zinc-500 group-hover:text-zinc-300' %> transition-colors">chat_bubble_outline</span>
                         
                         <div class="flex-1 min-w-0 overflow-hidden">
-                            <h3 class="text-sm text-gray-300 group-hover:text-white truncate transition-colors"><%= chat.noteTitle || chat.title || 'General Chat' %></h3>
+                            <h3 class="text-sm font-medium truncate"><%= chat.noteTitle || chat.title || 'General Chat' %></h3>
                         </div>
                         
                         <!-- Delete specific chat -->
-                        <button onclick="event.stopPropagation(); deleteChat('<%= chat._id %>')" 
-                            class="text-gray-500 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity">
-                             <span class="material-icons text-sm">delete</span>
+                        <button onclick="event.stopPropagation(); deleteChat('<%= chat._id %>')" title="Delete chat"
+                            class="text-zinc-500 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all p-1 rounded-md hover:bg-red-500/10">
+                             <span class="material-icons text-[16px]">delete_outline</span>
                         </button>
                     </div>
                 <% }) %>
@@ -136,76 +143,85 @@
 
 
     <!-- MAIN: Chat Area -->
-    <main id="chat-main" class="flex-1 flex flex-col relative h-full bg-background-dark <%= currentChat ? '' : 'mobile-hidden' %>">
+    <main id="chat-main" class="flex-1 flex flex-col relative h-full bg-[#050507] <%= currentChat ? '' : 'mobile-hidden' %>" style="background-image: radial-gradient(circle at 50% 0%, rgba(255, 87, 34, 0.06), transparent 55%);">
         
         <% if (currentChat) { %>
-            <!-- Header (Mobile Only) -->
-            <header class="flex items-center justify-between px-4 py-3 border-b border-border-dark bg-surface-dark/95 backdrop-blur md:hidden z-10">
-                <button onclick="toggleMobileSidebar()" class="text-gray-300">
-                    <span class="material-icons">arrow_back</span>
-                </button>
-                <div class="font-bold truncate text-sm text-white"><%= currentChat.noteTitle %></div>
-                <button onclick="openNewChatModal()" class="text-primary">
-                    <span class="material-icons">add</span>
+            <!-- Header (Desktop & Mobile) -->
+            <header class="flex items-center justify-between px-4 md:px-6 py-3.5 border-b border-white/[0.07] bg-[#09090B]/80 backdrop-blur-xl z-10">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button onclick="toggleMobileSidebar()" class="md:hidden text-zinc-300 hover:text-white p-1.5 rounded-lg hover:bg-white/5">
+                        <span class="material-icons text-[20px]">arrow_back</span>
+                    </button>
+                    <div class="w-8 h-8 rounded-lg bg-primary/15 border border-primary/25 flex items-center justify-center flex-shrink-0">
+                        <span class="material-icons text-primary text-[16px]">auto_awesome</span>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="font-semibold truncate text-sm text-white"><%= currentChat.noteTitle || currentChat.title || 'General Chat' %></div>
+                        <div class="text-[11px] text-zinc-500">CampusNotes AI</div>
+                    </div>
+                </div>
+                <button onclick="openNewChatModal()" class="md:hidden text-primary p-1.5 rounded-lg hover:bg-primary/10">
+                    <span class="material-icons text-[20px]">add</span>
                 </button>
             </header>
 
             <!-- Messages Container -->
-            <div id="chat-messages" class="flex-1 overflow-y-auto custom-scroll w-full scroll-smooth pb-32">
+            <div id="chat-messages" class="flex-1 overflow-y-auto custom-scroll w-full scroll-smooth pb-36 pt-6 px-4">
+                <div class="max-w-3xl mx-auto space-y-6">
                  <% currentChat.messages.forEach(msg => { %>
                     <% if (msg.role !== 'system') { %>
-                        <!-- Message Row -->
-                        <div class="w-full border-b border-white/5 <%= msg.role === 'user' ? 'bg-transparent' : 'bg-surface-dark' %>">
-                            <div class="max-w-3xl mx-auto flex gap-4 p-5 md:p-8 text-base m-auto">
-                                
-                                <!-- Avatar -->
-                                <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 shadow-lg <%= msg.role === 'user' ? 'bg-gradient-to-br from-primary to-orange-600' : 'bg-surface-dark-lighter border border-border-dark' %>">
-                                    <% if (msg.role === 'user') { %>
-                                        <span class="material-icons text-white text-sm">person</span>
-                                    <% } else { %>
-                                         <span class="material-icons text-primary text-sm">auto_awesome</span>
-                                    <% } %>
-                                </div>
-                                
-                                <!-- Content -->
-                                <div class="relative flex-1 overflow-hidden">
-                                     <div class="markdown-body"><%= msg.content %></div>
+                        <% if (msg.role === 'user') { %>
+                            <!-- User Message -->
+                            <div class="flex justify-end">
+                                <div class="max-w-[82%] md:max-w-[75%] bg-gradient-to-br from-primary to-orange-600 text-white px-4 py-3 rounded-2xl rounded-tr-sm shadow-lg shadow-primary/15 border border-white/10 text-[14.5px] leading-relaxed">
+                                    <div class="markdown-body !text-white"><%= msg.content %></div>
                                 </div>
                             </div>
-                        </div>
+                        <% } else { %>
+                            <!-- AI Message -->
+                            <div class="flex items-start gap-3.5">
+                                <div class="w-8 h-8 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
+                                    <span class="material-icons text-primary text-[16px]">auto_awesome</span>
+                                </div>
+                                <div class="flex-1 min-w-0 bg-white/[0.03] border border-white/[0.07] rounded-2xl rounded-tl-sm px-5 py-4">
+                                    <div class="markdown-body"><%= msg.content %></div>
+                                </div>
+                            </div>
+                        <% } %>
                     <% } %>
                 <% }) %>
+                </div>
             </div>
 
             <!-- Input Area (Fixed Bottom) -->
-            <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-background-dark via-background-dark to-transparent pt-10 pb-6 px-4">
-                <div class="max-w-3xl mx-auto relative group">
-                    <div class="relative flex items-end w-full p-2 bg-surface-dark-lighter border border-border-dark rounded-2xl shadow-2xl focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/20 transition-all">
+            <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-[#050507] via-[#050507]/95 to-transparent pt-10 pb-5 px-4">
+                <div class="max-w-3xl mx-auto relative">
+                    <div class="relative flex items-end w-full p-1.5 bg-[#111115]/90 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/15 transition-all">
                         <textarea id="chat-input" rows="1"
-                            class="w-full max-h-[200px] bg-transparent border-0 text-white focus:ring-0 resize-none py-3 pr-12 pl-4 custom-scroll outline-none placeholder-gray-500"
+                            class="w-full max-h-[180px] bg-transparent border-0 text-white text-sm focus:ring-0 resize-none py-3 pr-12 pl-4 custom-scroll outline-none placeholder-zinc-500"
                             placeholder="Ask anything about your notes..."></textarea>
                         
                         <button onclick="sendMessage()" id="send-btn" 
-                            class="absolute right-3 bottom-2.5 p-2 rounded-xl bg-primary hover:bg-primary-hover text-white shadow-lg shadow-primary/20 transition-all disabled:opacity-50 disabled:grayscale cursor-pointer">
-                            <span class="material-icons text-sm flex items-center">send</span>
+                            class="absolute right-2.5 bottom-2.5 w-9 h-9 rounded-xl bg-primary hover:bg-primary-hover text-white shadow-lg shadow-primary/25 transition-all disabled:opacity-40 disabled:grayscale cursor-pointer flex items-center justify-center">
+                            <span class="material-icons text-[18px]">arrow_upward</span>
                         </button>
                     </div>
-                     <p class="text-[10px] text-center text-gray-600 mt-3 font-mono">CampusNotes AI can make mistakes. Verify important info.</p>
+                    <p class="text-[11px] text-center text-zinc-600 mt-2.5">CampusNotes AI can make mistakes. Verify important info.</p>
                 </div>
             </div>
 
         <% } else { %>
             <!-- Empty State -->
-            <div class="flex-1 flex flex-col items-center justify-center text-center p-8 h-full bg-background-dark">
-                <div class="w-20 h-20 bg-surface-dark border border-border-dark rounded-2xl flex items-center justify-center mb-8 shadow-2xl shadow-primary/5 relative">
-                    <div class="absolute inset-0 bg-primary/20 blur-xl rounded-full"></div>
-                    <span class="material-icons text-5xl text-primary relative z-10">auto_awesome</span>
+            <div class="flex-1 flex flex-col items-center justify-center text-center p-8 h-full">
+                <div class="w-20 h-20 bg-white/[0.04] border border-white/10 rounded-3xl flex items-center justify-center mb-7 shadow-2xl relative">
+                    <div class="absolute inset-0 bg-primary/20 blur-2xl rounded-full"></div>
+                    <span class="material-icons text-4xl text-primary relative z-10">auto_awesome</span>
                 </div>
-                <h2 class="text-3xl font-extrabold text-white mb-3">CampusNotes AI</h2>
-                <p class="text-gray-400 mb-10 max-w-sm text-sm leading-relaxed">Unlock insights from your study materials. Select a note to start chatting.</p>
+                <h2 class="text-3xl font-bold tracking-tight text-white mb-3">CampusNotes AI</h2>
+                <p class="text-zinc-400 mb-8 max-w-md text-sm leading-relaxed">Unlock insights from your study materials. Select a note to start a focused AI conversation.</p>
                 
-                <button onclick="openNewChatModal()" class="px-6 py-3 bg-white text-black font-bold rounded-full hover:bg-gray-200 transition-all flex items-center gap-2 shadow-xl hover:shadow-2xl transform hover:-translate-y-0.5">
-                    <span class="material-icons text-black text-sm">add</span>
+                <button onclick="openNewChatModal()" class="px-6 py-3 bg-gradient-to-r from-primary to-orange-500 hover:from-primary-hover hover:to-orange-600 text-white font-semibold text-sm rounded-full transition-all flex items-center gap-2 shadow-xl shadow-primary/25 hover:-translate-y-0.5 cursor-pointer">
+                    <span class="material-icons text-[18px]">add</span>
                     Start New Chat
                 </button>
             </div>
@@ -215,36 +231,36 @@
 </div>
 
 <!-- Modal: New Chat -->
-<div id="new-chat-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-fade-in">
-    <div class="w-full max-w-lg bg-surface-dark border border-border-dark rounded-2xl shadow-2xl flex flex-col max-h-[80vh]">
+<div id="new-chat-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
+    <div class="w-full max-w-lg bg-[#111115] border border-white/10 rounded-2xl shadow-2xl flex flex-col max-h-[80vh] overflow-hidden">
         
         <!-- Header -->
-        <div class="flex items-center justify-between p-5 border-b border-border-dark">
-            <h3 class="text-lg font-bold text-white">Select a Note</h3>
-            <button onclick="closeNewChatModal()" class="text-gray-500 hover:text-white transition-colors">
-                <span class="material-icons">close</span>
+        <div class="flex items-center justify-between px-5 py-4 border-b border-white/[0.07]">
+            <h3 class="text-base font-semibold text-white">Select a Note</h3>
+            <button onclick="closeNewChatModal()" class="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-white/5 transition-colors">
+                <span class="material-icons text-[20px]">close</span>
             </button>
         </div>
         
         <!-- Search -->
-        <div class="p-4 border-b border-border-dark/50">
+        <div class="p-4 border-b border-white/[0.05]">
              <div class="relative">
-                <span class="material-icons absolute left-3 top-3 text-gray-500 text-sm">search</span>
+                <span class="material-icons absolute left-3.5 top-2.5 text-zinc-500 text-[18px]">search</span>
                 <input type="text" id="modal-search" onkeyup="filterModalNotes()" 
-                    class="w-full bg-background-dark border border-border-dark rounded-xl py-2.5 pl-10 pr-4 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-primary transition-colors"
+                    class="w-full bg-white/[0.04] border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-primary/60 transition-colors"
                     placeholder="Search your notes...">
             </div>
         </div>
         
         <!-- List -->
-        <div id="modal-note-list" class="flex-1 overflow-y-auto custom-scroll p-2 space-y-1">
+        <div id="modal-note-list" class="flex-1 overflow-y-auto custom-scroll p-2.5 space-y-1">
             <!-- Populated by JS -->
         </div>
 
-        <div class="p-4 border-t border-border-dark bg-surface-dark-lighter/50 rounded-b-2xl">
-             <button onclick="createChatWithNote(null)" class="w-full py-3 bg-white/5 hover:bg-white/10 text-primary font-medium rounded-xl text-sm transition-colors flex items-center justify-center gap-2">
-                Skip & Start General Chat
-                <span class="material-icons text-xs">arrow_forward</span>
+        <div class="p-4 border-t border-white/[0.07] bg-white/[0.02]">
+             <button onclick="createChatWithNote(null)" class="w-full py-2.5 bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-primary font-medium rounded-xl text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                Skip &amp; Start General Chat
+                <span class="material-icons text-[16px]">arrow_forward</span>
             </button>
         </div>
     </div>
@@ -443,38 +459,43 @@
 
         function appendMessage(text, role) {
             const isUser = role === 'user';
-            
-            const html = `
-                <div class="w-full border-b border-white/5 ${isUser ? 'bg-transparent' : 'bg-surface-dark'} animate-fade-in-up">
-                    <div class="max-w-3xl mx-auto flex gap-4 p-5 md:p-8 text-base m-auto">
-                        <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 shadow-lg ${isUser ? 'bg-gradient-to-br from-primary to-orange-600' : 'bg-surface-dark-lighter border border-border-dark'}">
-                             <span class="material-icons ${isUser ? 'text-white' : 'text-primary'} text-sm">${isUser ? 'person' : 'auto_awesome'}</span>
-                        </div>
-                        <div class="relative flex-1 overflow-hidden">
-                                <div class="markdown-body">${role !== 'error' ? converter.makeHtml(text) : text}</div>
-                        </div>
+            const container = messageBox.querySelector('.max-w-3xl') || messageBox;
+            const rendered = role !== 'error' ? converter.makeHtml(text) : text;
+
+            const html = isUser ? `
+                <div class="flex justify-end animate-fade-in-up">
+                    <div class="max-w-[82%] md:max-w-[75%] bg-gradient-to-br from-primary to-orange-600 text-white px-4 py-3 rounded-2xl rounded-tr-sm shadow-lg shadow-primary/15 border border-white/10 text-[14.5px] leading-relaxed">
+                        <div class="markdown-body !text-white">${rendered}</div>
+                    </div>
+                </div>
+            ` : `
+                <div class="flex items-start gap-3.5 animate-fade-in-up">
+                    <div class="w-8 h-8 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
+                        <span class="material-icons text-primary text-[16px]">auto_awesome</span>
+                    </div>
+                    <div class="flex-1 min-w-0 bg-white/[0.03] border border-white/[0.07] rounded-2xl rounded-tl-sm px-5 py-4">
+                        <div class="markdown-body">${rendered}</div>
                     </div>
                 </div>
             `;
-            messageBox.insertAdjacentHTML('beforeend', html);
+            container.insertAdjacentHTML('beforeend', html);
             scrollToBottom();
         }
 
         // NEW: Create streaming message placeholder with typing cursor
         function appendStreamingMessage(id) {
+            const container = messageBox.querySelector('.max-w-3xl') || messageBox;
             const html = `
-                <div id="${id}" class="w-full border-b border-white/5 bg-surface-dark">
-                    <div class="max-w-3xl mx-auto flex gap-4 p-5 md:p-8 text-base m-auto">
-                        <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 shadow-lg bg-surface-dark-lighter border border-border-dark">
-                             <span class="material-icons text-primary text-sm">auto_awesome</span>
-                        </div>
-                        <div class="relative flex-1 overflow-hidden">
-                            <div class="markdown-body" data-content=""><span class="typing-cursor"></span></div>
-                        </div>
+                <div id="${id}" class="flex items-start gap-3.5">
+                    <div class="w-8 h-8 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
+                        <span class="material-icons text-primary text-[16px]">auto_awesome</span>
+                    </div>
+                    <div class="flex-1 min-w-0 bg-white/[0.03] border border-white/[0.07] rounded-2xl rounded-tl-sm px-5 py-4">
+                        <div class="markdown-body" data-content=""><span class="typing-cursor"></span></div>
                     </div>
                 </div>
             `;
-            messageBox.insertAdjacentHTML('beforeend', html);
+            container.insertAdjacentHTML('beforeend', html);
             scrollToBottom();
         }
 
