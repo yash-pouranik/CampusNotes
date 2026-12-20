@@ -38,15 +38,26 @@
       max-width: 595px;
       aspect-ratio: 210 / 297;
       background: #ffffff;
-      color: #111111;
-      padding: 36px 40px;
+      color: #000000;
+      padding: 28px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      font-family: 'Times New Roman', Times, serif !important;
+    }
+    .a4-sheet * {
+      font-family: 'Times New Roman', Times, serif !important;
+    }
+    .a4-inner-border {
+      width: 100%;
+      height: 100%;
+      border: 1px solid #111111;
+      padding: 36px 38px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
     @media (max-width: 640px) {
-      .a4-sheet { padding: 20px; }
+      .a4-sheet { padding: 14px; }
+      .a4-inner-border { padding: 20px 18px; }
     }
   </style>
 </head>
@@ -84,78 +95,78 @@
 
         <div class="space-y-3">
           <div>
-            <label class="block text-[11px] text-white/70 mb-1">University / College Name</label>
-            <input type="text" id="in-college" value="Shri Vaishnav Vidyapeeth Vishwavidyalaya, Indore" oninput="syncPreview()"
+            <label class="block text-[11px] text-white/70 mb-1">University Name</label>
+            <input type="text" id="in-university" value="SHRI VAISHNAV VIDYAPEETH VISHWAVIDYALAYA" oninput="syncPreview()"
               class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[11px] text-white/70 mb-1">Document Type</label>
-              <select id="in-type" onchange="syncPreview()"
-                class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none">
-                <option value="ASSIGNMENT">Assignment</option>
-                <option value="PRACTICAL FILE">Practical File</option>
-                <option value="LAB REPORT">Lab Report</option>
-                <option value="PROJECT REPORT">Project Report</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] text-white/70 mb-1">Department / Branch</label>
-              <input type="text" id="in-dept" value="Department of Computer Science & Engineering" oninput="syncPreview()"
-                class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+          <div>
+            <label class="block text-[11px] text-white/70 mb-1">Institute / College Name</label>
+            <input type="text" id="in-institute" value="Shri Vaishnav Institute of Information Technology" oninput="syncPreview()"
+              class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] text-white/70 mb-1">Department</label>
+            <input type="text" id="in-dept" value="Department of Computer Science and Engineering" oninput="syncPreview()"
+              class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] text-white/70 mb-1">University / College Logo</label>
+            <div class="flex items-center gap-2">
+              <input type="file" id="in-logo" accept="image/*" onchange="handleLogoUpload(event)"
+                class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-2.5 py-1.5 text-[11px] text-white/80 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[11px] file:bg-[#FF5722] file:text-white cursor-pointer" />
+              <button type="button" onclick="clearLogo()" title="Remove logo"
+                class="px-2.5 py-2 bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded-md text-xs text-white/70 hover:text-white cursor-pointer">
+                <span class="material-icons text-[14px]">close</span>
+              </button>
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] text-white/70 mb-1">Subject Name</label>
-              <input type="text" id="in-subject" value="Database Management Systems" oninput="syncPreview()"
+              <label class="block text-[11px] text-white/70 mb-1">Academic Session</label>
+              <input type="text" id="in-session" value="2026-2027" oninput="syncPreview()"
                 class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
             </div>
             <div>
-              <label class="block text-[11px] text-white/70 mb-1">Subject Code</label>
-              <input type="text" id="in-code" value="BTCS-502" oninput="syncPreview()"
+              <label class="block text-[11px] text-white/70 mb-1">Year &amp; Semester</label>
+              <input type="text" id="in-sem" value="4th Year 7th Semester" oninput="syncPreview()"
                 class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
             </div>
           </div>
 
           <div>
-            <label class="block text-[11px] text-white/70 mb-1">Topic / Title</label>
-            <input type="text" id="in-topic" value="Normalization & Transaction Management" oninput="syncPreview()"
+            <label class="block text-[11px] text-white/70 mb-1">Subject</label>
+            <input type="text" id="in-subject" value="Introduction to Quantum Computing" oninput="syncPreview()"
               class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] text-white/70 mb-1">Student Name</label>
-              <input type="text" id="in-student" value="Aarav Sharma" oninput="syncPreview()"
+              <label class="block text-[11px] text-white/70 mb-1">Course Code</label>
+              <input type="text" id="in-code" value="BTCS711" oninput="syncPreview()"
                 class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
             </div>
             <div>
-              <label class="block text-[11px] text-white/70 mb-1">Enrollment / Roll No.</label>
-              <input type="text" id="in-roll" value="22100BTCSE0123" oninput="syncPreview()"
+              <label class="block text-[11px] text-white/70 mb-1">Enrollment No.</label>
+              <input type="text" id="in-roll" value="23100BTCSE15205" oninput="syncPreview()"
                 class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[11px] text-white/70 mb-1">Course & Semester</label>
-              <input type="text" id="in-sem" value="B.Tech CSE — 5th Sem" oninput="syncPreview()"
-                class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
-            </div>
             <div>
               <label class="block text-[11px] text-white/70 mb-1">Submitted To (Faculty)</label>
-              <input type="text" id="in-faculty" value="Prof. R. K. Verma" oninput="syncPreview()"
+              <input type="text" id="in-faculty" value="Prof. Khushbu Rajak" oninput="syncPreview()"
                 class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
             </div>
-          </div>
-
-          <div>
-            <label class="block text-[11px] text-white/70 mb-1">Submission Date</label>
-            <input type="text" id="in-date" value="December 2026" oninput="syncPreview()"
-              class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+            <div>
+              <label class="block text-[11px] text-white/70 mb-1">Submitted By (Student)</label>
+              <input type="text" id="in-student" value="Yash Pouranik" oninput="syncPreview()"
+                class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+            </div>
           </div>
         </div>
       </div>
@@ -167,45 +178,50 @@
           <a href="/explore" class="text-[#FF5722] hover:underline">Explore Notes &rarr;</a>
         </div>
 
-        <div id="pdf-preview" class="a4-sheet border-2 border-gray-800 rounded-sm">
-          <!-- Top -->
-          <div class="text-center border-b-2 border-gray-900 pb-4">
-            <h2 id="out-college" class="text-base md:text-lg font-bold uppercase tracking-wide text-gray-900">
-              Shri Vaishnav Vidyapeeth Vishwavidyalaya, Indore
-            </h2>
-            <p id="out-dept" class="text-xs font-medium text-gray-600 mt-1">
-              Department of Computer Science & Engineering
-            </p>
-          </div>
-
-          <!-- Center -->
-          <div class="text-center my-auto py-6">
-            <div class="inline-block px-4 py-1 border-2 border-gray-900 text-xs font-bold tracking-widest uppercase mb-5" id="out-type">
-              ASSIGNMENT
+        <div id="pdf-preview" class="a4-sheet">
+          <div class="a4-inner-border">
+            <!-- Top Header (Underlined) -->
+            <div class="text-center space-y-2.5 pt-2">
+              <h2 id="out-university" class="text-[15px] md:text-[17px] font-bold uppercase underline underline-offset-4 tracking-wide text-black">
+                SHRI VAISHNAV VIDYAPEETH VISHWAVIDYALAYA
+              </h2>
+              <p id="out-institute" class="text-[13px] md:text-[14px] underline underline-offset-4 text-black">
+                Shri Vaishnav Institute of Information Technology
+              </p>
+              <p id="out-dept" class="text-[13px] md:text-[14px] underline underline-offset-4 text-black">
+                Department of Computer Science and Engineering
+              </p>
             </div>
-            <div class="text-xs text-gray-500 uppercase tracking-wider mb-1">Subject</div>
-            <h3 class="text-base md:text-lg font-bold text-gray-900">
-              <span id="out-subject">Database Management Systems</span>
-              <span class="text-gray-600 font-semibold">(<span id="out-code">BTCS-502</span>)</span>
-            </h3>
-            <div class="mt-5 text-xs text-gray-500 uppercase tracking-wider mb-1">Topic</div>
-            <p id="out-topic" class="text-sm md:text-base font-semibold text-gray-800 max-w-md mx-auto">
-              Normalization & Transaction Management
-            </p>
-          </div>
 
-          <!-- Bottom -->
-          <div class="border-t-2 border-gray-900 pt-5 grid grid-cols-2 gap-4 text-xs">
-            <div>
-              <div class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold mb-1">Submitted By</div>
-              <div id="out-student" class="font-bold text-gray-900 text-sm">Aarav Sharma</div>
-              <div id="out-roll" class="text-gray-700 mt-0.5">22100BTCSE0123</div>
-              <div id="out-sem" class="text-gray-600 mt-0.5">B.Tech CSE — 5th Sem</div>
+            <!-- Center Logo & Session -->
+            <div class="text-center my-auto py-4">
+              <div id="logo-wrapper" class="flex justify-center mb-5">
+                <img id="out-logo" src="" alt="University Logo" class="hidden max-h-36 max-w-[160px] object-contain mx-auto" />
+                <div id="logo-placeholder" class="w-28 h-28 border border-dashed border-gray-400 rounded-full flex items-center justify-center text-[11px] text-gray-500">
+                  Upload Logo
+                </div>
+              </div>
+              <div id="out-session" class="text-[14px] text-black font-normal">2026-2027</div>
+              <div id="out-sem" class="text-[14px] text-black font-normal mt-1.5">4th Year 7th Semester</div>
             </div>
-            <div class="text-right">
-              <div class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold mb-1">Submitted To</div>
-              <div id="out-faculty" class="font-bold text-gray-900 text-sm">Prof. R. K. Verma</div>
-              <div class="text-gray-600 mt-2">Date: <span id="out-date" class="font-medium text-gray-800">December 2026</span></div>
+
+            <!-- Subject / Code / Enrollment -->
+            <div class="text-left space-y-2.5 text-[14px] text-black my-4">
+              <div>SUBJECT: <span id="out-subject">Introduction to Quantum Computing</span></div>
+              <div>COURSE CODE: <span id="out-code">BTCS711</span></div>
+              <div>ENROLLMENT NO:- <span id="out-roll">23100BTCSE15205</span></div>
+            </div>
+
+            <!-- Bottom: Submitted To / Submitted By -->
+            <div class="flex justify-between items-start text-[14px] text-black pt-6 pb-4">
+              <div>
+                <div>SUBMITTED TO:</div>
+                <div id="out-faculty" class="mt-0.5">Prof. Khushbu Rajak</div>
+              </div>
+              <div class="pr-4">
+                <div>SUBMITTED BY:</div>
+                <div id="out-student" class="mt-0.5">Yash Pouranik</div>
+              </div>
             </div>
           </div>
         </div>
@@ -218,22 +234,44 @@
 <script>
   function syncPreview() {
     const map = {
-      "in-college": "out-college",
-      "in-type": "out-type",
+      "in-university": "out-university",
+      "in-institute": "out-institute",
       "in-dept": "out-dept",
+      "in-session": "out-session",
+      "in-sem": "out-sem",
       "in-subject": "out-subject",
       "in-code": "out-code",
-      "in-topic": "out-topic",
-      "in-student": "out-student",
       "in-roll": "out-roll",
-      "in-sem": "out-sem",
       "in-faculty": "out-faculty",
-      "in-date": "out-date",
+      "in-student": "out-student",
     };
     Object.entries(map).forEach(([inputId, outId]) => {
       const val = document.getElementById(inputId).value.trim();
       document.getElementById(outId).textContent = val || "—";
     });
+  }
+
+  function handleLogoUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      const img = document.getElementById("out-logo");
+      const placeholder = document.getElementById("logo-placeholder");
+      img.src = e.target.result;
+      img.classList.remove("hidden");
+      placeholder.classList.add("hidden");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearLogo() {
+    document.getElementById("in-logo").value = "";
+    const img = document.getElementById("out-logo");
+    const placeholder = document.getElementById("logo-placeholder");
+    img.src = "";
+    img.classList.add("hidden");
+    placeholder.classList.remove("hidden");
   }
 
   function downloadPDF() {
