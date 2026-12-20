@@ -337,6 +337,7 @@
       } else {
         await worker.from(clone).save(`${subject}_Front_Page.pdf`);
       }
+      fetch("/tools/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tool: "front-page", action: "use" }) }).catch(() => {});
     } finally {
       document.body.removeChild(wrapper);
       btn.disabled = false;
