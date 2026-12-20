@@ -1,0 +1,124 @@
+<%- contentFor('body') %>
+
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#FF5722",
+            "primary-hover": "#F4511E",
+            "background-dark": "#0a0a0a",
+            "surface-dark": "#141414",
+            "surface-dark-lighter": "#1d1d1d",
+            "border-dark": "#262626",
+          },
+          fontFamily: {
+            display: ["Poppins", "system-ui", "sans-serif"],
+            sans: ["Poppins", "system-ui", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { font-family: 'Poppins', system-ui, -apple-system, sans-serif; }
+    body { background-color: #0a0a0a !important; color: #ffffff !important; padding-top: 76px !important; }
+  </style>
+</head>
+
+<div class="min-h-screen bg-[#0a0a0a] text-white px-4 py-6 md:px-8">
+  <div class="max-w-4xl mx-auto">
+
+    <!-- Header -->
+    <div class="mb-6 pb-4 border-b border-[#262626]">
+      <div class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#FF5722] uppercase tracking-wider mb-1">
+        <span class="material-icons text-[14px]">text_fields</span>
+        100% Browser-Side &bull; Instant Analysis
+      </div>
+      <h1 class="text-xl md:text-2xl font-semibold text-white">Word Counter &amp; Page Estimator</h1>
+      <p class="text-xs text-white/60 mt-1">Count words, characters, sentences, reading time, and estimated A4 pages for your assignments.</p>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 mb-5">
+      <div class="bg-[#141414] border border-[#262626] rounded-md p-3 text-center">
+        <div id="st-words" class="text-lg font-bold text-[#FF5722]">0</div>
+        <div class="text-[11px] text-white/60">Words</div>
+      </div>
+      <div class="bg-[#141414] border border-[#262626] rounded-md p-3 text-center">
+        <div id="st-chars" class="text-lg font-bold text-white">0</div>
+        <div class="text-[11px] text-white/60">Characters</div>
+      </div>
+      <div class="bg-[#141414] border border-[#262626] rounded-md p-3 text-center">
+        <div id="st-nospace" class="text-lg font-bold text-white">0</div>
+        <div class="text-[11px] text-white/60">No Spaces</div>
+      </div>
+      <div class="bg-[#141414] border border-[#262626] rounded-md p-3 text-center">
+        <div id="st-sentences" class="text-lg font-bold text-white">0</div>
+        <div class="text-[11px] text-white/60">Sentences</div>
+      </div>
+      <div class="bg-[#141414] border border-[#262626] rounded-md p-3 text-center">
+        <div id="st-pages" class="text-lg font-bold text-[#FF5722]">0</div>
+        <div class="text-[11px] text-white/60">A4 Pages</div>
+      </div>
+      <div class="bg-[#141414] border border-[#262626] rounded-md p-3 text-center">
+        <div id="st-read" class="text-lg font-bold text-white">0m</div>
+        <div class="text-[11px] text-white/60">Read Time</div>
+      </div>
+    </div>
+
+    <!-- Textarea -->
+    <div class="bg-[#141414] border border-[#262626] rounded-md p-4">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs text-white/70">Paste or type your assignment text below</span>
+        <div class="flex items-center gap-2">
+          <button onclick="copyText()" class="px-2.5 py-1 bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded-md text-[11px] text-white/80 hover:text-white cursor-pointer">
+            Copy
+          </button>
+          <button onclick="clearText()" class="px-2.5 py-1 bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded-md text-[11px] text-white/80 hover:text-[#FF5722] cursor-pointer">
+            Clear
+          </button>
+        </div>
+      </div>
+      <textarea id="wc-input" rows="12" oninput="analyzeText()"
+        placeholder="Start typing or paste your essay / assignment here..."
+        class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md p-3 text-xs md:text-sm text-white placeholder-white/40 outline-none resize-y"></textarea>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function analyzeText() {
+    const text = document.getElementById("wc-input").value;
+    const trimmed = text.trim();
+    const words = trimmed ? trimmed.split(/\s+/).length : 0;
+    const chars = text.length;
+    const noSpace = text.replace(/\s/g, "").length;
+    const sentences = trimmed ? trimmed.split(/[.!?]+/).filter((s) => s.trim().length > 0).length : 0;
+    const pages = words > 0 ? (words / 300).toFixed(1) : "0";
+    const readMin = Math.ceil(words / 200);
+
+    document.getElementById("st-words").textContent = words;
+    document.getElementById("st-chars").textContent = chars;
+    document.getElementById("st-nospace").textContent = noSpace;
+    document.getElementById("st-sentences").textContent = sentences;
+    document.getElementById("st-pages").textContent = pages;
+    document.getElementById("st-read").textContent = readMin + "m";
+  }
+
+  function copyText() {
+    const el = document.getElementById("wc-input");
+    navigator.clipboard.writeText(el.value);
+  }
+
+  function clearText() {
+    document.getElementById("wc-input").value = "";
+    analyzeText();
+  }
+</script>
