@@ -43,4 +43,11 @@ router.get("/tools/cgpa-calculator", (req, res) => {
   });
 });
 
+router.get("/tools/word-counter", (req, res) => {
+  res.render("tools/word-counter", {
+    title: "Word Counter & Page Estimator | CampusNotes",
+    currUser: req.user || null,
+  });
+});
+
 module.exports = router;
