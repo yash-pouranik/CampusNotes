@@ -1,0 +1,133 @@
+<%- contentFor('body') %>
+
+<head>
+  <meta name="description" content="Free ATS-Friendly Student Resume Builder. Create a clean 1-page college/internship resume with live A4 preview and instant PDF download. No login required." />
+  <meta name="keywords" content="ats resume builder for students, free resume maker pdf, college internship resume builder, btech resume template" />
+  <link rel="canonical" href="https://campusnotes.bitbros.in/tools/resume-builder" />
+  <meta property="og:title" content="ATS Student Resume Builder | CampusNotes" />
+  <meta property="og:description" content="Build a clean 1-page ATS-friendly student resume and download as PDF in seconds." />
+  <meta property="og:url" content="https://campusnotes.bitbros.in/tools/resume-builder" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "ATS Student Resume Builder",
+    "url": "https://campusnotes.bitbros.in/tools/resume-builder",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+  }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#FF5722",
+            "background-dark": "#0a0a0a",
+            "surface-dark": "#141414",
+            "surface-dark-lighter": "#1d1d1d",
+            "border-dark": "#262626",
+          },
+          fontFamily: { display: ["Poppins", "system-ui", "sans-serif"], sans: ["Poppins", "system-ui", "sans-serif"] },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { font-family: 'Poppins', system-ui, -apple-system, sans-serif; }
+    body { background-color: #0a0a0a !important; color: #ffffff !important; padding-top: 76px !important; }
+    .resume-sheet { width: 100%; max-width: 620px; background: #ffffff; color: #111111; padding: 32px 36px; font-family: Arial, Helvetica, sans-serif !important; }
+    .resume-sheet * { font-family: Arial, Helvetica, sans-serif !important; }
+  </style>
+</head>
+
+<div class="min-h-screen bg-[#0a0a0a] text-white px-4 py-6 md:px-8">
+  <div class="max-w-6xl mx-auto">
+
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 pb-4 border-b border-[#262626]">
+      <div>
+        <div class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#FF5722] uppercase tracking-wider mb-1">
+          <span class="material-icons text-[14px]">badge</span>
+          100% Browser-Side &bull; ATS-Friendly
+        </div>
+        <h1 class="text-xl md:text-2xl font-semibold text-white">Student Resume Builder</h1>
+      </div>
+      <button onclick="downloadResume()" id="res-btn" class="px-4 py-2 bg-[#FF5722] hover:bg-[#F4511E] text-white text-xs font-medium rounded-md flex items-center gap-1.5 cursor-pointer w-fit">
+        <span class="material-icons text-[16px]">download</span>
+        Download PDF
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Form -->
+      <div class="lg:col-span-5 bg-[#141414] border border-[#262626] rounded-md p-4 space-y-3">
+        <input type="text" id="r-name" value="Aarav Sharma" placeholder="Full Name" oninput="syncResume()" class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-3 py-2 text-xs text-white outline-none focus:border-[#FF5722]" />
+        <input type="text" id="r-contact" value="aarav@email.com | +91 9876543210 | github.com/aarav" placeholder="Email | Phone | Links" oninput="syncResume()" class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-3 py-2 text-xs text-white outline-none focus:border-[#FF5722]" />
+        <textarea id="r-edu" rows="2" placeholder="Education" oninput="syncResume()" class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-3 py-2 text-xs text-white outline-none focus:border-[#FF5722]">B.Tech in Computer Science (2022–2026) — CGPA: 8.4/10</textarea>
+        <textarea id="r-skills" rows="2" placeholder="Skills" oninput="syncResume()" class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-3 py-2 text-xs text-white outline-none focus:border-[#FF5722]">C++, JavaScript, Node.js, React, MongoDB, SQL, Git</textarea>
+        <textarea id="r-proj" rows="4" placeholder="Projects (one per line)" oninput="syncResume()" class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-3 py-2 text-xs text-white outline-none focus:border-[#FF5722]">CampusNotes — Built a student notes & AI study platform using Node.js and MongoDB.
+TaskFlow — Created a real-time kanban board with Express and WebSockets.</textarea>
+        <textarea id="r-exp" rows="3" placeholder="Experience / Achievements" oninput="syncResume()" class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-3 py-2 text-xs text-white outline-none focus:border-[#FF5722]">Smart India Hackathon Finalist (2025)
+Solved 300+ DSA problems on LeetCode & GFG</textarea>
+      </div>
+
+      <!-- Preview -->
+      <div class="lg:col-span-7 bg-[#141414] border border-[#262626] rounded-md p-4 flex justify-center">
+        <div id="resume-preview" class="resume-sheet rounded-sm">
+          <div class="text-center border-b border-gray-800 pb-3 mb-3">
+            <h2 id="o-name" class="text-xl font-bold uppercase tracking-wide text-black">Aarav Sharma</h2>
+            <p id="o-contact" class="text-[11px] text-gray-700 mt-1">aarav@email.com | +91 9876543210 | github.com/aarav</p>
+          </div>
+          <div class="mb-3">
+            <h3 class="text-xs font-bold uppercase border-b border-gray-400 pb-0.5 mb-1 text-black">Education</h3>
+            <p id="o-edu" class="text-[11.5px] text-gray-800 whitespace-pre-line"></p>
+          </div>
+          <div class="mb-3">
+            <h3 class="text-xs font-bold uppercase border-b border-gray-400 pb-0.5 mb-1 text-black">Technical Skills</h3>
+            <p id="o-skills" class="text-[11.5px] text-gray-800 whitespace-pre-line"></p>
+          </div>
+          <div class="mb-3">
+            <h3 class="text-xs font-bold uppercase border-b border-gray-400 pb-0.5 mb-1 text-black">Projects</h3>
+            <ul id="o-proj" class="text-[11.5px] text-gray-800 list-disc pl-4 space-y-1"></ul>
+          </div>
+          <div>
+            <h3 class="text-xs font-bold uppercase border-b border-gray-400 pb-0.5 mb-1 text-black">Achievements &amp; Experience</h3>
+            <ul id="o-exp" class="text-[11.5px] text-gray-800 list-disc pl-4 space-y-1"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function syncResume() {
+    document.getElementById("o-name").textContent = document.getElementById("r-name").value || "Your Name";
+    document.getElementById("o-contact").textContent = document.getElementById("r-contact").value;
+    document.getElementById("o-edu").textContent = document.getElementById("r-edu").value;
+    document.getElementById("o-skills").textContent = document.getElementById("r-skills").value;
+
+    const toList = (id, outId) => {
+      const lines = document.getElementById(id).value.split("\n").filter((l) => l.trim());
+      document.getElementById(outId).innerHTML = lines.map((l) => `<li>${l}</li>`).join("");
+    };
+    toList("r-proj", "o-proj");
+    toList("r-exp", "o-exp");
+  }
+  syncResume();
+
+  function downloadResume() {
+    const el = document.getElementById("resume-preview");
+    const name = (document.getElementById("r-name").value || "Resume").replace(/\s+/g, "_");
+    html2pdf().set({ margin: 0.3, filename: `${name}_Resume.pdf`, html2canvas: { scale: 2 }, jsPDF: { unit: "in", format: "a4" } }).from(el).save();
+    fetch("/tools/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tool: "resume-builder", action: "use" }) }).catch(() => {});
+  }
+</script>
