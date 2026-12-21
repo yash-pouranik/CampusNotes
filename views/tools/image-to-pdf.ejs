@@ -30,8 +30,8 @@
       theme: {
         extend: {
           colors: {
-            primary: "#FF5722",
-            "primary-hover": "#F4511E",
+            primary: "#10B981",
+            "primary-hover": "#059669",
             "background-dark": "#0a0a0a",
             "surface-dark": "#141414",
             "surface-dark-lighter": "#1d1d1d",
@@ -57,10 +57,10 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 pb-4 border-b border-[#262626]">
       <div>
-        <a href="/tools" class="inline-flex items-center gap-1 text-[11px] text-white/60 hover:text-[#FF5722] mb-2 transition-colors">
+        <a href="/tools" class="inline-flex items-center gap-1 text-[11px] text-white/60 hover:text-[#10B981] mb-2 transition-colors">
           <span class="material-icons text-[14px]">arrow_back</span> All Tools
         </a>
-        <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#FF5722] uppercase tracking-wider mb-1">
+        <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#10B981] uppercase tracking-wider mb-1">
           <span class="material-icons text-[14px]">picture_as_pdf</span>
           100% Browser-Side &bull; Zero Server Upload
         </div>
@@ -68,7 +68,7 @@
         <p class="text-xs text-white/60 mt-1">Convert handwritten notes or assignment photos into a clean A4 PDF directly in your browser.</p>
       </div>
       <button onclick="generatePDF()" id="convert-btn" disabled
-        class="px-4 py-2 bg-[#FF5722] hover:bg-[#F4511E] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 cursor-pointer">
+        class="px-4 py-2 bg-[#10B981] hover:bg-[#059669] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 cursor-pointer">
         <span class="material-icons text-[16px]">download</span>
         Download PDF
       </button>
@@ -76,8 +76,8 @@
 
     <!-- Upload Box -->
     <label for="img-input"
-      class="block bg-[#141414] hover:bg-[#1d1d1d] border border-dashed border-[#303030] hover:border-[#FF5722] rounded-md p-8 text-center cursor-pointer transition-colors mb-6">
-      <span class="material-icons text-3xl text-[#FF5722] mb-2">add_photo_alternate</span>
+      class="block bg-[#141414] hover:bg-[#1d1d1d] border border-dashed border-[#303030] hover:border-[#10B981] rounded-md p-8 text-center cursor-pointer transition-colors mb-6">
+      <span class="material-icons text-3xl text-[#10B981] mb-2">add_photo_alternate</span>
       <div class="text-sm font-medium text-white">Click to select images (JPG, PNG, WEBP)</div>
       <div class="text-xs text-white/50 mt-1">Files never leave your device</div>
       <input type="file" id="img-input" accept="image/*" multiple class="hidden" onchange="handleFiles(event)" />
@@ -85,10 +85,10 @@
 
     <!-- Controls -->
     <div id="controls-bar" class="hidden flex-wrap items-center justify-between gap-3 bg-[#141414] border border-[#262626] rounded-md p-3 mb-4">
-      <div class="text-xs text-white/80"><span id="img-count" class="font-semibold text-[#FF5722]">0</span> images selected</div>
+      <div class="text-xs text-white/80"><span id="img-count" class="font-semibold text-[#10B981]">0</span> images selected</div>
       <div class="flex items-center gap-3">
         <input type="text" id="pdf-name" value="CampusNotes_Scan" placeholder="Filename"
-          class="bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-2.5 py-1.5 text-xs text-white outline-none" />
+          class="bg-[#1d1d1d] border border-[#262626] focus:border-[#10B981] rounded-md px-2.5 py-1.5 text-xs text-white outline-none" />
         <button onclick="clearAll()" class="px-3 py-1.5 bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded-md text-xs text-white/70 hover:text-white cursor-pointer">
           Clear All
         </button>
@@ -168,7 +168,7 @@
             <button onclick="moveImg(${i}, 1)" class="p-1 rounded hover:bg-[#262626] text-white/70 hover:text-white cursor-pointer" title="Move Right">
               <span class="material-icons text-[14px]">chevron_right</span>
             </button>
-            <button onclick="removeImg(${i})" class="p-1 rounded hover:bg-[#262626] text-white/70 hover:text-[#FF5722] cursor-pointer" title="Remove">
+            <button onclick="removeImg(${i})" class="p-1 rounded hover:bg-[#262626] text-white/70 hover:text-[#10B981] cursor-pointer" title="Remove">
               <span class="material-icons text-[14px]">close</span>
             </button>
           </div>
