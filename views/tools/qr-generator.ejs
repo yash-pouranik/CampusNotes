@@ -1,0 +1,94 @@
+<%- contentFor('body') %>
+
+<head>
+  <meta name="description" content="Free QR Code Generator for students. Create custom QR codes for your notes links, portfolio, or URLs and download as PNG instantly." />
+  <meta name="keywords" content="qr code generator, free qr code maker png, link to qr code, campusnotes qr generator" />
+  <link rel="canonical" href="https://campusnotes.bitbros.in/tools/qr-generator" />
+  <meta property="og:title" content="QR Code Generator | CampusNotes" />
+  <meta property="og:description" content="Generate custom QR codes for any link or text and download as PNG 100% in your browser." />
+  <meta property="og:url" content="https://campusnotes.bitbros.in/tools/qr-generator" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "QR Code Generator",
+    "url": "https://campusnotes.bitbros.in/tools/qr-generator",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+  }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: { primary: "#FF5722", "background-dark": "#0a0a0a", "surface-dark": "#141414", "surface-dark-lighter": "#1d1d1d", "border-dark": "#262626" },
+          fontFamily: { display: ["Poppins", "system-ui", "sans-serif"], sans: ["Poppins", "system-ui", "sans-serif"] },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { font-family: 'Poppins', system-ui, -apple-system, sans-serif; }
+    body { background-color: #0a0a0a !important; color: #ffffff !important; padding-top: 76px !important; }
+  </style>
+</head>
+
+<div class="min-h-screen bg-[#0a0a0a] text-white px-4 py-6 md:px-8">
+  <div class="max-w-2xl mx-auto">
+
+    <div class="mb-6 pb-4 border-b border-[#262626]">
+      <div class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#FF5722] uppercase tracking-wider mb-1">
+        <span class="material-icons text-[14px]">qr_code_2</span>
+        100% Browser-Side &bull; Instant PNG
+      </div>
+      <h1 class="text-xl md:text-2xl font-semibold text-white">QR Code Generator</h1>
+    </div>
+
+    <div class="bg-[#141414] border border-[#262626] rounded-md p-5 space-y-4">
+      <div>
+        <label class="block text-[11px] text-white/70 mb-1">Enter URL or Text</label>
+        <input type="text" id="qr-text" value="https://campusnotes.bitbros.in/tools" oninput="makeQR()"
+          class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+      </div>
+
+      <div class="flex flex-col items-center justify-center bg-[#1d1d1d] border border-[#262626] rounded-md p-6">
+        <div id="qr-box" class="bg-white p-3 rounded-md"></div>
+      </div>
+
+      <button onclick="downloadQR()" class="w-full py-2.5 bg-[#FF5722] hover:bg-[#F4511E] text-white text-xs font-medium rounded-md flex items-center justify-center gap-1.5 cursor-pointer">
+        <span class="material-icons text-[16px]">download</span>
+        Download QR PNG
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  let qr = null;
+  function makeQR() {
+    const val = document.getElementById("qr-text").value.trim() || "https://campusnotes.bitbros.in";
+    const box = document.getElementById("qr-box");
+    box.innerHTML = "";
+    qr = new QRCode(box, { text: val, width: 200, height: 200, colorDark: "#000000", colorLight: "#ffffff" });
+  }
+  makeQR();
+
+  function downloadQR() {
+    const img = document.querySelector("#qr-box img") || document.querySelector("#qr-box canvas");
+    if (!img) return;
+    const a = document.createElement("a");
+    a.href = img.src || img.toDataURL("image/png");
+    a.download = "CampusNotes_QR.png";
+    a.click();
+    fetch("/tools/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tool: "qr-generator", action: "use" }) }).catch(() => {});
+  }
+</script>
