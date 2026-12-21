@@ -20,7 +20,7 @@
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
   }
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -28,7 +28,7 @@
       darkMode: "class",
       theme: {
         extend: {
-          colors: { primary: "#EF4444", "background-dark": "#0a0a0a", "surface-dark": "#141414", "surface-dark-lighter": "#1d1d1d", "border-dark": "#262626" },
+          colors: { primary: "#ef4444" },
           fontFamily: { display: ["Poppins", "system-ui", "sans-serif"], sans: ["Poppins", "system-ui", "sans-serif"] },
         },
       },
@@ -36,33 +36,47 @@
   </script>
   <style>
     * { font-family: 'Poppins', system-ui, -apple-system, sans-serif; }
-    body { background-color: #0a0a0a !important; color: #ffffff !important; padding-top: 76px !important; }
+    body { background-color: #18181b !important; color: #f4f4f5 !important; padding-top: 76px !important; }
   </style>
 </head>
 
-<div class="min-h-screen bg-[#0a0a0a] text-white px-4 py-6 md:px-8">
-  <div class="max-w-3xl mx-auto">
+<div class="min-h-screen bg-[#18181b] text-zinc-100 px-4 py-8 md:px-8 relative overflow-hidden">
+  <div class="pointer-events-none absolute -top-24 right-0 w-96 h-96 bg-[#ef4444]/10 rounded-full blur-3xl"></div>
 
-    <div class="mb-6 pb-4 border-b border-[#262626]">
-      <a href="/tools" class="inline-flex items-center gap-1 text-[11px] text-white/60 hover:text-[#EF4444] mb-2 transition-colors">
-        <span class="material-icons text-[14px]">arrow_back</span> All Tools
+  <div class="max-w-3xl mx-auto relative z-10">
+
+    <div class="mb-7">
+      <a href="/tools" class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-[#ef4444] mb-4 transition-colors">
+        <span class="material-icons text-[15px]">arrow_back</span> All Tools
       </a>
-      <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#EF4444] uppercase tracking-wider mb-1">
-        <span class="material-icons text-[14px]">timer</span>
-        100% Browser-Side &bull; Auto-Saved
+      <div class="bg-[#27272a] border border-zinc-700/70 rounded-xl p-5 md:p-6 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#ef4444] via-red-400 to-orange-500"></div>
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ef4444]/15 border border-[#ef4444]/30 text-[11px] font-bold text-[#ef4444] uppercase tracking-wider mb-2.5">
+          <span class="material-icons text-[14px]">bolt</span>
+          Game Day Mode &bull; Auto-Saved
+        </div>
+        <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white">Exam Countdown &amp; Study Planner</h1>
+        <p class="text-xs text-zinc-400 mt-1">Lock in your exam dates and track every day left until kickoff.</p>
       </div>
-      <h1 class="text-xl md:text-2xl font-semibold text-white">Exam Countdown &amp; Study Planner</h1>
     </div>
 
     <!-- Add Exam Form -->
-    <div class="bg-[#141414] border border-[#262626] rounded-md p-4 mb-5 flex flex-col sm:flex-row gap-2.5">
-      <input type="text" id="ex-name" placeholder="Subject / Exam Name (e.g. DBMS)" class="flex-1 bg-[#1d1d1d] border border-[#262626] focus:border-[#EF4444] rounded-md px-3 py-2 text-xs text-white outline-none" />
-      <input type="date" id="ex-date" class="bg-[#1d1d1d] border border-[#262626] focus:border-[#EF4444] rounded-md px-3 py-2 text-xs text-white outline-none" />
-      <button onclick="addExam()" class="px-4 py-2 bg-[#EF4444] hover:bg-[#DC2626] text-white text-xs font-medium rounded-md cursor-pointer">Add Exam</button>
+    <div class="bg-[#27272a] border border-zinc-700/70 rounded-xl p-4 md:p-5 mb-6 shadow-lg shadow-black/20">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-3 flex items-center gap-1.5">
+        <span class="material-icons text-[15px] text-[#ef4444]">add_alarm</span>
+        Schedule Next Exam
+      </div>
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input type="text" id="ex-name" placeholder="Subject / Exam Name (e.g. DBMS)" class="flex-1 bg-[#18181b] border border-zinc-700 focus:border-[#ef4444] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 outline-none transition-colors" />
+        <input type="date" id="ex-date" class="bg-[#18181b] border border-zinc-700 focus:border-[#ef4444] rounded-xl px-3.5 py-2.5 text-xs text-white outline-none transition-colors" />
+        <button onclick="addExam()" class="px-5 py-2.5 bg-[#ef4444] hover:bg-red-600 active:scale-[0.99] text-white text-xs font-bold uppercase tracking-wide rounded-xl shadow-md shadow-red-500/20 transition-all cursor-pointer">
+          Add Exam
+        </button>
+      </div>
     </div>
 
     <!-- Exams List -->
-    <div id="exams-list" class="space-y-3"></div>
+    <div id="exams-list" class="space-y-3.5"></div>
 
   </div>
 </div>
@@ -75,7 +89,7 @@
     localStorage.setItem(KEY, JSON.stringify(exams));
     const list = document.getElementById("exams-list");
     if (exams.length === 0) {
-      list.innerHTML = '<div class="bg-[#141414] border border-[#262626] rounded-md p-6 text-center text-xs text-white/50">No exams added yet. Add your next exam above!</div>';
+      list.innerHTML = '<div class="bg-[#27272a] border border-dashed border-zinc-700 rounded-xl p-8 text-center text-xs text-zinc-400">No exams on the board yet. Add your next exam above to start the clock!</div>';
       return;
     }
     const now = new Date();
@@ -85,18 +99,21 @@
         const diff = target - now;
         const days = Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
         return `
-        <div class="bg-[#141414] border border-[#262626] rounded-md p-4 flex items-center justify-between gap-4">
-          <div>
-            <div class="text-sm font-semibold text-white">${ex.name}</div>
-            <div class="text-[11px] text-white/50 mt-0.5">${ex.date}</div>
-          </div>
-          <div class="flex items-center gap-3">
-            <div class="px-3 py-1.5 bg-[#1d1d1d] border border-[#EF4444]/40 rounded-md text-center">
-              <div class="text-lg font-bold text-[#EF4444] leading-none">${days}</div>
-              <div class="text-[9px] text-white/60 uppercase mt-0.5">Days Left</div>
+        <div class="bg-[#27272a] border border-zinc-700/70 hover:border-[#ef4444]/60 rounded-xl p-4 md:p-5 flex items-center justify-between gap-4 transition-colors shadow-md shadow-black/15">
+          <div class="min-w-0">
+            <div class="text-sm md:text-base font-bold text-white truncate">${ex.name}</div>
+            <div class="inline-flex items-center gap-1 text-[11px] text-zinc-400 mt-1">
+              <span class="material-icons text-[13px] text-[#ef4444]">event</span>
+              ${ex.date}
             </div>
-            <button onclick="exams.splice(${i},1); saveAndRender();" class="p-1.5 rounded-md bg-[#1d1d1d] hover:bg-[#262626] text-white/60 hover:text-[#EF4444] cursor-pointer">
-              <span class="material-icons text-[16px]">delete_outline</span>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="px-4 py-2 bg-[#ef4444] rounded-xl text-center shadow-lg shadow-red-500/25 min-w-[76px]">
+              <div class="text-xl font-extrabold text-white leading-none">${days}</div>
+              <div class="text-[9px] font-bold text-red-100 uppercase tracking-wider mt-1">Days Left</div>
+            </div>
+            <button onclick="exams.splice(${i},1); saveAndRender();" class="p-2 rounded-xl bg-[#18181b] border border-zinc-700 hover:border-[#ef4444]/50 text-zinc-400 hover:text-[#ef4444] transition-colors cursor-pointer" title="Remove exam">
+              <span class="material-icons text-[17px]">delete_outline</span>
             </button>
           </div>
         </div>`;
