@@ -1,0 +1,191 @@
+<%- contentFor('body') %>
+
+<head>
+  <meta name="description" content="Merge multiple PDF files online for free right inside your browser. Combine assignment front pages, certificates, and notes into one PDF with zero server upload." />
+  <meta name="keywords" content="pdf merger, merge pdf online free, combine pdf files, merge assignment front page pdf, campusnotes pdf merge" />
+  <link rel="canonical" href="https://campusnotes.bitbros.in/tools/pdf-merge" />
+  <meta property="og:title" content="PDF Merger | CampusNotes" />
+  <meta property="og:description" content="Combine multiple PDFs into one file 100% in your browser with zero server upload." />
+  <meta property="og:url" content="https://campusnotes.bitbros.in/tools/pdf-merge" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "PDF Merger",
+    "url": "https://campusnotes.bitbros.in/tools/pdf-merge",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+  }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#FF5722",
+            "primary-hover": "#F4511E",
+            "background-dark": "#0a0a0a",
+            "surface-dark": "#141414",
+            "surface-dark-lighter": "#1d1d1d",
+            "border-dark": "#262626",
+          },
+          fontFamily: {
+            display: ["Poppins", "system-ui", "sans-serif"],
+            sans: ["Poppins", "system-ui", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { font-family: 'Poppins', system-ui, -apple-system, sans-serif; }
+    body { background-color: #0a0a0a !important; color: #ffffff !important; padding-top: 76px !important; }
+  </style>
+</head>
+
+<div class="min-h-screen bg-[#0a0a0a] text-white px-4 py-6 md:px-8">
+  <div class="max-w-3xl mx-auto">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 pb-4 border-b border-[#262626]">
+      <div>
+        <div class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#FF5722] uppercase tracking-wider mb-1">
+          <span class="material-icons text-[14px]">call_merge</span>
+          100% Browser-Side &bull; Zero Server Upload
+        </div>
+        <h1 class="text-xl md:text-2xl font-semibold text-white">PDF Merger</h1>
+        <p class="text-xs text-white/60 mt-1">Combine your Front Page, Assignment, and Certificates into a single PDF.</p>
+      </div>
+      <button onclick="mergePDFs()" id="merge-btn" disabled
+        class="px-4 py-2 bg-[#FF5722] hover:bg-[#F4511E] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 cursor-pointer">
+        <span class="material-icons text-[16px]">download</span>
+        Merge &amp; Download
+      </button>
+    </div>
+
+    <!-- Upload Box -->
+    <label for="pdf-files"
+      class="block bg-[#141414] hover:bg-[#1d1d1d] border border-dashed border-[#303030] hover:border-[#FF5722] rounded-md p-8 text-center cursor-pointer transition-colors mb-5">
+      <span class="material-icons text-3xl text-[#FF5722] mb-2">note_add</span>
+      <div class="text-sm font-medium text-white">Click to select multiple PDF files</div>
+      <div class="text-xs text-white/50 mt-1">Processed locally on your device</div>
+      <input type="file" id="pdf-files" accept="application/pdf" multiple class="hidden" onchange="handleFiles(event)" />
+    </label>
+
+    <!-- File List -->
+    <div id="file-list" class="space-y-2"></div>
+
+  </div>
+</div>
+
+<script>
+  let pdfFiles = [];
+
+  function formatBytes(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+  }
+
+  function handleFiles(e) {
+    const files = Array.from(e.target.files || []);
+    files.forEach((f) => pdfFiles.push(f));
+    e.target.value = "";
+    renderList();
+  }
+
+  function moveFile(i, dir) {
+    const target = i + dir;
+    if (target < 0 || target >= pdfFiles.length) return;
+    [pdfFiles[i], pdfFiles[target]] = [pdfFiles[target], pdfFiles[i]];
+    renderList();
+  }
+
+  function removeFile(i) {
+    pdfFiles.splice(i, 1);
+    renderList();
+  }
+
+  function renderList() {
+    const list = document.getElementById("file-list");
+    const btn = document.getElementById("merge-btn");
+    btn.disabled = pdfFiles.length < 2;
+
+    if (pdfFiles.length === 0) {
+      list.innerHTML = "";
+      return;
+    }
+
+    list.innerHTML = pdfFiles
+      .map(
+        (f, i) => `
+      <div class="bg-[#141414] border border-[#262626] rounded-md px-3.5 py-2.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-xs font-semibold text-[#FF5722]">#${i + 1}</span>
+          <div class="min-w-0">
+            <div class="text-xs font-medium text-white truncate">${f.name}</div>
+            <div class="text-[10px] text-white/50">${formatBytes(f.size)}</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 flex-shrink-0">
+          <button onclick="moveFile(${i}, -1)" class="p-1 rounded bg-[#1d1d1d] hover:bg-[#262626] text-white/70 hover:text-white cursor-pointer" title="Move Up">
+            <span class="material-icons text-[14px]">arrow_upward</span>
+          </button>
+          <button onclick="moveFile(${i}, 1)" class="p-1 rounded bg-[#1d1d1d] hover:bg-[#262626] text-white/70 hover:text-white cursor-pointer" title="Move Down">
+            <span class="material-icons text-[14px]">arrow_downward</span>
+          </button>
+          <button onclick="removeFile(${i})" class="p-1 rounded bg-[#1d1d1d] hover:bg-[#262626] text-white/70 hover:text-[#FF5722] cursor-pointer" title="Remove">
+            <span class="material-icons text-[14px]">close</span>
+          </button>
+        </div>
+      </div>
+    `
+      )
+      .join("");
+  }
+
+  async function mergePDFs() {
+    if (pdfFiles.length < 2) return;
+    const btn = document.getElementById("merge-btn");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="material-icons text-[16px] animate-spin">sync</span> Merging...';
+
+    try {
+      const { PDFDocument } = PDFLib;
+      const mergedPdf = await PDFDocument.create();
+
+      for (const file of pdfFiles) {
+        const bytes = await file.arrayBuffer();
+        const pdf = await PDFDocument.load(bytes);
+        const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+        copiedPages.forEach((page) => mergedPdf.addPage(page));
+      }
+
+      const mergedBytes = await mergedPdf.save();
+      const blob = new Blob([mergedBytes], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "CampusNotes_Merged.pdf";
+      a.click();
+      URL.revokeObjectURL(url);
+
+      fetch("/tools/track", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tool: "pdf-merge", action: "use" }),
+      }).catch(() => {});
+    } finally {
+      btn.disabled = pdfFiles.length < 2;
+      btn.innerHTML = '<span class="material-icons text-[16px]">download</span> Merge &amp; Download';
+    }
+  }
+</script>
