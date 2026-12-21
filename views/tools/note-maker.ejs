@@ -31,8 +31,8 @@
       theme: {
         extend: {
           colors: {
-            primary: "#FF5722",
-            "primary-hover": "#F4511E",
+            primary: "#38BDF8",
+            "primary-hover": "#0284C7",
             "background-dark": "#0a0a0a",
             "surface-dark": "#141414",
             "surface-dark-lighter": "#1d1d1d",
@@ -50,7 +50,7 @@
     * { font-family: 'Poppins', system-ui, -apple-system, sans-serif; }
     body { background-color: #0a0a0a !important; color: #ffffff !important; padding-top: 76px !important; }
     .note-preview h1 { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem; color: #ffffff; }
-    .note-preview h2 { font-size: 1.05rem; font-weight: 600; margin-top: 0.85rem; margin-bottom: 0.4rem; color: #FF5722; }
+    .note-preview h2 { font-size: 1.05rem; font-weight: 600; margin-top: 0.85rem; margin-bottom: 0.4rem; color: #38BDF8; }
     .note-preview h3 { font-size: 0.95rem; font-weight: 600; margin-top: 0.7rem; margin-bottom: 0.3rem; color: #ffffff; }
     .note-preview p { font-size: 0.82rem; line-height: 1.6; margin-bottom: 0.6rem; color: rgba(255,255,255,0.88); }
     .note-preview ul, .note-preview ol { padding-left: 1.25rem; margin-bottom: 0.6rem; font-size: 0.82rem; list-style: disc; color: rgba(255,255,255,0.88); }
@@ -65,10 +65,10 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5 pb-4 border-b border-[#262626]">
       <div>
-        <a href="/tools" class="inline-flex items-center gap-1 text-[11px] text-white/60 hover:text-[#FF5722] mb-2 transition-colors">
+        <a href="/tools" class="inline-flex items-center gap-1 text-[11px] text-white/60 hover:text-[#38BDF8] mb-2 transition-colors">
           <span class="material-icons text-[14px]">arrow_back</span> All Tools
         </a>
-        <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#FF5722] uppercase tracking-wider mb-1">
+        <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#38BDF8] uppercase tracking-wider mb-1">
           <span class="material-icons text-[14px]">edit_note</span>
           100% Browser-Side &bull; Auto-Saved
         </div>
@@ -79,7 +79,7 @@
           <span class="material-icons text-[15px]">code</span>
           .MD
         </button>
-        <button onclick="exportPDF()" class="px-4 py-2 bg-[#FF5722] hover:bg-[#F4511E] rounded-md text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer">
+        <button onclick="exportPDF()" class="px-4 py-2 bg-[#38BDF8] hover:bg-[#0284C7] rounded-md text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer">
           <span class="material-icons text-[15px]">download</span>
           Export PDF
         </button>
@@ -88,14 +88,14 @@
 
     <!-- Title -->
     <input type="text" id="note-title" value="DBMS Unit 1 - Quick Revision Notes" oninput="saveAndRender()"
-      class="w-full mb-4 bg-[#141414] border border-[#262626] focus:border-[#FF5722] rounded-md px-3.5 py-2.5 text-sm font-medium text-white outline-none" />
+      class="w-full mb-4 bg-[#141414] border border-[#262626] focus:border-[#38BDF8] rounded-md px-3.5 py-2.5 text-sm font-medium text-white outline-none" />
 
     <!-- Split Editor & Preview -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <div class="bg-[#141414] border border-[#262626] rounded-md p-3 flex flex-col">
         <div class="text-[11px] text-white/60 mb-2">Markdown Editor</div>
         <textarea id="note-editor" rows="16" oninput="saveAndRender()"
-          class="w-full flex-1 bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md p-3 text-xs text-white outline-none resize-none font-mono"></textarea>
+          class="w-full flex-1 bg-[#1d1d1d] border border-[#262626] focus:border-[#38BDF8] rounded-md p-3 text-xs text-white outline-none resize-none font-mono"></textarea>
       </div>
       <div class="bg-[#141414] border border-[#262626] rounded-md p-4 flex flex-col">
         <div class="text-[11px] text-white/60 mb-2">Live Preview</div>
