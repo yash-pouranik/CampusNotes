@@ -20,86 +20,99 @@
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
   }
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/showdown/2.1.0/showdown.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script>
     tailwind.config = {
-      darkMode: "class",
       theme: {
         extend: {
           colors: {
-            primary: "#38BDF8",
-            "primary-hover": "#0284C7",
-            "background-dark": "#0a0a0a",
-            "surface-dark": "#141414",
-            "surface-dark-lighter": "#1d1d1d",
-            "border-dark": "#262626",
+            nord0: "#2e3440",
+            nord1: "#3b4252",
+            nord2: "#434c5e",
+            nord3: "#4c566a",
+            nord4: "#d8dee9",
+            nord6: "#eceff4",
+            nord8: "#88c0d0",
+            nord9: "#81a1c1",
           },
           fontFamily: {
-            display: ["Poppins", "system-ui", "sans-serif"],
-            sans: ["Poppins", "system-ui", "sans-serif"],
+            sans: ["Inter", "system-ui", "sans-serif"],
+            mono: ["JetBrains Mono", "monospace"],
           },
         },
       },
     };
   </script>
   <style>
-    * { font-family: 'Poppins', system-ui, -apple-system, sans-serif; }
-    body { background-color: #0a0a0a !important; color: #ffffff !important; padding-top: 76px !important; }
-    .note-preview h1 { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem; color: #ffffff; }
-    .note-preview h2 { font-size: 1.05rem; font-weight: 600; margin-top: 0.85rem; margin-bottom: 0.4rem; color: #38BDF8; }
-    .note-preview h3 { font-size: 0.95rem; font-weight: 600; margin-top: 0.7rem; margin-bottom: 0.3rem; color: #ffffff; }
-    .note-preview p { font-size: 0.82rem; line-height: 1.6; margin-bottom: 0.6rem; color: rgba(255,255,255,0.88); }
-    .note-preview ul, .note-preview ol { padding-left: 1.25rem; margin-bottom: 0.6rem; font-size: 0.82rem; list-style: disc; color: rgba(255,255,255,0.88); }
-    .note-preview code { background: #1d1d1d; color: #FF8A65; padding: 1px 4px; border-radius: 3px; font-family: monospace; }
-    .note-preview pre { background: #0a0a0a; border: 1px solid #262626; padding: 10px; border-radius: 4px; overflow-x: auto; margin-bottom: 0.7rem; }
+    * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body { background-color: #2e3440 !important; color: #eceff4 !important; padding-top: 76px !important; }
+    .font-mono, textarea#note-editor { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important; }
+    .note-preview h1 { font-size: 1.3rem; font-weight: 700; margin-bottom: 0.6rem; color: #eceff4; border-bottom: 1px solid #4c566a; padding-bottom: 0.35rem; }
+    .note-preview h2 { font-size: 1.08rem; font-weight: 600; margin-top: 1rem; margin-bottom: 0.45rem; color: #88c0d0; }
+    .note-preview h3 { font-size: 0.95rem; font-weight: 600; margin-top: 0.75rem; margin-bottom: 0.3rem; color: #81a1c1; }
+    .note-preview p { font-size: 0.85rem; line-height: 1.65; margin-bottom: 0.65rem; color: #d8dee9; }
+    .note-preview ul, .note-preview ol { padding-left: 1.35rem; margin-bottom: 0.65rem; font-size: 0.85rem; list-style: disc; color: #d8dee9; }
+    .note-preview li { margin-bottom: 0.2rem; }
+    .note-preview strong { color: #eceff4; font-weight: 600; }
+    .note-preview code { background: #2e3440; color: #ebcb8b; padding: 2px 5px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; }
+    .note-preview pre { background: #2e3440; border: 1px solid #4c566a; padding: 12px; border-radius: 6px; overflow-x: auto; margin-bottom: 0.75rem; }
   </style>
 </head>
 
-<div class="min-h-screen bg-[#0a0a0a] text-white px-4 py-6 md:px-8">
+<div class="min-h-screen bg-[#2e3440] text-[#eceff4] px-4 py-6 md:px-8">
   <div class="max-w-6xl mx-auto">
 
-    <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5 pb-4 border-b border-[#262626]">
+    <!-- IDE Top Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5 pb-4 border-b border-[#434c5e]">
       <div>
-        <a href="/tools" class="inline-flex items-center gap-1 text-[11px] text-white/60 hover:text-[#38BDF8] mb-2 transition-colors">
+        <a href="/tools" class="inline-flex items-center gap-1.5 text-xs text-[#d8dee9]/75 hover:text-[#88c0d0] mb-2 transition-colors">
           <span class="material-icons text-[14px]">arrow_back</span> All Tools
         </a>
-        <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#38BDF8] uppercase tracking-wider mb-1">
-          <span class="material-icons text-[14px]">edit_note</span>
+        <div class="flex items-center gap-2 text-[11px] font-semibold text-[#88c0d0] uppercase tracking-wider mb-1">
+          <span class="material-icons text-[14px]">terminal</span>
           100% Browser-Side &bull; Auto-Saved
         </div>
-        <h1 class="text-xl md:text-2xl font-semibold text-white">Student Note Maker</h1>
+        <h1 class="text-xl md:text-2xl font-bold text-[#eceff4] tracking-tight">Student Note Maker</h1>
       </div>
-      <div class="flex items-center gap-2">
-        <button onclick="exportMarkdown()" class="px-3 py-2 bg-[#141414] hover:bg-[#1d1d1d] border border-[#262626] rounded-md text-xs text-white flex items-center gap-1.5 cursor-pointer">
-          <span class="material-icons text-[15px]">code</span>
+      <div class="flex items-center gap-2.5">
+        <button onclick="exportMarkdown()" class="px-3.5 py-2 bg-[#3b4252] hover:bg-[#434c5e] border border-[#4c566a] rounded-md text-xs font-medium text-[#eceff4] flex items-center gap-1.5 transition-colors cursor-pointer">
+          <span class="material-icons text-[15px] text-[#88c0d0]">code</span>
           .MD
         </button>
-        <button onclick="exportPDF()" class="px-4 py-2 bg-[#38BDF8] hover:bg-[#0284C7] rounded-md text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer">
+        <button onclick="exportPDF()" class="px-4 py-2 bg-[#88c0d0] hover:bg-[#81a1c1] rounded-md text-xs font-semibold text-[#2e3440] flex items-center gap-1.5 transition-colors cursor-pointer">
           <span class="material-icons text-[15px]">download</span>
           Export PDF
         </button>
       </div>
     </div>
 
-    <!-- Title -->
-    <input type="text" id="note-title" value="DBMS Unit 1 - Quick Revision Notes" oninput="saveAndRender()"
-      class="w-full mb-4 bg-[#141414] border border-[#262626] focus:border-[#38BDF8] rounded-md px-3.5 py-2.5 text-sm font-medium text-white outline-none" />
+    <!-- File / Document Title Bar -->
+    <div class="mb-4 bg-[#3b4252] border border-[#4c566a] rounded-lg px-3.5 py-2 flex items-center gap-2.5 focus-within:border-[#88c0d0] transition-colors">
+      <span class="material-icons text-[16px] text-[#88c0d0]">description</span>
+      <input type="text" id="note-title" value="DBMS Unit 1 - Quick Revision Notes" oninput="saveAndRender()"
+        class="w-full bg-transparent text-sm font-medium text-[#eceff4] placeholder-[#d8dee9]/50 outline-none" />
+    </div>
 
-    <!-- Split Editor & Preview -->
+    <!-- Split IDE Editor & Live Preview -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <div class="bg-[#141414] border border-[#262626] rounded-md p-3 flex flex-col">
-        <div class="text-[11px] text-white/60 mb-2">Markdown Editor</div>
-        <textarea id="note-editor" rows="16" oninput="saveAndRender()"
-          class="w-full flex-1 bg-[#1d1d1d] border border-[#262626] focus:border-[#38BDF8] rounded-md p-3 text-xs text-white outline-none resize-none font-mono"></textarea>
+      <div class="bg-[#3b4252] border border-[#4c566a] rounded-lg overflow-hidden flex flex-col">
+        <div class="px-3.5 py-2 bg-[#434c5e] border-b border-[#4c566a] flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#d8dee9]">Markdown Editor</span>
+          <span class="text-[10px] font-mono text-[#88c0d0]">UTF-8</span>
+        </div>
+        <textarea id="note-editor" rows="17" oninput="saveAndRender()"
+          class="w-full flex-1 bg-[#2e3440] p-4 text-xs md:text-[13px] leading-relaxed text-[#eceff4] outline-none resize-none font-mono"></textarea>
       </div>
-      <div class="bg-[#141414] border border-[#262626] rounded-md p-4 flex flex-col">
-        <div class="text-[11px] text-white/60 mb-2">Live Preview</div>
-        <div id="note-preview" class="note-preview flex-1 overflow-y-auto"></div>
+      <div class="bg-[#3b4252] border border-[#4c566a] rounded-lg overflow-hidden flex flex-col">
+        <div class="px-3.5 py-2 bg-[#434c5e] border-b border-[#4c566a] flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#d8dee9]">Live Preview</span>
+          <span class="text-[10px] font-mono text-[#a3be8c]">Rendered</span>
+        </div>
+        <div id="note-preview" class="note-preview flex-1 p-5 overflow-y-auto"></div>
       </div>
     </div>
 
@@ -143,7 +156,7 @@
     box.style.padding = "24px";
     box.style.background = "#ffffff";
     box.style.color = "#111111";
-    box.style.fontFamily = "Poppins, sans-serif";
+    box.style.fontFamily = "Inter, sans-serif";
     box.innerHTML = `<h1 style="font-size:20px;font-weight:700;margin-bottom:12px;">${titleEl.value}</h1>${converter.makeHtml(editorEl.value)}`;
     html2pdf().set({ margin: 0.5, filename: `${(titleEl.value || "Notes").replace(/\s+/g, "_")}.pdf`, html2canvas: { scale: 2 }, jsPDF: { unit: "in", format: "a4" } }).from(box).save();
     fetch("/tools/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tool: "note-maker", action: "use" }) }).catch(() => {});
