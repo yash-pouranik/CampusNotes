@@ -730,8 +730,15 @@
       const list = [];
       els.forEach((el) => {
         const r = el.getBoundingClientRect();
-        if (r.width > 30 && r.height > 10) {
-          list.push({ left: r.left - sRect.left + 8, right: r.right - sRect.left - 28, top: r.top - sRect.top - 30 });
+        if (r.width > 40 && r.height > 10) {
+          list.push({ left: r.left - sRect.left + 6, right: r.right - sRect.left - 24, top: r.top - sRect.top - 29 });
+        }
+      });
+      // Add background 24px grid lines ("chex") as walkable platforms
+      [4, 7, 11, 14].forEach((row) => {
+        const gy = row * 24 - 29;
+        if (gy > 20 && gy < sRect.height - 40) {
+          list.push({ left: 40, right: Math.max(180, sRect.width - 60), top: gy });
         }
       });
       return list;
@@ -742,27 +749,32 @@
 
     let currentPlat = platforms[0] || { left: 100, right: 300, top: 80 };
     let x = currentPlat.left + 10, y = currentPlat.top, dir = 1, state = "walk", walkTicks = 0;
-    let jumpStart = null, jumpFrom = null, jumpTo = null, jumpDur = 550;
+    let jumpStart = null, jumpFrom = null, jumpTo = null, jumpDur = 1150, lastTs = null;
 
     function loop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
       if (window.innerWidth < 768 || platforms.length === 0) {
         requestAnimationFrame(loop);
         return;
       }
 
       if (state === "walk") {
-        x += dir * 1.15;
-        walkTicks += 0.25;
+        x += dir * 28 * dt;
+        walkTicks += dt * 7;
         const swing = Math.sin(walkTicks) * 4;
-        legL.setAttribute("x2", 7 + swing);
-        legR.setAttribute("x2", 17 - swing);
-        armL.setAttribute("y2", 18 - swing * 0.5);
-        armR.setAttribute("y2", 18 + swing * 0.5);
+        legL.setAttribute("x2", (7 + swing).toFixed(1));
+        legR.setAttribute("x2", (17 - swing).toFixed(1));
+        armL.setAttribute("y2", (18 - swing * 0.5).toFixed(1));
+        armR.setAttribute("y2", (18 + swing * 0.5).toFixed(1));
         y = currentPlat.top;
 
         if (x >= currentPlat.right || x <= currentPlat.left) {
+          x = Math.max(currentPlat.left, Math.min(currentPlat.right, x));
           const next = platforms[Math.floor(Math.random() * platforms.length)];
-          const targetX = Math.max(next.left, Math.min(next.right, next.left + Math.random() * (next.right - next.left)));
+          const targetX = next.left + Math.random() * Math.max(10, next.right - next.left);
           jumpFrom = { x, y };
           jumpTo = { x: targetX, y: next.top };
           currentPlat = next;
@@ -772,9 +784,10 @@
         }
       } else if (state === "jump") {
         const t = Math.min(1, (ts - jumpStart) / jumpDur);
-        x = jumpFrom.x + (jumpTo.x - jumpFrom.x) * t;
-        const arc = Math.sin(t * Math.PI) * 55;
-        y = jumpFrom.y + (jumpTo.y - jumpFrom.y) * t - arc;
+        const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        x = jumpFrom.x + (jumpTo.x - jumpFrom.x) * ease;
+        const arc = Math.sin(t * Math.PI) * 48;
+        y = jumpFrom.y + (jumpTo.y - jumpFrom.y) * ease - arc;
         armL.setAttribute("y2", 8);
         armR.setAttribute("y2", 8);
         if (t >= 1) {
@@ -784,8 +797,8 @@
         }
       }
 
-      man.style.left = x + "px";
-      man.style.top = y + "px";
+      man.style.left = x.toFixed(1) + "px";
+      man.style.top = y.toFixed(1) + "px";
       man.style.transform = dir < 0 ? "scaleX(-1)" : "scaleX(1)";
       requestAnimationFrame(loop);
     }
