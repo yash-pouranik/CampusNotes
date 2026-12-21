@@ -103,6 +103,20 @@
   <div class="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none"></div>
 
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+    <!-- Playful Floating Stickers (Desktop) -->
+    <a href="/explore" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#141414] border border-[#262626] text-xs font-medium text-white shadow-xl absolute left-8 top-10 -rotate-6 animate-float hover:rotate-0 hover:scale-110 hover:border-[#FF5722] transition-all">
+      <span>📚</span> Verified Notes
+    </a>
+    <a href="/chat" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#141414] border border-[#262626] text-xs font-medium text-white shadow-xl absolute right-10 top-12 rotate-6 animate-float hover:rotate-0 hover:scale-110 hover:border-[#FF5722] transition-all" style="animation-delay: 0.8s;">
+      <span>⚡</span> AI Study Chat
+    </a>
+    <a href="/tools" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#141414] border border-[#262626] text-xs font-medium text-white shadow-xl absolute left-14 bottom-8 rotate-3 animate-float hover:rotate-0 hover:scale-110 hover:border-[#FF5722] transition-all" style="animation-delay: 1.4s;">
+      <span>🛠️</span> 11 Free Tools
+    </a>
+    <a href="/most-downloaded" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#141414] border border-[#262626] text-xs font-medium text-white shadow-xl absolute right-14 bottom-10 -rotate-3 animate-float hover:rotate-0 hover:scale-110 hover:border-[#FF5722] transition-all" style="animation-delay: 2s;">
+      <span>🔥</span> Top PYQs
+    </a>
+
     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-dark border border-border-dark mb-8 animate-fade-in-up hover:border-primary/50 transition-colors cursor-default">
       <span class="w-2 h-2 rounded-full bg-accent-green animate-pulse"></span>
       <span class="text-xs font-medium text-gray-300 uppercase tracking-wide">V0.2.0 Now Live</span>
@@ -119,12 +133,16 @@
       <span class="text-gray-300 font-medium">Built for SVVV, RGPV & University Students.</span>
     </p>
     
-    <div class="mt-10 flex flex-col sm:flex-row justify-center gap-4">
-      <a class="bg-primary hover:bg-primary-hover text-white px-8 py-3.5 rounded-lg font-semibold text-lg transition-all shadow-[0_0_20px_rgba(255,87,34,0.3)] hover:shadow-[0_0_30px_rgba(255,87,34,0.5)] flex items-center justify-center gap-2 group border border-transparent" href="/explore">
-        Explore Notes & PYQs
+    <div class="mt-10 flex flex-col sm:flex-row justify-center gap-3.5">
+      <a class="bg-primary hover:bg-primary-hover text-white px-7 py-3.5 rounded-md font-semibold text-base transition-all shadow-[0_0_20px_rgba(255,87,34,0.3)] hover:shadow-[0_0_32px_rgba(255,87,34,0.55)] hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-2 group" href="/explore">
+        Explore Notes &amp; PYQs
         <span class="material-icons-outlined group-hover:translate-x-1 transition-transform text-xl">arrow_forward</span>
       </a>
-      <a class="bg-surface-dark hover:bg-surface-dark-lighter border border-border-dark hover:border-gray-500 text-white px-8 py-3.5 rounded-lg font-semibold text-lg transition-all flex items-center justify-center gap-2" href="/upload">
+      <a class="bg-surface-dark hover:bg-surface-dark-lighter border border-border-dark hover:border-primary/60 text-white px-7 py-3.5 rounded-md font-semibold text-base transition-all hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-2" href="/tools">
+        <span class="material-icons-outlined text-primary text-xl">build</span>
+        Free Student Tools
+      </a>
+      <a class="bg-surface-dark hover:bg-surface-dark-lighter border border-border-dark hover:border-gray-500 text-white px-7 py-3.5 rounded-md font-semibold text-base transition-all hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-2" href="/upload">
         <span class="material-icons-outlined text-gray-400 text-xl">upload_file</span>
         Upload Notes
       </a>
