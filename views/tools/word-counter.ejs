@@ -20,96 +20,102 @@
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
   }
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      darkMode: "class",
       theme: {
         extend: {
           colors: {
-            primary: "#F43F5E",
-            "primary-hover": "#E11D48",
-            "background-dark": "#0a0a0a",
-            "surface-dark": "#141414",
-            "surface-dark-lighter": "#1d1d1d",
-            "border-dark": "#262626",
+            accent: "#e11d48",
+            "accent-hover": "#be123c",
+            "notion-bg": "#ffffff",
+            "notion-surface": "#f4f4f5",
+            "notion-ink": "#18181b",
+            "notion-muted": "#71717a",
+            "notion-border": "#e4e4e7",
           },
           fontFamily: {
-            display: ["Poppins", "system-ui", "sans-serif"],
-            sans: ["Poppins", "system-ui", "sans-serif"],
+            sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
           },
         },
       },
     };
   </script>
   <style>
-    * { font-family: 'Poppins', system-ui, -apple-system, sans-serif; }
-    body { background-color: #0a0a0a !important; color: #ffffff !important; padding-top: 76px !important; }
+    * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body { background-color: #ffffff !important; color: #18181b !important; padding-top: 76px !important; }
   </style>
 </head>
 
-<div class="min-h-screen bg-[#0a0a0a] text-white px-4 py-6 md:px-8">
+<div class="min-h-screen bg-[#ffffff] text-[#18181b] px-4 py-8 md:px-10">
   <div class="max-w-4xl mx-auto">
 
-    <!-- Header -->
-    <div class="mb-6 pb-4 border-b border-[#262626]">
-      <a href="/tools" class="inline-flex items-center gap-1 text-[11px] text-white/60 hover:text-[#F43F5E] mb-2 transition-colors">
-        <span class="material-icons text-[14px]">arrow_back</span> All Tools
+    <!-- Top Breadcrumb & Header -->
+    <div class="mb-8">
+      <a href="/tools" class="inline-flex items-center gap-1.5 text-xs font-medium text-[#71717a] hover:text-[#e11d48] mb-4 transition-colors">
+        <span class="material-icons text-[15px]">arrow_back</span> All Tools
       </a>
-      <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#F43F5E] uppercase tracking-wider mb-1">
-        <span class="material-icons text-[14px]">text_fields</span>
-        100% Browser-Side &bull; Instant Analysis
-      </div>
-      <h1 class="text-xl md:text-2xl font-semibold text-white">Word Counter &amp; Page Estimator</h1>
-      <p class="text-xs text-white/60 mt-1">Count words, characters, sentences, reading time, and estimated A4 pages for your assignments.</p>
-    </div>
 
-    <!-- Stats Grid -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 mb-5">
-      <div class="bg-[#141414] border border-[#262626] rounded-md p-3 text-center">
-        <div id="st-words" class="text-lg font-bold text-[#F43F5E]">0</div>
-        <div class="text-[11px] text-white/60">Words</div>
-      </div>
-      <div class="bg-[#141414] border border-[#262626] rounded-md p-3 text-center">
-        <div id="st-chars" class="text-lg font-bold text-white">0</div>
-        <div class="text-[11px] text-white/60">Characters</div>
-      </div>
-      <div class="bg-[#141414] border border-[#262626] rounded-md p-3 text-center">
-        <div id="st-nospace" class="text-lg font-bold text-white">0</div>
-        <div class="text-[11px] text-white/60">No Spaces</div>
-      </div>
-      <div class="bg-[#141414] border border-[#262626] rounded-md p-3 text-center">
-        <div id="st-sentences" class="text-lg font-bold text-white">0</div>
-        <div class="text-[11px] text-white/60">Sentences</div>
-      </div>
-      <div class="bg-[#141414] border border-[#262626] rounded-md p-3 text-center">
-        <div id="st-pages" class="text-lg font-bold text-[#F43F5E]">0</div>
-        <div class="text-[11px] text-white/60">A4 Pages</div>
-      </div>
-      <div class="bg-[#141414] border border-[#262626] rounded-md p-3 text-center">
-        <div id="st-read" class="text-lg font-bold text-white">0m</div>
-        <div class="text-[11px] text-white/60">Read Time</div>
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-6 border-b border-[#e4e4e7]">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#fff1f2] text-[#e11d48] text-[11px] font-semibold tracking-wide mb-3">
+            <span class="material-icons text-[13px]">text_fields</span>
+            100% Browser-Side &bull; Instant Analysis
+          </div>
+          <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-[#18181b]">Word Counter &amp; Page Estimator</h1>
+          <p class="text-sm text-[#71717a] mt-1.5">Count words, characters, sentences, reading time, and estimated A4 pages for your assignments.</p>
+        </div>
       </div>
     </div>
 
-    <!-- Textarea -->
-    <div class="bg-[#141414] border border-[#262626] rounded-md p-4">
-      <div class="flex items-center justify-between mb-2">
-        <span class="text-xs text-white/70">Paste or type your assignment text below</span>
+    <!-- Minimalist Notion-style Stats Grid -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 mb-6">
+      <div class="bg-[#f4f4f5] border border-[#e4e4e7] rounded-xl p-3.5 text-left transition-colors hover:border-[#e11d48]/40">
+        <div class="text-[11px] font-medium text-[#71717a] uppercase tracking-wider mb-1">Words</div>
+        <div id="st-words" class="text-2xl font-bold text-[#e11d48] tabular-nums">0</div>
+      </div>
+      <div class="bg-[#f4f4f5] border border-[#e4e4e7] rounded-xl p-3.5 text-left transition-colors hover:border-[#d4d4d8]">
+        <div class="text-[11px] font-medium text-[#71717a] uppercase tracking-wider mb-1">Characters</div>
+        <div id="st-chars" class="text-2xl font-bold text-[#18181b] tabular-nums">0</div>
+      </div>
+      <div class="bg-[#f4f4f5] border border-[#e4e4e7] rounded-xl p-3.5 text-left transition-colors hover:border-[#d4d4d8]">
+        <div class="text-[11px] font-medium text-[#71717a] uppercase tracking-wider mb-1">No Spaces</div>
+        <div id="st-nospace" class="text-2xl font-bold text-[#18181b] tabular-nums">0</div>
+      </div>
+      <div class="bg-[#f4f4f5] border border-[#e4e4e7] rounded-xl p-3.5 text-left transition-colors hover:border-[#d4d4d8]">
+        <div class="text-[11px] font-medium text-[#71717a] uppercase tracking-wider mb-1">Sentences</div>
+        <div id="st-sentences" class="text-2xl font-bold text-[#18181b] tabular-nums">0</div>
+      </div>
+      <div class="bg-[#f4f4f5] border border-[#e4e4e7] rounded-xl p-3.5 text-left transition-colors hover:border-[#e11d48]/40">
+        <div class="text-[11px] font-medium text-[#71717a] uppercase tracking-wider mb-1">A4 Pages</div>
+        <div id="st-pages" class="text-2xl font-bold text-[#e11d48] tabular-nums">0</div>
+      </div>
+      <div class="bg-[#f4f4f5] border border-[#e4e4e7] rounded-xl p-3.5 text-left transition-colors hover:border-[#d4d4d8]">
+        <div class="text-[11px] font-medium text-[#71717a] uppercase tracking-wider mb-1">Read Time</div>
+        <div id="st-read" class="text-2xl font-bold text-[#18181b] tabular-nums">0m</div>
+      </div>
+    </div>
+
+    <!-- Clean Document Editor Card -->
+    <div class="bg-[#ffffff] border border-[#e4e4e7] rounded-xl shadow-sm overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 bg-[#f4f4f5] border-b border-[#e4e4e7]">
+        <span class="text-xs font-medium text-[#52525b]">Paste or type your assignment text below</span>
         <div class="flex items-center gap-2">
-          <button onclick="copyText()" class="px-2.5 py-1 bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded-md text-[11px] text-white/80 hover:text-white cursor-pointer">
+          <button onclick="copyText()" class="inline-flex items-center gap-1 px-3 py-1.5 bg-[#ffffff] hover:bg-[#f4f4f5] border border-[#e4e4e7] rounded-lg text-xs font-medium text-[#18181b] transition-colors cursor-pointer">
+            <span class="material-icons text-[14px] text-[#71717a]">content_copy</span>
             Copy
           </button>
-          <button onclick="clearText()" class="px-2.5 py-1 bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded-md text-[11px] text-white/80 hover:text-[#F43F5E] cursor-pointer">
+          <button onclick="clearText()" class="inline-flex items-center gap-1 px-3 py-1.5 bg-[#ffffff] hover:bg-[#fff1f2] border border-[#e4e4e7] hover:border-[#fecdd3] rounded-lg text-xs font-medium text-[#71717a] hover:text-[#e11d48] transition-colors cursor-pointer">
+            <span class="material-icons text-[14px]">delete_outline</span>
             Clear
           </button>
         </div>
       </div>
-      <textarea id="wc-input" rows="12" oninput="analyzeText()"
+      <textarea id="wc-input" rows="13" oninput="analyzeText()"
         placeholder="Start typing or paste your essay / assignment here..."
-        class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#F43F5E] rounded-md p-3 text-xs md:text-sm text-white placeholder-white/40 outline-none resize-y"></textarea>
+        class="w-full bg-[#ffffff] p-5 text-sm md:text-[15px] leading-relaxed text-[#18181b] placeholder-[#a1a1aa] outline-none resize-y"></textarea>
     </div>
 
   </div>
