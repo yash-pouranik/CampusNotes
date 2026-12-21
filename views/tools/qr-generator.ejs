@@ -29,7 +29,7 @@
       darkMode: "class",
       theme: {
         extend: {
-          colors: { primary: "#FF5722", "background-dark": "#0a0a0a", "surface-dark": "#141414", "surface-dark-lighter": "#1d1d1d", "border-dark": "#262626" },
+          colors: { primary: "#A855F7", "background-dark": "#0a0a0a", "surface-dark": "#141414", "surface-dark-lighter": "#1d1d1d", "border-dark": "#262626" },
           fontFamily: { display: ["Poppins", "system-ui", "sans-serif"], sans: ["Poppins", "system-ui", "sans-serif"] },
         },
       },
@@ -45,10 +45,10 @@
   <div class="max-w-2xl mx-auto">
 
     <div class="mb-6 pb-4 border-b border-[#262626]">
-      <a href="/tools" class="inline-flex items-center gap-1 text-[11px] text-white/60 hover:text-[#FF5722] mb-2 transition-colors">
+      <a href="/tools" class="inline-flex items-center gap-1 text-[11px] text-white/60 hover:text-[#A855F7] mb-2 transition-colors">
         <span class="material-icons text-[14px]">arrow_back</span> All Tools
       </a>
-      <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#FF5722] uppercase tracking-wider mb-1">
+      <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#A855F7] uppercase tracking-wider mb-1">
         <span class="material-icons text-[14px]">qr_code_2</span>
         100% Browser-Side &bull; Instant PNG
       </div>
@@ -59,14 +59,14 @@
       <div>
         <label class="block text-[11px] text-white/70 mb-1">Enter URL or Text</label>
         <input type="text" id="qr-text" value="https://campusnotes.bitbros.in/tools" oninput="makeQR()"
-          class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+          class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#A855F7] rounded-md px-3 py-2 text-xs text-white outline-none" />
       </div>
 
       <div class="flex flex-col items-center justify-center bg-[#1d1d1d] border border-[#262626] rounded-md p-6">
         <div id="qr-box" class="bg-white p-3 rounded-md"></div>
       </div>
 
-      <button onclick="downloadQR()" class="w-full py-2.5 bg-[#FF5722] hover:bg-[#F4511E] text-white text-xs font-medium rounded-md flex items-center justify-center gap-1.5 cursor-pointer">
+      <button onclick="downloadQR()" class="w-full py-2.5 bg-[#A855F7] hover:bg-[#9333EA] text-white text-xs font-medium rounded-md flex items-center justify-center gap-1.5 cursor-pointer">
         <span class="material-icons text-[16px]">download</span>
         Download QR PNG
       </button>
