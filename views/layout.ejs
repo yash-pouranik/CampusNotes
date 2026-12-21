@@ -332,5 +332,67 @@
         }
     });
   </script>
+
+  <!-- New Student Tools Announcement Popup -->
+  <div id="tools-promo-modal" style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(0,0,0,0.75); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:16px; font-family:'Poppins',system-ui,sans-serif;">
+    <div style="width:100%; max-width:440px; background:#141414; border:1px solid #262626; border-radius:6px; padding:22px; color:#ffffff; position:relative; box-shadow:0 24px 60px rgba(0,0,0,0.75);">
+      <button onclick="closeToolsPromo()" aria-label="Close" style="position:absolute; top:14px; right:14px; width:28px; height:28px; border-radius:6px; background:#1d1d1d; border:1px solid #262626; color:#a1a1aa; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:14px;">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div style="display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:600; color:#FF5722; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:8px;">
+        <i class="fa-solid fa-bolt"></i> New on CampusNotes
+      </div>
+
+      <h3 style="margin:0 0 6px; font-size:18px; font-weight:600; color:#ffffff;">Free Student Tools Are Live</h3>
+      <p style="margin:0 0 14px; font-size:12.5px; color:rgba(255,255,255,0.68); line-height:1.5;">
+        No login required. Everything runs 100% in your browser:
+      </p>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px; font-size:11.5px;">
+        <div style="background:#1d1d1d; border:1px solid #262626; border-radius:6px; padding:8px 10px;">Front Page PDF</div>
+        <div style="background:#1d1d1d; border:1px solid #262626; border-radius:6px; padding:8px 10px;">Images to PDF</div>
+        <div style="background:#1d1d1d; border:1px solid #262626; border-radius:6px; padding:8px 10px;">PDF Compressor</div>
+        <div style="background:#1d1d1d; border:1px solid #262626; border-radius:6px; padding:8px 10px;">Attendance &amp; CGPA</div>
+        <div style="background:#1d1d1d; border:1px solid #262626; border-radius:6px; padding:8px 10px;">Word Counter</div>
+        <div style="background:#1d1d1d; border:1px solid #262626; border-radius:6px; padding:8px 10px;">Whiteboard Draw</div>
+      </div>
+
+      <div style="display:flex; gap:10px;">
+        <a href="/tools" onclick="closeToolsPromo()" style="flex:1; text-align:center; padding:10px 14px; background:#FF5722; color:#ffffff; font-size:12.5px; font-weight:600; border-radius:6px; text-decoration:none;">
+          Explore Free Tools &rarr;
+        </a>
+        <button onclick="closeToolsPromo()" style="padding:10px 14px; background:#1d1d1d; border:1px solid #262626; color:rgba(255,255,255,0.75); font-size:12.5px; border-radius:6px; cursor:pointer;">
+          Later
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      if (window.location.pathname.startsWith('/tools')) return;
+
+      const COUNT_KEY = 'cn_tools_promo_count';
+      const DATE_KEY = 'cn_tools_promo_last_date';
+      const today = new Date().toISOString().slice(0, 10);
+      const count = parseInt(localStorage.getItem(COUNT_KEY) || '0', 10);
+      const lastDate = localStorage.getItem(DATE_KEY) || '';
+
+      if (count >= 2 || lastDate === today) return;
+
+      setTimeout(() => {
+        const modal = document.getElementById('tools-promo-modal');
+        if (modal) modal.style.display = 'flex';
+      }, 1000);
+
+      window.closeToolsPromo = function () {
+        const modal = document.getElementById('tools-promo-modal');
+        if (modal) modal.style.display = 'none';
+        localStorage.setItem(COUNT_KEY, String(count + 1));
+        localStorage.setItem(DATE_KEY, today);
+      };
+    })();
+  </script>
 </body>
 </html>
