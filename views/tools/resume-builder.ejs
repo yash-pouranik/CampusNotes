@@ -1,11 +1,11 @@
 <%- contentFor('body') %>
 
 <head>
-  <meta name="description" content="Free ATS-Friendly Student Resume Builder. Create a clean 1-page college/internship resume with live A4 preview and instant PDF download. No login required." />
-  <meta name="keywords" content="ats resume builder for students, free resume maker pdf, college internship resume builder, btech resume template" />
+  <meta name="description" content="Free ATS-Friendly Student Resume Builder with detachable sections and sub-sections. Create a clean 1-page developer resume and download as A4 PDF." />
+  <meta name="keywords" content="ats resume builder, developer resume maker, student resume pdf, modular resume builder, campusnotes resume" />
   <link rel="canonical" href="https://campusnotes.bitbros.in/tools/resume-builder" />
   <meta property="og:title" content="ATS Student Resume Builder | CampusNotes" />
-  <meta property="og:description" content="Build a clean 1-page ATS-friendly student resume and download as PDF in seconds." />
+  <meta property="og:description" content="Build a clean 1-page ATS-friendly developer resume with detachable sections and instant A4 PDF export." />
   <meta property="og:url" content="https://campusnotes.bitbros.in/tools/resume-builder" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary" />
@@ -31,6 +31,7 @@
         extend: {
           colors: {
             primary: "#FF5722",
+            "primary-hover": "#F4511E",
             "background-dark": "#0a0a0a",
             "surface-dark": "#141414",
             "surface-dark-lighter": "#1d1d1d",
@@ -44,90 +45,430 @@
   <style>
     * { font-family: 'Poppins', system-ui, -apple-system, sans-serif; }
     body { background-color: #0a0a0a !important; color: #ffffff !important; padding-top: 76px !important; }
-    .resume-sheet { width: 100%; max-width: 620px; background: #ffffff; color: #111111; padding: 32px 36px; font-family: Arial, Helvetica, sans-serif !important; }
+    .resume-sheet {
+      width: 100%;
+      max-width: 794px;
+      background: #ffffff;
+      color: #111111;
+      padding: 28px 34px;
+      font-family: Arial, Helvetica, sans-serif !important;
+      font-size: 11px;
+      line-height: 1.38;
+    }
     .resume-sheet * { font-family: Arial, Helvetica, sans-serif !important; }
+    .sec-head {
+      font-size: 13px;
+      font-weight: 700;
+      color: #000000;
+      border-bottom: 1.2px solid #111111;
+      padding-bottom: 2px;
+      margin-top: 9px;
+      margin-bottom: 5px;
+    }
   </style>
 </head>
 
 <div class="min-h-screen bg-[#0a0a0a] text-white px-4 py-6 md:px-8">
-  <div class="max-w-6xl mx-auto">
+  <div class="max-w-7xl mx-auto">
 
+    <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 pb-4 border-b border-[#262626]">
       <div>
         <div class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#FF5722] uppercase tracking-wider mb-1">
           <span class="material-icons text-[14px]">badge</span>
-          100% Browser-Side &bull; ATS-Friendly
+          100% Browser-Side &bull; Modular ATS Resume
         </div>
-        <h1 class="text-xl md:text-2xl font-semibold text-white">Student Resume Builder</h1>
+        <h1 class="text-xl md:text-2xl font-semibold text-white">ATS Student Resume Builder</h1>
+        <p class="text-xs text-white/60 mt-1">Attach or detach any section or sub-section, edit inline, and export a crisp A4 PDF.</p>
       </div>
-      <button onclick="downloadResume()" id="res-btn" class="px-4 py-2 bg-[#FF5722] hover:bg-[#F4511E] text-white text-xs font-medium rounded-md flex items-center gap-1.5 cursor-pointer w-fit">
+      <button onclick="downloadResume()" id="res-btn"
+        class="px-4 py-2 bg-[#FF5722] hover:bg-[#F4511E] text-white text-xs font-medium rounded-md flex items-center gap-1.5 cursor-pointer w-fit">
         <span class="material-icons text-[16px]">download</span>
-        Download PDF
+        Download A4 PDF
       </button>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <!-- Form -->
-      <div class="lg:col-span-5 bg-[#141414] border border-[#262626] rounded-md p-4 space-y-3">
-        <input type="text" id="r-name" value="Aarav Sharma" placeholder="Full Name" oninput="syncResume()" class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-3 py-2 text-xs text-white outline-none focus:border-[#FF5722]" />
-        <input type="text" id="r-contact" value="aarav@email.com | +91 9876543210 | github.com/aarav" placeholder="Email | Phone | Links" oninput="syncResume()" class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-3 py-2 text-xs text-white outline-none focus:border-[#FF5722]" />
-        <textarea id="r-edu" rows="2" placeholder="Education" oninput="syncResume()" class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-3 py-2 text-xs text-white outline-none focus:border-[#FF5722]">B.Tech in Computer Science (2022–2026) — CGPA: 8.4/10</textarea>
-        <textarea id="r-skills" rows="2" placeholder="Skills" oninput="syncResume()" class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-3 py-2 text-xs text-white outline-none focus:border-[#FF5722]">C++, JavaScript, Node.js, React, MongoDB, SQL, Git</textarea>
-        <textarea id="r-proj" rows="4" placeholder="Projects (one per line)" oninput="syncResume()" class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-3 py-2 text-xs text-white outline-none focus:border-[#FF5722]">CampusNotes — Built a student notes & AI study platform using Node.js and MongoDB.
-TaskFlow — Created a real-time kanban board with Express and WebSockets.</textarea>
-        <textarea id="r-exp" rows="3" placeholder="Experience / Achievements" oninput="syncResume()" class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-3 py-2 text-xs text-white outline-none focus:border-[#FF5722]">Smart India Hackathon Finalist (2025)
-Solved 300+ DSA problems on LeetCode & GFG</textarea>
+
+      <!-- Left: Modular Editor -->
+      <div class="lg:col-span-5 space-y-3 max-h-[82vh] overflow-y-auto pr-1" id="editor-panel"></div>
+
+      <!-- Right: Live A4 Preview -->
+      <div class="lg:col-span-7 bg-[#141414] border border-[#262626] rounded-md p-3 md:p-5 flex justify-center overflow-x-auto">
+        <div id="resume-preview" class="resume-sheet shadow-2xl"></div>
       </div>
 
-      <!-- Preview -->
-      <div class="lg:col-span-7 bg-[#141414] border border-[#262626] rounded-md p-4 flex justify-center">
-        <div id="resume-preview" class="resume-sheet rounded-sm">
-          <div class="text-center border-b border-gray-800 pb-3 mb-3">
-            <h2 id="o-name" class="text-xl font-bold uppercase tracking-wide text-black">Aarav Sharma</h2>
-            <p id="o-contact" class="text-[11px] text-gray-700 mt-1">aarav@email.com | +91 9876543210 | github.com/aarav</p>
-          </div>
-          <div class="mb-3">
-            <h3 class="text-xs font-bold uppercase border-b border-gray-400 pb-0.5 mb-1 text-black">Education</h3>
-            <p id="o-edu" class="text-[11.5px] text-gray-800 whitespace-pre-line"></p>
-          </div>
-          <div class="mb-3">
-            <h3 class="text-xs font-bold uppercase border-b border-gray-400 pb-0.5 mb-1 text-black">Technical Skills</h3>
-            <p id="o-skills" class="text-[11.5px] text-gray-800 whitespace-pre-line"></p>
-          </div>
-          <div class="mb-3">
-            <h3 class="text-xs font-bold uppercase border-b border-gray-400 pb-0.5 mb-1 text-black">Projects</h3>
-            <ul id="o-proj" class="text-[11.5px] text-gray-800 list-disc pl-4 space-y-1"></ul>
-          </div>
-          <div>
-            <h3 class="text-xs font-bold uppercase border-b border-gray-400 pb-0.5 mb-1 text-black">Achievements &amp; Experience</h3>
-            <ul id="o-exp" class="text-[11.5px] text-gray-800 list-disc pl-4 space-y-1"></ul>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 </div>
 
 <script>
-  function syncResume() {
-    document.getElementById("o-name").textContent = document.getElementById("r-name").value || "Your Name";
-    document.getElementById("o-contact").textContent = document.getElementById("r-contact").value;
-    document.getElementById("o-edu").textContent = document.getElementById("r-edu").value;
-    document.getElementById("o-skills").textContent = document.getElementById("r-skills").value;
+  const state = {
+    header: {
+      name: "Aarav Sharma",
+      line1: "+91 9876543210 | aarav.sharma@example.com | linkedin.com/in/aarav | github.com/aarav",
+      line2: "aarav.dev | medium.com/@aarav",
+    },
+    sections: {
+      summary: {
+        enabled: true,
+        title: "Professional Summary",
+        text: "Developer who builds and runs live products end to end, from requirements and APIs to deployment and support. Built scalable backend services and AI-powered web applications.",
+      },
+      education: {
+        enabled: true,
+        title: "Education",
+        items: [
+          { enabled: true, degree: "B. Tech (Computer Science and Engineering)", detail: "ABC Institute of Technology, Indore - CGPA: 8.2 | 2023-27" },
+        ],
+      },
+      skills: {
+        enabled: true,
+        title: "Skills",
+        items: [
+          { enabled: true, label: "Languages", value: "JavaScript, Java, SQL (MySQL)" },
+          { enabled: true, label: "Backend", value: "Node.js, Express.js, REST APIs, JWT Auth, RBAC, MVC Architecture" },
+          { enabled: true, label: "Databases & Storage", value: "MySQL, MongoDB, Redis, AWS S3, Cloudflare R2" },
+          { enabled: true, label: "Tools & Platforms", value: "Git, GitHub, Docker, Nginx, AWS EC2" },
+          { enabled: true, label: "Coursework", value: "Database Management System, Operating System, Computer Network" },
+        ],
+      },
+      projects: {
+        enabled: true,
+        title: "Projects",
+        items: [
+          {
+            enabled: true,
+            name: "CloudBase - Multi-tenant Backend Platform",
+            links: "github.com/aarav/cloudbase | cloudbase.dev",
+            bullets: [
+              "Built a self-hostable BaaS providing REST APIs, auth, and file storage with zero boilerplate.",
+              "Cut auth latency by ~60% using Redis caching and enforced per-tenant rate limits.",
+            ].join("\n"),
+          },
+          {
+            enabled: true,
+            name: "StudyHub - Academic Notes Sharing Platform",
+            links: "github.com/aarav/studyhub | studyhub.dev",
+            bullets: [
+              "Deployed a full-stack platform serving 100+ students with AI summaries and PDF search.",
+              "Implemented role-based access control and direct signed uploads to cloud storage.",
+            ].join("\n"),
+          },
+        ],
+      },
+      experience: {
+        enabled: true,
+        title: "Experience",
+        items: [
+          {
+            enabled: true,
+            role: "NodeJS TA Intern",
+            meta: "Tech Academy - Remote - Jul 2025 - Nov 2025",
+            bullets: [
+              "Supported 150+ engineering students in JavaScript, Node.js, Express, and MongoDB.",
+              "Debugged backend auth flows, file uploads, and REST API architecture.",
+            ].join("\n"),
+          },
+        ],
+      },
+      achievements: {
+        enabled: true,
+        title: "Achievements & Hackathons",
+        link: "aarav.dev/about",
+        items: [
+          { enabled: true, text: "Open Source Maintainer: Selected as an official open-source project maintainer." },
+          { enabled: true, text: "Ranked Top 25 out of 800+ teams at National Hackathon; built an MVP in 48 hours." },
+        ],
+      },
+      opensource: {
+        enabled: true,
+        title: "Open Source & Developer Tooling",
+        items: [
+          {
+            enabled: true,
+            title: "CloudBase (Open Source) | github.com/aarav/cloudbase",
+            bullets: "Maintainer with 500+ commits and 30+ stars; reviewed PRs from external contributors.",
+          },
+        ],
+      },
+    },
+  };
 
-    const toList = (id, outId) => {
-      const lines = document.getElementById(id).value.split("\n").filter((l) => l.trim());
-      document.getElementById(outId).innerHTML = lines.map((l) => `<li>${l}</li>`).join("");
-    };
-    toList("r-proj", "o-proj");
-    toList("r-exp", "o-exp");
+  function toggleBadge(enabled, onclickExpr) {
+    return `<button type="button" onclick="${onclickExpr}" class="px-2 py-0.5 rounded text-[10px] font-medium border cursor-pointer ${
+      enabled ? "bg-[#FF5722]/15 border-[#FF5722]/50 text-[#FF5722]" : "bg-[#1d1d1d] border-[#262626] text-white/40"
+    }">${enabled ? "Attached" : "Detached"}</button>`;
   }
-  syncResume();
 
-  function downloadResume() {
-    const el = document.getElementById("resume-preview");
-    const name = (document.getElementById("r-name").value || "Resume").replace(/\s+/g, "_");
-    html2pdf().set({ margin: 0.3, filename: `${name}_Resume.pdf`, html2canvas: { scale: 2 }, jsPDF: { unit: "in", format: "a4" } }).from(el).save();
-    fetch("/tools/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tool: "resume-builder", action: "use" }) }).catch(() => {});
+  function renderEditor() {
+    const p = document.getElementById("editor-panel");
+    const s = state.sections;
+
+    p.innerHTML = `
+      <!-- Header -->
+      <div class="bg-[#141414] border border-[#262626] rounded-md p-3.5 space-y-2">
+        <div class="text-xs font-semibold text-[#FF5722]">Header &amp; Contact</div>
+        <input type="text" value="${esc(state.header.name)}" oninput="state.header.name=this.value; renderPreview();" class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-2.5 py-1.5 text-xs text-white outline-none focus:border-[#FF5722]" placeholder="Full Name" />
+        <input type="text" value="${esc(state.header.line1)}" oninput="state.header.line1=this.value; renderPreview();" class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-2.5 py-1.5 text-xs text-white outline-none focus:border-[#FF5722]" placeholder="Phone | Email | LinkedIn | GitHub" />
+        <input type="text" value="${esc(state.header.line2)}" oninput="state.header.line2=this.value; renderPreview();" class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-2.5 py-1.5 text-xs text-white outline-none focus:border-[#FF5722]" placeholder="Portfolio | Blog" />
+      </div>
+
+      <!-- Summary -->
+      <div class="bg-[#141414] border border-[#262626] rounded-md p-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-white">Professional Summary</span>
+          ${toggleBadge(s.summary.enabled, "state.sections.summary.enabled=!state.sections.summary.enabled; renderEditor(); renderPreview();")}
+        </div>
+        ${s.summary.enabled ? `<textarea rows="3" oninput="state.sections.summary.text=this.value; renderPreview();" class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-2.5 py-1.5 text-xs text-white outline-none focus:border-[#FF5722]">${esc(s.summary.text)}</textarea>` : ""}
+      </div>
+
+      <!-- Education -->
+      <div class="bg-[#141414] border border-[#262626] rounded-md p-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-white">Education</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="state.sections.education.items.push({enabled:true,degree:'Degree',detail:'College - CGPA | Year'}); renderEditor(); renderPreview();" class="px-2 py-0.5 bg-[#1d1d1d] border border-[#262626] rounded text-[10px] text-white/80 cursor-pointer">+ Add</button>
+            ${toggleBadge(s.education.enabled, "state.sections.education.enabled=!state.sections.education.enabled; renderEditor(); renderPreview();")}
+          </div>
+        </div>
+        ${s.education.enabled ? s.education.items.map((it, i) => `
+          <div class="bg-[#1d1d1d] border border-[#262626] rounded-md p-2.5 space-y-1.5">
+            <div class="flex justify-between items-center">
+              <span class="text-[10px] text-white/50">Entry #${i + 1}</span>
+              ${toggleBadge(it.enabled, `state.sections.education.items[${i}].enabled=!state.sections.education.items[${i}].enabled; renderEditor(); renderPreview();`)}
+            </div>
+            <input type="text" value="${esc(it.degree)}" oninput="state.sections.education.items[${i}].degree=this.value; renderPreview();" class="w-full bg-[#141414] border border-[#262626] rounded px-2 py-1 text-xs text-white outline-none" />
+            <input type="text" value="${esc(it.detail)}" oninput="state.sections.education.items[${i}].detail=this.value; renderPreview();" class="w-full bg-[#141414] border border-[#262626] rounded px-2 py-1 text-xs text-white outline-none" />
+          </div>
+        `).join("") : ""}
+      </div>
+
+      <!-- Skills -->
+      <div class="bg-[#141414] border border-[#262626] rounded-md p-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-white">Skills</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="state.sections.skills.items.push({enabled:true,label:'Category',value:'Skill 1, Skill 2'}); renderEditor(); renderPreview();" class="px-2 py-0.5 bg-[#1d1d1d] border border-[#262626] rounded text-[10px] text-white/80 cursor-pointer">+ Add</button>
+            ${toggleBadge(s.skills.enabled, "state.sections.skills.enabled=!state.sections.skills.enabled; renderEditor(); renderPreview();")}
+          </div>
+        </div>
+        ${s.skills.enabled ? s.skills.items.map((it, i) => `
+          <div class="bg-[#1d1d1d] border border-[#262626] rounded-md p-2 space-y-1">
+            <div class="flex justify-between items-center gap-2">
+              <input type="text" value="${esc(it.label)}" oninput="state.sections.skills.items[${i}].label=this.value; renderPreview();" class="w-1/3 bg-[#141414] border border-[#262626] rounded px-2 py-1 text-[11px] text-white outline-none" />
+              ${toggleBadge(it.enabled, `state.sections.skills.items[${i}].enabled=!state.sections.skills.items[${i}].enabled; renderEditor(); renderPreview();`)}
+            </div>
+            <input type="text" value="${esc(it.value)}" oninput="state.sections.skills.items[${i}].value=this.value; renderPreview();" class="w-full bg-[#141414] border border-[#262626] rounded px-2 py-1 text-[11px] text-white outline-none" />
+          </div>
+        `).join("") : ""}
+      </div>
+
+      <!-- Projects -->
+      <div class="bg-[#141414] border border-[#262626] rounded-md p-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-white">Projects</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="state.sections.projects.items.push({enabled:true,name:'New Project',links:'github.com/user/repo',bullets:'Built feature X.'}); renderEditor(); renderPreview();" class="px-2 py-0.5 bg-[#1d1d1d] border border-[#262626] rounded text-[10px] text-white/80 cursor-pointer">+ Add</button>
+            ${toggleBadge(s.projects.enabled, "state.sections.projects.enabled=!state.sections.projects.enabled; renderEditor(); renderPreview();")}
+          </div>
+        </div>
+        ${s.projects.enabled ? s.projects.items.map((it, i) => `
+          <div class="bg-[#1d1d1d] border border-[#262626] rounded-md p-2.5 space-y-1.5">
+            <div class="flex justify-between items-center">
+              <span class="text-[10px] text-white/50">Project #${i + 1}</span>
+              ${toggleBadge(it.enabled, `state.sections.projects.items[${i}].enabled=!state.sections.projects.items[${i}].enabled; renderEditor(); renderPreview();`)}
+            </div>
+            <input type="text" value="${esc(it.name)}" oninput="state.sections.projects.items[${i}].name=this.value; renderPreview();" class="w-full bg-[#141414] border border-[#262626] rounded px-2 py-1 text-xs text-white outline-none" />
+            <input type="text" value="${esc(it.links)}" oninput="state.sections.projects.items[${i}].links=this.value; renderPreview();" class="w-full bg-[#141414] border border-[#262626] rounded px-2 py-1 text-[11px] text-white outline-none" />
+            <textarea rows="3" oninput="state.sections.projects.items[${i}].bullets=this.value; renderPreview();" class="w-full bg-[#141414] border border-[#262626] rounded px-2 py-1 text-[11px] text-white outline-none">${esc(it.bullets)}</textarea>
+          </div>
+        `).join("") : ""}
+      </div>
+
+      <!-- Experience -->
+      <div class="bg-[#141414] border border-[#262626] rounded-md p-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-white">Experience</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="state.sections.experience.items.push({enabled:true,role:'Intern',meta:'Company - Remote - Date',bullets:'Worked on X.'}); renderEditor(); renderPreview();" class="px-2 py-0.5 bg-[#1d1d1d] border border-[#262626] rounded text-[10px] text-white/80 cursor-pointer">+ Add</button>
+            ${toggleBadge(s.experience.enabled, "state.sections.experience.enabled=!state.sections.experience.enabled; renderEditor(); renderPreview();")}
+          </div>
+        </div>
+        ${s.experience.enabled ? s.experience.items.map((it, i) => `
+          <div class="bg-[#1d1d1d] border border-[#262626] rounded-md p-2.5 space-y-1.5">
+            <div class="flex justify-between items-center">
+              <span class="text-[10px] text-white/50">Role #${i + 1}</span>
+              ${toggleBadge(it.enabled, `state.sections.experience.items[${i}].enabled=!state.sections.experience.items[${i}].enabled; renderEditor(); renderPreview();`)}
+            </div>
+            <input type="text" value="${esc(it.role)}" oninput="state.sections.experience.items[${i}].role=this.value; renderPreview();" class="w-full bg-[#141414] border border-[#262626] rounded px-2 py-1 text-xs text-white outline-none" />
+            <input type="text" value="${esc(it.meta)}" oninput="state.sections.experience.items[${i}].meta=this.value; renderPreview();" class="w-full bg-[#141414] border border-[#262626] rounded px-2 py-1 text-[11px] text-white outline-none" />
+            <textarea rows="2" oninput="state.sections.experience.items[${i}].bullets=this.value; renderPreview();" class="w-full bg-[#141414] border border-[#262626] rounded px-2 py-1 text-[11px] text-white outline-none">${esc(it.bullets)}</textarea>
+          </div>
+        `).join("") : ""}
+      </div>
+
+      <!-- Achievements -->
+      <div class="bg-[#141414] border border-[#262626] rounded-md p-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-white">Achievements &amp; Hackathons</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="state.sections.achievements.items.push({enabled:true,text:'New achievement'}); renderEditor(); renderPreview();" class="px-2 py-0.5 bg-[#1d1d1d] border border-[#262626] rounded text-[10px] text-white/80 cursor-pointer">+ Add</button>
+            ${toggleBadge(s.achievements.enabled, "state.sections.achievements.enabled=!state.sections.achievements.enabled; renderEditor(); renderPreview();")}
+          </div>
+        </div>
+        ${s.achievements.enabled ? `
+          <input type="text" value="${esc(s.achievements.link)}" oninput="state.sections.achievements.link=this.value; renderPreview();" placeholder="Optional link" class="w-full bg-[#1d1d1d] border border-[#262626] rounded px-2 py-1 text-[11px] text-white outline-none" />
+          ${s.achievements.items.map((it, i) => `
+            <div class="bg-[#1d1d1d] border border-[#262626] rounded-md p-2 flex items-center gap-2">
+              <input type="text" value="${esc(it.text)}" oninput="state.sections.achievements.items[${i}].text=this.value; renderPreview();" class="flex-1 bg-[#141414] border border-[#262626] rounded px-2 py-1 text-[11px] text-white outline-none" />
+              ${toggleBadge(it.enabled, `state.sections.achievements.items[${i}].enabled=!state.sections.achievements.items[${i}].enabled; renderEditor(); renderPreview();`)}
+            </div>
+          `).join("")}
+        ` : ""}
+      </div>
+
+      <!-- Open Source -->
+      <div class="bg-[#141414] border border-[#262626] rounded-md p-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-white">Open Source &amp; Tooling</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="state.sections.opensource.items.push({enabled:true,title:'Repo | link',bullets:'Contributed X.'}); renderEditor(); renderPreview();" class="px-2 py-0.5 bg-[#1d1d1d] border border-[#262626] rounded text-[10px] text-white/80 cursor-pointer">+ Add</button>
+            ${toggleBadge(s.opensource.enabled, "state.sections.opensource.enabled=!state.sections.opensource.enabled; renderEditor(); renderPreview();")}
+          </div>
+        </div>
+        ${s.opensource.enabled ? s.opensource.items.map((it, i) => `
+          <div class="bg-[#1d1d1d] border border-[#262626] rounded-md p-2.5 space-y-1.5">
+            <div class="flex justify-between items-center">
+              <span class="text-[10px] text-white/50">Item #${i + 1}</span>
+              ${toggleBadge(it.enabled, `state.sections.opensource.items[${i}].enabled=!state.sections.opensource.items[${i}].enabled; renderEditor(); renderPreview();`)}
+            </div>
+            <input type="text" value="${esc(it.title)}" oninput="state.sections.opensource.items[${i}].title=this.value; renderPreview();" class="w-full bg-[#141414] border border-[#262626] rounded px-2 py-1 text-xs text-white outline-none" />
+            <textarea rows="2" oninput="state.sections.opensource.items[${i}].bullets=this.value; renderPreview();" class="w-full bg-[#141414] border border-[#262626] rounded px-2 py-1 text-[11px] text-white outline-none">${esc(it.bullets)}</textarea>
+          </div>
+        `).join("") : ""}
+      </div>
+    `;
+  }
+
+  function esc(str) {
+    return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function renderBullets(text) {
+    const lines = String(text || "").split("\n").map((l) => l.trim()).filter(Boolean);
+    return `<ul class="list-disc pl-4 space-y-0.5 mt-0.5">${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>`;
+  }
+
+  function renderPreview() {
+    const s = state.sections;
+    let html = `
+      <div class="mb-2">
+        <div class="text-[20px] font-bold text-black leading-tight">${esc(state.header.name)}</div>
+        <div class="text-[10.5px] text-gray-900 mt-0.5">${esc(state.header.line1)}</div>
+        ${state.header.line2 ? `<div class="text-[10.5px] text-gray-900">${esc(state.header.line2)}</div>` : ""}
+      </div>
+    `;
+
+    if (s.summary.enabled) {
+      html += `<div class="sec-head">${s.summary.title}</div><p class="text-[10.8px] text-gray-900">${esc(s.summary.text)}</p>`;
+    }
+
+    if (s.education.enabled && s.education.items.some((i) => i.enabled)) {
+      html += `<div class="sec-head">${s.education.title}</div>`;
+      s.education.items.filter((i) => i.enabled).forEach((i) => {
+        html += `<div class="mb-1"><div class="font-bold text-black">${esc(i.degree)}</div><div>${esc(i.detail)}</div></div>`;
+      });
+    }
+
+    if (s.skills.enabled && s.skills.items.some((i) => i.enabled)) {
+      html += `<div class="sec-head">${s.skills.title}</div><div class="space-y-0.5">`;
+      s.skills.items.filter((i) => i.enabled).forEach((i) => {
+        html += `<div><span class="font-bold text-black">${esc(i.label)}:</span> ${esc(i.value)}</div>`;
+      });
+      html += `</div>`;
+    }
+
+    if (s.projects.enabled && s.projects.items.some((i) => i.enabled)) {
+      html += `<div class="sec-head">${s.projects.title}</div><div class="space-y-1.5">`;
+      s.projects.items.filter((i) => i.enabled).forEach((i) => {
+        html += `<div><div class="font-bold text-black">${esc(i.name)}</div>${i.links ? `<div class="font-semibold text-gray-900">${esc(i.links)}</div>` : ""}${renderBullets(i.bullets)}</div>`;
+      });
+      html += `</div>`;
+    }
+
+    if (s.experience.enabled && s.experience.items.some((i) => i.enabled)) {
+      html += `<div class="sec-head">${s.experience.title}</div><div class="space-y-1.5">`;
+      s.experience.items.filter((i) => i.enabled).forEach((i) => {
+        html += `<div><div class="flex justify-between font-bold text-black"><span>${esc(i.role)}</span><span>${esc(i.meta)}</span></div>${renderBullets(i.bullets)}</div>`;
+      });
+      html += `</div>`;
+    }
+
+    if (s.achievements.enabled && s.achievements.items.some((i) => i.enabled)) {
+      html += `<div class="sec-head">${s.achievements.title}</div>`;
+      if (s.achievements.link) html += `<div class="font-semibold text-gray-900 mb-0.5">${esc(s.achievements.link)}</div>`;
+      html += `<ul class="list-disc pl-4 space-y-0.5">${s.achievements.items.filter((i) => i.enabled).map((i) => `<li>${esc(i.text)}</li>`).join("")}</ul>`;
+    }
+
+    if (s.opensource.enabled && s.opensource.items.some((i) => i.enabled)) {
+      html += `<div class="sec-head">${s.opensource.title}</div><div class="space-y-1">`;
+      s.opensource.items.filter((i) => i.enabled).forEach((i) => {
+        html += `<div><div class="font-bold text-black">${esc(i.title)}</div>${renderBullets(i.bullets)}</div>`;
+      });
+      html += `</div>`;
+    }
+
+    document.getElementById("resume-preview").innerHTML = html;
+  }
+
+  renderEditor();
+  renderPreview();
+
+  async function downloadResume() {
+    const btn = document.getElementById("res-btn");
+    const source = document.getElementById("resume-preview");
+    const name = (state.header.name || "Resume").replace(/\s+/g, "_");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="material-icons text-[16px] animate-spin">sync</span> Generating...';
+
+    const wrapper = document.createElement("div");
+    wrapper.style.position = "fixed";
+    wrapper.style.left = "0";
+    wrapper.style.top = "0";
+    wrapper.style.zIndex = "-9999";
+    wrapper.style.width = "794px";
+    wrapper.style.background = "#ffffff";
+
+    const clone = source.cloneNode(true);
+    clone.style.width = "794px";
+    clone.style.maxWidth = "none";
+    clone.style.boxShadow = "none";
+    wrapper.appendChild(clone);
+    document.body.appendChild(wrapper);
+
+    try {
+      const worker = html2pdf().set({
+        margin: 0,
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, width: 794, scrollX: 0, scrollY: 0, useCORS: true },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+      });
+      const canvas = await worker.from(clone).toCanvas().get("canvas");
+      const { jsPDF } = window.jspdf || {};
+      if (jsPDF) {
+        const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+        const imgH = (canvas.height * 210) / canvas.width;
+        pdf.addImage(canvas.toDataURL("image/jpeg", 0.98), "JPEG", 0, 0, 210, Math.min(297, imgH));
+        pdf.save(`${name}_Resume.pdf`);
+      } else {
+        await worker.from(clone).save(`${name}_Resume.pdf`);
+      }
+      fetch("/tools/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tool: "resume-builder", action: "use" }) }).catch(() => {});
+    } finally {
+      document.body.removeChild(wrapper);
+      btn.disabled = false;
+      btn.innerHTML = '<span class="material-icons text-[16px]">download</span> Download A4 PDF';
+    }
   }
 </script>
