@@ -30,8 +30,8 @@
       theme: {
         extend: {
           colors: {
-            primary: "#FF5722",
-            "primary-hover": "#F4511E",
+            primary: "#14B8A6",
+            "primary-hover": "#0D9488",
             "background-dark": "#0a0a0a",
             "surface-dark": "#141414",
             "surface-dark-lighter": "#1d1d1d",
@@ -74,10 +74,10 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 pb-4 border-b border-[#262626]">
       <div>
-        <a href="/tools" class="inline-flex items-center gap-1 text-[11px] text-white/60 hover:text-[#FF5722] mb-2 transition-colors">
+        <a href="/tools" class="inline-flex items-center gap-1 text-[11px] text-white/60 hover:text-[#14B8A6] mb-2 transition-colors">
           <span class="material-icons text-[14px]">arrow_back</span> All Tools
         </a>
-        <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#FF5722] uppercase tracking-wider mb-1">
+        <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#14B8A6] uppercase tracking-wider mb-1">
           <span class="material-icons text-[14px]">badge</span>
           100% Browser-Side &bull; Modular ATS Resume
         </div>
@@ -85,7 +85,7 @@
         <p class="text-xs text-white/60 mt-1">Attach or detach any section or sub-section, edit inline, and export a crisp A4 PDF.</p>
       </div>
       <button onclick="downloadResume()" id="res-btn"
-        class="px-4 py-2 bg-[#FF5722] hover:bg-[#F4511E] text-white text-xs font-medium rounded-md flex items-center gap-1.5 cursor-pointer w-fit">
+        class="px-4 py-2 bg-[#14B8A6] hover:bg-[#0D9488] text-white text-xs font-medium rounded-md flex items-center gap-1.5 cursor-pointer w-fit">
         <span class="material-icons text-[16px]">download</span>
         Download A4 PDF
       </button>
@@ -200,7 +200,7 @@
 
   function toggleBadge(enabled, onclickExpr) {
     return `<button type="button" onclick="${onclickExpr}" class="px-2 py-0.5 rounded text-[10px] font-medium border cursor-pointer ${
-      enabled ? "bg-[#FF5722]/15 border-[#FF5722]/50 text-[#FF5722]" : "bg-[#1d1d1d] border-[#262626] text-white/40"
+      enabled ? "bg-[#14B8A6]/15 border-[#14B8A6]/50 text-[#14B8A6]" : "bg-[#1d1d1d] border-[#262626] text-white/40"
     }">${enabled ? "Attached" : "Detached"}</button>`;
   }
 
@@ -211,10 +211,10 @@
     p.innerHTML = `
       <!-- Header -->
       <div class="bg-[#141414] border border-[#262626] rounded-md p-3.5 space-y-2">
-        <div class="text-xs font-semibold text-[#FF5722]">Header &amp; Contact</div>
-        <input type="text" value="${esc(state.header.name)}" oninput="state.header.name=this.value; renderPreview();" class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-2.5 py-1.5 text-xs text-white outline-none focus:border-[#FF5722]" placeholder="Full Name" />
-        <input type="text" value="${esc(state.header.line1)}" oninput="state.header.line1=this.value; renderPreview();" class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-2.5 py-1.5 text-xs text-white outline-none focus:border-[#FF5722]" placeholder="Phone | Email | LinkedIn | GitHub" />
-        <input type="text" value="${esc(state.header.line2)}" oninput="state.header.line2=this.value; renderPreview();" class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-2.5 py-1.5 text-xs text-white outline-none focus:border-[#FF5722]" placeholder="Portfolio | Blog" />
+        <div class="text-xs font-semibold text-[#14B8A6]">Header &amp; Contact</div>
+        <input type="text" value="${esc(state.header.name)}" oninput="state.header.name=this.value; renderPreview();" class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-2.5 py-1.5 text-xs text-white outline-none focus:border-[#14B8A6]" placeholder="Full Name" />
+        <input type="text" value="${esc(state.header.line1)}" oninput="state.header.line1=this.value; renderPreview();" class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-2.5 py-1.5 text-xs text-white outline-none focus:border-[#14B8A6]" placeholder="Phone | Email | LinkedIn | GitHub" />
+        <input type="text" value="${esc(state.header.line2)}" oninput="state.header.line2=this.value; renderPreview();" class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-2.5 py-1.5 text-xs text-white outline-none focus:border-[#14B8A6]" placeholder="Portfolio | Blog" />
       </div>
 
       <!-- Summary -->
@@ -223,7 +223,7 @@
           <span class="text-xs font-semibold text-white">Professional Summary</span>
           ${toggleBadge(s.summary.enabled, "state.sections.summary.enabled=!state.sections.summary.enabled; renderEditor(); renderPreview();")}
         </div>
-        ${s.summary.enabled ? `<textarea rows="3" oninput="state.sections.summary.text=this.value; renderPreview();" class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-2.5 py-1.5 text-xs text-white outline-none focus:border-[#FF5722]">${esc(s.summary.text)}</textarea>` : ""}
+        ${s.summary.enabled ? `<textarea rows="3" oninput="state.sections.summary.text=this.value; renderPreview();" class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-2.5 py-1.5 text-xs text-white outline-none focus:border-[#14B8A6]">${esc(s.summary.text)}</textarea>` : ""}
       </div>
 
       <!-- Education -->
