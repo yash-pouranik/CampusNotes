@@ -31,8 +31,8 @@
       theme: {
         extend: {
           colors: {
-            primary: "#FF5722",
-            "primary-hover": "#F4511E",
+            primary: "#06B6D4",
+            "primary-hover": "#0284C7",
             "background-dark": "#0a0a0a",
             "surface-dark": "#141414",
             "surface-dark-lighter": "#1d1d1d",
@@ -57,10 +57,10 @@
 
     <!-- Header -->
     <div class="mb-6 pb-4 border-b border-[#262626]">
-      <a href="/tools" class="inline-flex items-center gap-1 text-[11px] text-white/60 hover:text-[#FF5722] mb-2 transition-colors">
+      <a href="/tools" class="inline-flex items-center gap-1 text-[11px] text-white/60 hover:text-[#06B6D4] mb-2 transition-colors">
         <span class="material-icons text-[14px]">arrow_back</span> All Tools
       </a>
-      <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#FF5722] uppercase tracking-wider mb-1">
+      <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#06B6D4] uppercase tracking-wider mb-1">
         <span class="material-icons text-[14px]">compress</span>
         100% Browser-Side &bull; Zero Server Upload
       </div>
@@ -70,8 +70,8 @@
 
     <!-- Upload Box -->
     <label for="pdf-input"
-      class="block bg-[#141414] hover:bg-[#1d1d1d] border border-dashed border-[#303030] hover:border-[#FF5722] rounded-md p-8 text-center cursor-pointer transition-colors mb-5">
-      <span class="material-icons text-3xl text-[#FF5722] mb-2">upload_file</span>
+      class="block bg-[#141414] hover:bg-[#1d1d1d] border border-dashed border-[#303030] hover:border-[#06B6D4] rounded-md p-8 text-center cursor-pointer transition-colors mb-5">
+      <span class="material-icons text-3xl text-[#06B6D4] mb-2">upload_file</span>
       <div class="text-sm font-medium text-white" id="file-label">Click to select a PDF file</div>
       <div class="text-xs text-white/50 mt-1" id="file-meta">Processed locally on your device</div>
       <input type="file" id="pdf-input" accept="application/pdf" class="hidden" onchange="handlePDFSelect(event)" />
@@ -88,8 +88,8 @@
             <div class="text-[10px] text-white/50">Best quality</div>
           </button>
           <button type="button" onclick="setLevel('medium')" id="lvl-medium"
-            class="lvl-btn px-3 py-2.5 rounded-md border border-[#FF5722] bg-[#1d1d1d] text-xs text-left cursor-pointer">
-            <div class="font-semibold text-[#FF5722]">Balanced</div>
+            class="lvl-btn px-3 py-2.5 rounded-md border border-[#06B6D4] bg-[#1d1d1d] text-xs text-left cursor-pointer">
+            <div class="font-semibold text-[#06B6D4]">Balanced</div>
             <div class="text-[10px] text-white/50">Recommended</div>
           </button>
           <button type="button" onclick="setLevel('high')" id="lvl-high"
@@ -101,7 +101,7 @@
       </div>
 
       <button onclick="compressPDF()" id="compress-btn"
-        class="w-full py-2.5 bg-[#FF5722] hover:bg-[#F4511E] text-white text-xs font-medium rounded-md transition-colors flex items-center justify-center gap-2 cursor-pointer">
+        class="w-full py-2.5 bg-[#06B6D4] hover:bg-[#0284C7] text-white text-xs font-medium rounded-md transition-colors flex items-center justify-center gap-2 cursor-pointer">
         <span class="material-icons text-[16px]">compress</span>
         Compress &amp; Download PDF
       </button>
@@ -113,7 +113,7 @@
           <span id="progress-pct">0%</span>
         </div>
         <div class="w-full h-1.5 bg-[#1d1d1d] rounded-sm overflow-hidden">
-          <div id="progress-bar" class="h-full bg-[#FF5722] transition-all duration-150" style="width: 0%"></div>
+          <div id="progress-bar" class="h-full bg-[#06B6D4] transition-all duration-150" style="width: 0%"></div>
         </div>
       </div>
 
@@ -121,9 +121,9 @@
       <div id="result-box" class="hidden bg-[#1d1d1d] border border-[#262626] rounded-md p-3.5 flex items-center justify-between text-xs">
         <div>
           <div class="text-white/60 text-[11px]">Original: <span id="res-orig" class="text-white font-medium">—</span></div>
-          <div class="text-white/60 text-[11px] mt-0.5">Compressed: <span id="res-comp" class="text-[#FF5722] font-semibold">—</span></div>
+          <div class="text-white/60 text-[11px] mt-0.5">Compressed: <span id="res-comp" class="text-[#06B6D4] font-semibold">—</span></div>
         </div>
-        <div id="res-saved" class="px-2.5 py-1 rounded-md bg-[#141414] border border-[#FF5722]/40 text-[#FF5722] font-semibold text-[11px]">
+        <div id="res-saved" class="px-2.5 py-1 rounded-md bg-[#141414] border border-[#06B6D4]/40 text-[#06B6D4] font-semibold text-[11px]">
           —
         </div>
       </div>
@@ -157,13 +157,13 @@
       const title = el.querySelector("div:first-child");
       if (k === lvl) {
         el.classList.remove("border-[#262626]");
-        el.classList.add("border-[#FF5722]");
+        el.classList.add("border-[#06B6D4]");
         title.classList.remove("text-white");
-        title.classList.add("text-[#FF5722]");
+        title.classList.add("text-[#06B6D4]");
       } else {
-        el.classList.remove("border-[#FF5722]");
+        el.classList.remove("border-[#06B6D4]");
         el.classList.add("border-[#262626]");
-        title.classList.remove("text-[#FF5722]");
+        title.classList.remove("text-[#06B6D4]");
         title.classList.add("text-white");
       }
     });
