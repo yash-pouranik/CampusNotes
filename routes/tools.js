@@ -10,6 +10,8 @@ const ALLOWED_TOOLS = new Set([
   "cgpa-calculator",
   "word-counter",
   "draw",
+  "pdf-merge",
+  "note-maker",
 ]);
 
 function trackTool(tool, field = "views") {
@@ -99,6 +101,22 @@ router.get("/tools/draw", (req, res) => {
   trackTool("draw", "views");
   res.render("tools/draw", {
     title: "CampusNotes Draw | Free Whiteboard",
+    currUser: req.user || null,
+  });
+});
+
+router.get("/tools/pdf-merge", (req, res) => {
+  trackTool("pdf-merge", "views");
+  res.render("tools/pdf-merge", {
+    title: "PDF Merger | CampusNotes",
+    currUser: req.user || null,
+  });
+});
+
+router.get("/tools/note-maker", (req, res) => {
+  trackTool("note-maker", "views");
+  res.render("tools/note-maker", {
+    title: "Student Note Maker | CampusNotes",
     currUser: req.user || null,
   });
 });
