@@ -30,8 +30,8 @@
       theme: {
         extend: {
           colors: {
-            primary: "#FF5722",
-            "primary-hover": "#F4511E",
+            primary: "#3B82F6",
+            "primary-hover": "#2563EB",
             "background-dark": "#0a0a0a",
             "surface-dark": "#141414",
             "surface-dark-lighter": "#1d1d1d",
@@ -80,7 +80,7 @@
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
     .custom-select:hover, .custom-select:focus {
-      border-color: #FF5722;
+      border-color: #3B82F6;
       background-color: #242424;
     }
     .custom-select option {
@@ -103,7 +103,7 @@
       <span class="material-icons text-[13px]">pan_tool</span>
       <span class="text-[9px] leading-none opacity-70 mt-0.5">H</span>
     </button>
-    <button onclick="setTool('pen')" id="tool-pen" class="tool-btn px-2 py-1 rounded-md bg-[#FF5722] border border-[#FF5722] text-white flex flex-col items-center justify-center cursor-pointer m-0.5" title="Pen (P)">
+    <button onclick="setTool('pen')" id="tool-pen" class="tool-btn px-2 py-1 rounded-md bg-[#3B82F6] border border-[#3B82F6] text-white flex flex-col items-center justify-center cursor-pointer m-0.5" title="Pen (P)">
       <span class="material-icons text-[13px]">edit</span>
       <span class="text-[9px] leading-none opacity-85 mt-0.5">P</span>
     </button>
@@ -128,34 +128,34 @@
 
     <!-- Colors -->
     <button onclick="setColor('#ffffff')" class="w-5 h-5 rounded-sm bg-white border border-white/40 cursor-pointer m-0.5 flex-shrink-0" title="White"></button>
-    <button onclick="setColor('#FF5722')" class="w-5 h-5 rounded-sm bg-[#FF5722] border border-white/40 cursor-pointer m-0.5 flex-shrink-0" title="Orange"></button>
+    <button onclick="setColor('#3B82F6')" class="w-5 h-5 rounded-sm bg-[#3B82F6] border border-white/40 cursor-pointer m-0.5 flex-shrink-0" title="Orange"></button>
     <button onclick="setColor('#3B82F6')" class="w-5 h-5 rounded-sm bg-[#3B82F6] border border-white/40 cursor-pointer m-0.5 flex-shrink-0" title="Blue"></button>
     <button onclick="setColor('#22C55E')" class="w-5 h-5 rounded-sm bg-[#22C55E] border border-white/40 cursor-pointer m-0.5 flex-shrink-0" title="Green"></button>
     <button onclick="setColor('#EAB308')" class="w-5 h-5 rounded-sm bg-[#EAB308] border border-white/40 cursor-pointer m-0.5 flex-shrink-0" title="Yellow"></button>
 
     <!-- Custom Stroke Width Dropdown -->
     <div class="relative m-0.5" data-dropdown>
-      <button type="button" onclick="toggleMenu('menu-stroke')" class="px-2.5 py-1.5 bg-[#1d1d1d] hover:bg-[#242424] border border-[#262626] hover:border-[#FF5722] rounded-md text-[11px] text-white flex items-center gap-1.5 cursor-pointer">
+      <button type="button" onclick="toggleMenu('menu-stroke')" class="px-2.5 py-1.5 bg-[#1d1d1d] hover:bg-[#242424] border border-[#262626] hover:border-[#3B82F6] rounded-md text-[11px] text-white flex items-center gap-1.5 cursor-pointer">
         <span id="label-stroke">Medium</span>
-        <span class="material-icons text-[14px] text-[#FF5722]">expand_more</span>
+        <span class="material-icons text-[14px] text-[#3B82F6]">expand_more</span>
       </button>
       <div id="menu-stroke" class="hidden fixed mt-1 w-28 bg-[#141414] border border-[#262626] rounded-md shadow-2xl py-1 z-50">
-        <button type="button" onclick="selectStroke(2, 'Thin')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#FF5722] cursor-pointer">Thin</button>
-        <button type="button" onclick="selectStroke(3, 'Medium')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#FF5722] cursor-pointer">Medium</button>
-        <button type="button" onclick="selectStroke(6, 'Thick')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#FF5722] cursor-pointer">Thick</button>
+        <button type="button" onclick="selectStroke(2, 'Thin')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#3B82F6] cursor-pointer">Thin</button>
+        <button type="button" onclick="selectStroke(3, 'Medium')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#3B82F6] cursor-pointer">Medium</button>
+        <button type="button" onclick="selectStroke(6, 'Thick')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#3B82F6] cursor-pointer">Thick</button>
       </div>
     </div>
 
     <!-- Custom Font Dropdown -->
     <div class="relative m-0.5" data-dropdown>
-      <button type="button" onclick="toggleMenu('menu-font')" class="px-2.5 py-1.5 bg-[#1d1d1d] hover:bg-[#242424] border border-[#262626] hover:border-[#FF5722] rounded-md text-[11px] text-white flex items-center gap-1.5 cursor-pointer">
+      <button type="button" onclick="toggleMenu('menu-font')" class="px-2.5 py-1.5 bg-[#1d1d1d] hover:bg-[#242424] border border-[#262626] hover:border-[#3B82F6] rounded-md text-[11px] text-white flex items-center gap-1.5 cursor-pointer">
         <span id="label-font">Poppins</span>
-        <span class="material-icons text-[14px] text-[#FF5722]">expand_more</span>
+        <span class="material-icons text-[14px] text-[#3B82F6]">expand_more</span>
       </button>
       <div id="menu-font" class="hidden fixed mt-1 w-36 bg-[#141414] border border-[#262626] rounded-md shadow-2xl py-1 z-50">
-        <button type="button" onclick="selectFont('Poppins, sans-serif', 'Poppins')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#FF5722] cursor-pointer">Poppins</button>
-        <button type="button" onclick="selectFont('\'Times New Roman\', serif', 'Times New Roman')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#FF5722] cursor-pointer">Times New Roman</button>
-        <button type="button" onclick="selectFont('monospace', 'Monospace')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#FF5722] cursor-pointer">Monospace</button>
+        <button type="button" onclick="selectFont('Poppins, sans-serif', 'Poppins')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#3B82F6] cursor-pointer">Poppins</button>
+        <button type="button" onclick="selectFont('\'Times New Roman\', serif', 'Times New Roman')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#3B82F6] cursor-pointer">Times New Roman</button>
+        <button type="button" onclick="selectFont('monospace', 'Monospace')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#3B82F6] cursor-pointer">Monospace</button>
       </div>
     </div>
 
@@ -165,24 +165,24 @@
     <button onclick="undo()" class="px-2.5 py-1.5 bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded-md text-xs text-white/80 hover:text-white flex items-center gap-1 cursor-pointer m-0.5" title="Undo (Ctrl+Z)">
       <span class="material-icons text-[15px]">undo</span>
     </button>
-    <button onclick="clearCanvas()" class="px-2.5 py-1.5 bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded-md text-xs text-white/80 hover:text-[#FF5722] flex items-center gap-1 cursor-pointer m-0.5" title="Clear">
+    <button onclick="clearCanvas()" class="px-2.5 py-1.5 bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded-md text-xs text-white/80 hover:text-[#3B82F6] flex items-center gap-1 cursor-pointer m-0.5" title="Clear">
       <span class="material-icons text-[15px]">delete_outline</span>
     </button>
 
     <!-- Custom Export Dropdown -->
     <div class="relative m-0.5" data-dropdown>
-      <button type="button" onclick="toggleMenu('menu-export')" class="px-2.5 py-1.5 bg-[#1d1d1d] hover:bg-[#242424] border border-[#262626] hover:border-[#FF5722] rounded-md text-[11px] text-white flex items-center gap-1.5 cursor-pointer">
+      <button type="button" onclick="toggleMenu('menu-export')" class="px-2.5 py-1.5 bg-[#1d1d1d] hover:bg-[#242424] border border-[#262626] hover:border-[#3B82F6] rounded-md text-[11px] text-white flex items-center gap-1.5 cursor-pointer">
         <span id="label-export">PNG</span>
-        <span class="material-icons text-[14px] text-[#FF5722]">expand_more</span>
+        <span class="material-icons text-[14px] text-[#3B82F6]">expand_more</span>
       </button>
       <div id="menu-export" class="hidden fixed mt-1 w-24 bg-[#141414] border border-[#262626] rounded-md shadow-2xl py-1 z-50">
-        <button type="button" onclick="selectExport('png', 'PNG')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#FF5722] cursor-pointer">PNG</button>
-        <button type="button" onclick="selectExport('jpg', 'JPG')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#FF5722] cursor-pointer">JPG</button>
-        <button type="button" onclick="selectExport('pdf', 'PDF')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#FF5722] cursor-pointer">PDF</button>
+        <button type="button" onclick="selectExport('png', 'PNG')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#3B82F6] cursor-pointer">PNG</button>
+        <button type="button" onclick="selectExport('jpg', 'JPG')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#3B82F6] cursor-pointer">JPG</button>
+        <button type="button" onclick="selectExport('pdf', 'PDF')" class="w-full text-left px-3 py-1.5 text-[11px] text-white hover:bg-[#1d1d1d] hover:text-[#3B82F6] cursor-pointer">PDF</button>
       </div>
     </div>
     <input type="hidden" id="export-format" value="png" />
-    <button onclick="exportDrawing()" class="px-3 py-1.5 bg-[#FF5722] hover:bg-[#F4511E] rounded-md text-xs font-medium text-white flex items-center gap-1 cursor-pointer m-0.5">
+    <button onclick="exportDrawing()" class="px-3 py-1.5 bg-[#3B82F6] hover:bg-[#2563EB] rounded-md text-xs font-medium text-white flex items-center gap-1 cursor-pointer m-0.5">
       <span class="material-icons text-[15px]">download</span>
       Export
     </button>
@@ -190,7 +190,7 @@
 
   <!-- Inline Floating Text Box -->
   <input type="text" id="canvas-text-input" placeholder="Type & press Enter..."
-    class="hidden fixed z-40 bg-[#141414]/95 border border-[#FF5722] rounded-md px-2.5 py-1 text-sm text-white outline-none shadow-lg min-w-[160px]" />
+    class="hidden fixed z-40 bg-[#141414]/95 border border-[#3B82F6] rounded-md px-2.5 py-1 text-sm text-white outline-none shadow-lg min-w-[160px]" />
 
   <!-- Full-Screen Canvas -->
   <canvas id="draw-canvas" class="w-full h-full"></canvas>
@@ -250,12 +250,12 @@
     selectedIndex = -1;
     canvas.style.cursor = t === "select" ? "move" : t === "pan" ? "grab" : t === "text" ? "text" : "crosshair";
     document.querySelectorAll(".tool-btn").forEach((b) => {
-      b.classList.remove("bg-[#FF5722]", "border-[#FF5722]", "text-white");
+      b.classList.remove("bg-[#3B82F6]", "border-[#3B82F6]", "text-white");
       b.classList.add("bg-[#1d1d1d]", "border-[#262626]", "text-white/80");
     });
     const active = document.getElementById(`tool-${t}`);
     active.classList.remove("bg-[#1d1d1d]", "border-[#262626]", "text-white/80");
-    active.classList.add("bg-[#FF5722]", "border-[#FF5722]", "text-white");
+    active.classList.add("bg-[#3B82F6]", "border-[#3B82F6]", "text-white");
     redraw();
   }
 
@@ -369,7 +369,7 @@
 
     if (isSelected) {
       ctx.save();
-      ctx.strokeStyle = "#FF5722";
+      ctx.strokeStyle = "#3B82F6";
       ctx.lineWidth = 1;
       ctx.setLineDash([4, 4]);
       if (s.type === "rect" || s.type === "arrow") {
@@ -662,7 +662,7 @@
       redraw();
       return;
     }
-    const colorKeys = { "1": "#ffffff", "2": "#FF5722", "3": "#3B82F6", "4": "#22C55E", "5": "#EAB308" };
+    const colorKeys = { "1": "#ffffff", "2": "#3B82F6", "3": "#3B82F6", "4": "#22C55E", "5": "#EAB308" };
     if (colorKeys[key]) {
       setColor(colorKeys[key]);
       return;
