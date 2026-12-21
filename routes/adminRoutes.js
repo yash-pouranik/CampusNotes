@@ -127,8 +127,10 @@ router.get("/api/analytics", isLoggedIn, isModerator, async (req, res) => {
     let dateFilterDownloads = {};
     
     if (startDate || endDate) {
-      const start = startDate ? new Date(`${startDate}T00:00:00.000+05:30`) : new Date(0);
-      const end = endDate ? new Date(`${endDate}T23:59:59.999+05:30`) : new Date();
+      const startDay = startDate ? String(startDate).slice(0, 10) : null;
+      const endDay = endDate ? String(endDate).slice(0, 10) : null;
+      const start = startDay ? new Date(`${startDay}T00:00:00.000+05:30`) : new Date(0);
+      const end = endDay ? new Date(`${endDay}T23:59:59.999+05:30`) : new Date();
       
       dateFilter = { createdAt: { $gte: start, $lte: end } };
       dateFilterNotes = { createdAt: { $gte: start, $lte: end } };
