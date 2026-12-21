@@ -29,12 +29,12 @@
       theme: {
         extend: {
           colors: {
-            primary: "#F59E0B",
-            "primary-hover": "#D97706",
-            "background-dark": "#0a0a0a",
-            "surface-dark": "#141414",
-            "surface-dark-lighter": "#1d1d1d",
-            "border-dark": "#262626",
+            primary: "#fbbf24",
+            "primary-hover": "#f59e0b",
+            "background-dark": "#1c1917",
+            "surface-dark": "#292524",
+            "surface-dark-lighter": "#44403c",
+            "border-dark": "#44403c",
           },
           fontFamily: {
             display: ["Poppins", "system-ui", "sans-serif"],
@@ -46,70 +46,70 @@
   </script>
   <style>
     * { font-family: 'Poppins', system-ui, -apple-system, sans-serif; }
-    body { background-color: #0a0a0a !important; color: #ffffff !important; padding-top: 76px !important; }
+    body { background-color: #1c1917 !important; color: #fafaf9 !important; padding-top: 76px !important; }
   </style>
 </head>
 
-<div class="min-h-screen bg-[#0a0a0a] text-white px-4 py-6 md:px-8">
+<div class="min-h-screen bg-[#1c1917] text-stone-100 px-4 py-8 md:px-8">
   <div class="max-w-3xl mx-auto">
 
     <!-- Header -->
-    <div class="mb-6 pb-4 border-b border-[#262626]">
-      <a href="/tools" class="inline-flex items-center gap-1 text-[11px] text-white/60 hover:text-[#F59E0B] mb-2 transition-colors">
+    <div class="mb-7 pb-5 border-b border-stone-700/80">
+      <a href="/tools" class="inline-flex items-center gap-1.5 text-xs font-medium text-stone-300 hover:text-[#fbbf24] bg-[#292524] border border-stone-700 rounded-xl px-3.5 py-1.5 mb-4 transition-colors">
         <span class="material-icons text-[14px]">arrow_back</span> All Tools
       </a>
-      <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#F59E0B] uppercase tracking-wider mb-1">
-        <span class="material-icons text-[14px]">calculate</span>
+      <div class="flex items-center gap-1.5 text-[11px] font-semibold text-[#fbbf24] uppercase tracking-wider mb-1.5">
+        <span class="material-icons text-[15px]">calculate</span>
         100% Browser-Side &bull; RGPV / SVVV Ready
       </div>
-      <h1 class="text-xl md:text-2xl font-semibold text-white">SGPA / CGPA &amp; Percentage Calculator</h1>
-      <p class="text-xs text-white/60 mt-1">Calculate your semester SGPA or convert CGPA to Percentage instantly.</p>
+      <h1 class="text-2xl md:text-3xl font-bold text-stone-50 tracking-tight">SGPA / CGPA &amp; Percentage Calculator</h1>
+      <p class="text-xs md:text-sm text-stone-400 mt-1.5">Calculate your semester SGPA or convert CGPA to Percentage instantly.</p>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
 
       <!-- Left: SGPA Calculator -->
-      <div class="md:col-span-7 bg-[#141414] border border-[#262626] rounded-md p-4 space-y-3">
-        <div class="flex items-center justify-between pb-2 border-b border-[#262626]">
-          <span class="text-xs font-semibold text-white">Subject-wise SGPA</span>
-          <button onclick="addSubject()" class="px-2.5 py-1 bg-[#1d1d1d] hover:bg-[#262626] border border-[#303030] rounded-md text-[11px] text-[#F59E0B] cursor-pointer">
+      <div class="md:col-span-7 bg-[#292524] border border-stone-700/80 rounded-xl p-5 space-y-4 shadow-lg shadow-black/20">
+        <div class="flex items-center justify-between pb-3 border-b border-stone-700/80">
+          <span class="text-sm font-semibold text-stone-100">Subject-wise SGPA</span>
+          <button onclick="addSubject()" class="px-3 py-1.5 bg-[#1c1917] hover:bg-stone-800 border border-[#fbbf24]/40 rounded-xl text-xs font-medium text-[#fbbf24] cursor-pointer transition-colors">
             + Add Subject
           </button>
         </div>
 
-        <div id="subjects-list" class="space-y-2"></div>
+        <div id="subjects-list" class="space-y-2.5"></div>
 
-        <div class="pt-3 border-t border-[#262626] flex items-center justify-between">
+        <div class="pt-4 border-t border-stone-700/80 flex items-center justify-between">
           <div>
-            <div class="text-[11px] text-white/60">Calculated SGPA</div>
-            <div id="sgpa-out" class="text-2xl font-bold text-[#F59E0B]">0.00</div>
+            <div class="text-[11px] uppercase tracking-wider text-stone-400">Calculated SGPA</div>
+            <div id="sgpa-out" class="text-3xl font-bold text-[#fbbf24]">0.00</div>
           </div>
-          <div class="text-right">
-            <div class="text-[11px] text-white/60">Equivalent %</div>
-            <div id="sgpa-pct" class="text-sm font-semibold text-white">0.0%</div>
+          <div class="text-right bg-[#1c1917] border border-stone-700/80 rounded-xl px-4 py-2">
+            <div class="text-[11px] text-stone-400">Equivalent %</div>
+            <div id="sgpa-pct" class="text-base font-semibold text-stone-100">0.0%</div>
           </div>
         </div>
       </div>
 
       <!-- Right: Quick CGPA to % -->
-      <div class="md:col-span-5 bg-[#141414] border border-[#262626] rounded-md p-4 space-y-4 h-fit">
-        <div class="text-xs font-semibold text-white pb-2 border-b border-[#262626]">Quick CGPA to Percentage</div>
+      <div class="md:col-span-5 bg-[#292524] border border-stone-700/80 rounded-xl p-5 space-y-4 h-fit shadow-lg shadow-black/20">
+        <div class="text-sm font-semibold text-stone-100 pb-3 border-b border-stone-700/80">Quick CGPA to Percentage</div>
         <div>
-          <label class="block text-[11px] text-white/70 mb-1">University Formula</label>
+          <label class="block text-xs font-medium text-stone-300 mb-1.5">University Formula</label>
           <select id="cgpa-formula" onchange="calcQuickCGPA()"
-            class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#F59E0B] rounded-md px-3 py-2 text-xs text-white outline-none">
+            class="w-full bg-[#1c1917] border border-stone-700 focus:border-[#fbbf24] rounded-xl px-3.5 py-2.5 text-xs text-stone-100 outline-none transition-colors">
             <option value="10">RGPV / Standard (CGPA &times; 10)</option>
             <option value="9.5">CBSE / AICTE (CGPA &times; 9.5)</option>
           </select>
         </div>
         <div>
-          <label class="block text-[11px] text-white/70 mb-1">Enter CGPA (0 - 10)</label>
+          <label class="block text-xs font-medium text-stone-300 mb-1.5">Enter CGPA (0 - 10)</label>
           <input type="number" id="cgpa-in" step="0.01" min="0" max="10" value="8.25" oninput="calcQuickCGPA()"
-            class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#F59E0B] rounded-md px-3 py-2 text-xs text-white outline-none" />
+            class="w-full bg-[#1c1917] border border-stone-700 focus:border-[#fbbf24] rounded-xl px-3.5 py-2.5 text-xs text-stone-100 outline-none transition-colors" />
         </div>
-        <div class="bg-[#1d1d1d] border border-[#262626] rounded-md p-3.5 text-center">
-          <div class="text-[11px] text-white/60">Percentage</div>
-          <div id="cgpa-out" class="text-2xl font-bold text-[#F59E0B] mt-0.5">82.5%</div>
+        <div class="bg-[#1c1917] border border-[#fbbf24]/30 rounded-xl p-4 text-center">
+          <div class="text-[11px] uppercase tracking-wider text-stone-400">Percentage</div>
+          <div id="cgpa-out" class="text-3xl font-bold text-[#fbbf24] mt-1">82.5%</div>
         </div>
       </div>
 
@@ -132,20 +132,20 @@
       .map(
         (s, i) => `
       <div class="grid grid-cols-12 gap-2 items-center">
-        <div class="col-span-5 text-[11px] text-white/70">Subject ${i + 1}</div>
+        <div class="col-span-5 text-xs font-medium text-stone-300">Subject ${i + 1}</div>
         <div class="col-span-3">
           <input type="number" min="1" max="10" value="${s.credit}" onchange="subjects[${i}].credit = parseFloat(this.value)||1; calcSGPA();"
-            class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-2 py-1.5 text-xs text-white outline-none" title="Credits" />
+            class="w-full bg-[#1c1917] border border-stone-700 focus:border-[#fbbf24] rounded-xl px-2.5 py-1.5 text-xs text-stone-100 outline-none" title="Credits" />
         </div>
         <div class="col-span-3">
           <select onchange="subjects[${i}].grade = this.value; calcSGPA();"
-            class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-2 py-1.5 text-xs text-white outline-none">
+            class="w-full bg-[#1c1917] border border-stone-700 focus:border-[#fbbf24] rounded-xl px-2.5 py-1.5 text-xs text-stone-100 outline-none">
             ${Object.keys(gradeMap).map((g) => `<option value="${g}" ${s.grade === g ? "selected" : ""}>${g} (${gradeMap[g]})</option>`).join("")}
           </select>
         </div>
         <div class="col-span-1 text-right">
-          <button onclick="subjects.splice(${i},1); renderSubjects();" class="text-white/50 hover:text-[#F59E0B] cursor-pointer">
-            <span class="material-icons text-[15px]">close</span>
+          <button onclick="subjects.splice(${i},1); renderSubjects();" class="text-stone-400 hover:text-[#fbbf24] cursor-pointer transition-colors">
+            <span class="material-icons text-[16px]">close</span>
           </button>
         </div>
       </div>
