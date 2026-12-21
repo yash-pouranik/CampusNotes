@@ -29,8 +29,8 @@
       theme: {
         extend: {
           colors: {
-            primary: "#FF5722",
-            "primary-hover": "#F4511E",
+            primary: "#8B5CF6",
+            "primary-hover": "#7C3AED",
             "background-dark": "#0a0a0a",
             "surface-dark": "#141414",
             "surface-dark-lighter": "#1d1d1d",
@@ -55,10 +55,10 @@
 
     <!-- Header -->
     <div class="mb-6 pb-4 border-b border-[#262626]">
-      <a href="/tools" class="inline-flex items-center gap-1 text-[11px] text-white/60 hover:text-[#FF5722] mb-2 transition-colors">
+      <a href="/tools" class="inline-flex items-center gap-1 text-[11px] text-white/60 hover:text-[#8B5CF6] mb-2 transition-colors">
         <span class="material-icons text-[14px]">arrow_back</span> All Tools
       </a>
-      <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#FF5722] uppercase tracking-wider mb-1">
+      <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#8B5CF6] uppercase tracking-wider mb-1">
         <span class="material-icons text-[14px]">event_available</span>
         100% Browser-Side &bull; Instant Result
       </div>
@@ -72,7 +72,7 @@
         <div>
           <label class="block text-[11px] text-white/70 mb-1">Target %</label>
           <select id="att-target" onchange="calcAttendance()"
-            class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none">
+            class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#8B5CF6] rounded-md px-3 py-2 text-xs text-white outline-none">
             <option value="75" selected>75% (Standard)</option>
             <option value="80">80%</option>
             <option value="85">85%</option>
@@ -82,12 +82,12 @@
         <div>
           <label class="block text-[11px] text-white/70 mb-1">Classes Attended</label>
           <input type="number" id="att-present" min="0" value="42" oninput="calcAttendance()"
-            class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+            class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#8B5CF6] rounded-md px-3 py-2 text-xs text-white outline-none" />
         </div>
         <div>
           <label class="block text-[11px] text-white/70 mb-1">Total Classes Held</label>
           <input type="number" id="att-total" min="1" value="60" oninput="calcAttendance()"
-            class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+            class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#8B5CF6] rounded-md px-3 py-2 text-xs text-white outline-none" />
         </div>
       </div>
 
@@ -95,10 +95,10 @@
       <div id="att-result" class="bg-[#1d1d1d] border border-[#262626] rounded-md p-4 space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-xs text-white/60">Current Attendance</span>
-          <span id="att-pct" class="text-lg font-bold text-[#FF5722]">70.0%</span>
+          <span id="att-pct" class="text-lg font-bold text-[#8B5CF6]">70.0%</span>
         </div>
         <div class="w-full h-1.5 bg-[#0a0a0a] rounded-sm overflow-hidden">
-          <div id="att-bar" class="h-full bg-[#FF5722] transition-all duration-200" style="width: 70%"></div>
+          <div id="att-bar" class="h-full bg-[#8B5CF6] transition-all duration-200" style="width: 70%"></div>
         </div>
         <p id="att-msg" class="text-xs text-white pt-1"></p>
       </div>
@@ -131,11 +131,11 @@
     const t = target / 100;
     if (currentPct < target) {
       const need = Math.ceil((t * total - present) / (1 - t));
-      msgEl.innerHTML = `You need to attend <strong class="text-[#FF5722]">${need} more</strong> consecutive class${need === 1 ? "" : "es"} to reach <strong>${target}%</strong>.`;
+      msgEl.innerHTML = `You need to attend <strong class="text-[#8B5CF6]">${need} more</strong> consecutive class${need === 1 ? "" : "es"} to reach <strong>${target}%</strong>.`;
     } else {
       const canBunk = Math.floor((present - t * total) / t);
       if (canBunk > 0) {
-        msgEl.innerHTML = `Safe zone! You can bunk <strong class="text-[#FF5722]">${canBunk}</strong> class${canBunk === 1 ? "" : "es"} and still stay above <strong>${target}%</strong>.`;
+        msgEl.innerHTML = `Safe zone! You can bunk <strong class="text-[#8B5CF6]">${canBunk}</strong> class${canBunk === 1 ? "" : "es"} and still stay above <strong>${target}%</strong>.`;
       } else {
         msgEl.innerHTML = `You are right at <strong>${target}%</strong> — don't miss the next class!`;
       }
