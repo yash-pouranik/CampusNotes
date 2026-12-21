@@ -30,8 +30,8 @@
       theme: {
         extend: {
           colors: {
-            primary: "#FF5722",
-            "primary-hover": "#F4511E",
+            primary: "#6366F1",
+            "primary-hover": "#4F46E5",
             "background-dark": "#0a0a0a",
             "surface-dark": "#141414",
             "surface-dark-lighter": "#1d1d1d",
@@ -87,10 +87,10 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 pb-4 border-b border-[#262626]">
       <div>
-        <a href="/tools" class="inline-flex items-center gap-1 text-[11px] text-white/60 hover:text-[#FF5722] mb-2 transition-colors">
+        <a href="/tools" class="inline-flex items-center gap-1 text-[11px] text-white/60 hover:text-[#6366F1] mb-2 transition-colors">
           <span class="material-icons text-[14px]">arrow_back</span> All Tools
         </a>
-        <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#FF5722] uppercase tracking-wider mb-1">
+        <div class="flex items-center gap-1.5 text-[11px] font-medium text-[#6366F1] uppercase tracking-wider mb-1">
           <span class="material-icons text-[14px]">description</span>
           CampusNotes Free Tool
         </div>
@@ -99,7 +99,7 @@
       </div>
       <div class="flex items-center gap-2.5">
         <button onclick="downloadPDF()" id="download-btn"
-          class="px-4 py-2 bg-[#FF5722] hover:bg-[#F4511E] text-white text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 cursor-pointer">
+          class="px-4 py-2 bg-[#6366F1] hover:bg-[#4F46E5] text-white text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 cursor-pointer">
           <span class="material-icons text-[16px]">download</span>
           Download PDF
         </button>
@@ -119,26 +119,26 @@
           <div>
             <label class="block text-[11px] text-white/70 mb-1">University Name</label>
             <input type="text" id="in-university" value="SHRI VAISHNAV VIDYAPEETH VISHWAVIDYALAYA" oninput="syncPreview()"
-              class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+              class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#6366F1] rounded-md px-3 py-2 text-xs text-white outline-none" />
           </div>
 
           <div>
             <label class="block text-[11px] text-white/70 mb-1">Institute / College Name</label>
             <input type="text" id="in-institute" value="Shri Vaishnav Institute of Information Technology" oninput="syncPreview()"
-              class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+              class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#6366F1] rounded-md px-3 py-2 text-xs text-white outline-none" />
           </div>
 
           <div>
             <label class="block text-[11px] text-white/70 mb-1">Department</label>
             <input type="text" id="in-dept" value="Department of Computer Science and Engineering" oninput="syncPreview()"
-              class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+              class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#6366F1] rounded-md px-3 py-2 text-xs text-white outline-none" />
           </div>
 
           <div>
             <label class="block text-[11px] text-white/70 mb-1">University / College Logo</label>
             <div class="flex items-center gap-2">
               <input type="file" id="in-logo" accept="image/*" onchange="handleLogoUpload(event)"
-                class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-2.5 py-1.5 text-[11px] text-white/80 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[11px] file:bg-[#FF5722] file:text-white cursor-pointer" />
+                class="w-full bg-[#1d1d1d] border border-[#262626] rounded-md px-2.5 py-1.5 text-[11px] text-white/80 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[11px] file:bg-[#6366F1] file:text-white cursor-pointer" />
               <button type="button" onclick="clearLogo()" title="Remove logo"
                 class="px-2.5 py-2 bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded-md text-xs text-white/70 hover:text-white cursor-pointer">
                 <span class="material-icons text-[14px]">close</span>
@@ -150,31 +150,31 @@
             <div>
               <label class="block text-[11px] text-white/70 mb-1">Academic Session</label>
               <input type="text" id="in-session" value="2026-2027" oninput="syncPreview()"
-                class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+                class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#6366F1] rounded-md px-3 py-2 text-xs text-white outline-none" />
             </div>
             <div>
               <label class="block text-[11px] text-white/70 mb-1">Year &amp; Semester</label>
               <input type="text" id="in-sem" value="4th Year 7th Semester" oninput="syncPreview()"
-                class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+                class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#6366F1] rounded-md px-3 py-2 text-xs text-white outline-none" />
             </div>
           </div>
 
           <div>
             <label class="block text-[11px] text-white/70 mb-1">Subject</label>
             <input type="text" id="in-subject" value="Introduction to Quantum Computing" oninput="syncPreview()"
-              class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+              class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#6366F1] rounded-md px-3 py-2 text-xs text-white outline-none" />
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-[11px] text-white/70 mb-1">Course Code</label>
               <input type="text" id="in-code" value="BTCS711" oninput="syncPreview()"
-                class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+                class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#6366F1] rounded-md px-3 py-2 text-xs text-white outline-none" />
             </div>
             <div>
               <label class="block text-[11px] text-white/70 mb-1">Enrollment No.</label>
               <input type="text" id="in-roll" value="23100BTCSE0001" oninput="syncPreview()"
-                class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+                class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#6366F1] rounded-md px-3 py-2 text-xs text-white outline-none" />
             </div>
           </div>
 
@@ -182,12 +182,12 @@
             <div>
               <label class="block text-[11px] text-white/70 mb-1">Submitted To (Faculty)</label>
               <input type="text" id="in-faculty" value="Prof. Faculty Name" oninput="syncPreview()"
-                class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+                class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#6366F1] rounded-md px-3 py-2 text-xs text-white outline-none" />
             </div>
             <div>
               <label class="block text-[11px] text-white/70 mb-1">Submitted By (Student)</label>
               <input type="text" id="in-student" value="Student Name" oninput="syncPreview()"
-                class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+                class="w-full bg-[#1d1d1d] border border-[#262626] focus:border-[#6366F1] rounded-md px-3 py-2 text-xs text-white outline-none" />
             </div>
           </div>
         </div>
@@ -197,7 +197,7 @@
       <div class="lg:col-span-7 flex flex-col items-center bg-[#141414] border border-[#262626] rounded-md p-4 md:p-6">
         <div class="w-full flex items-center justify-between mb-3 text-xs text-white/60">
           <span>Live A4 Preview</span>
-          <a href="/explore" class="text-[#FF5722] hover:underline">Explore Notes &rarr;</a>
+          <a href="/explore" class="text-[#6366F1] hover:underline">Explore Notes &rarr;</a>
         </div>
 
         <div id="pdf-preview" class="a4-sheet">
