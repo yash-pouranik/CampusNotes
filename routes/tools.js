@@ -12,6 +12,9 @@ const ALLOWED_TOOLS = new Set([
   "draw",
   "pdf-merge",
   "note-maker",
+  "resume-builder",
+  "exam-countdown",
+  "qr-generator",
 ]);
 
 function trackTool(tool, field = "views") {
@@ -117,6 +120,30 @@ router.get("/tools/note-maker", (req, res) => {
   trackTool("note-maker", "views");
   res.render("tools/note-maker", {
     title: "Student Note Maker | CampusNotes",
+    currUser: req.user || null,
+  });
+});
+
+router.get("/tools/resume-builder", (req, res) => {
+  trackTool("resume-builder", "views");
+  res.render("tools/resume-builder", {
+    title: "ATS Student Resume Builder | CampusNotes",
+    currUser: req.user || null,
+  });
+});
+
+router.get("/tools/exam-countdown", (req, res) => {
+  trackTool("exam-countdown", "views");
+  res.render("tools/exam-countdown", {
+    title: "Exam Countdown & Study Planner | CampusNotes",
+    currUser: req.user || null,
+  });
+});
+
+router.get("/tools/qr-generator", (req, res) => {
+  trackTool("qr-generator", "views");
+  res.render("tools/qr-generator", {
+    title: "QR Code Generator | CampusNotes",
     currUser: req.user || null,
   });
 });
