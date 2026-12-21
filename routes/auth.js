@@ -55,6 +55,7 @@ router.post("/oauth2callback", async (req, res) => {
       }
     }
 
+    if (user.isServiceAccount) return res.status(403).json({ success: false, error: 'Access denied' });
     req.login(user, (err) => {
       if (err) throw err;
       console.log("loggedin");
@@ -143,7 +144,7 @@ router.get("/forgot", (req, res) => {
 router.post("/forgot/send-otp", async (req, res) => {
   const { email } = req.body;
   const user = await User.findOne({ email });
-  if (!user) {
+  if (!user || user.isServiceAccount) {
     return res.render("auth/forgot", {
       step: "email",
       flash: { type: "error", message: "Email not registered." },
@@ -176,7 +177,7 @@ router.post("/forgot/verify", async (req, res) => {
   const { email, otp, password, confirmPassword } = req.body;
 
   const user = await User.findOne({ email });
-  if (!user) {
+  if (!user || user.isServiceAccount) {
     return res.render("auth/forgot", {
       step: "email",
       flash: { type: "error", message: "Invalid request." },
@@ -227,7 +228,7 @@ router.post("/forgot/verify", async (req, res) => {
 router.post("/forgot/resend", async (req, res) => {
   const { email } = req.body;
   const user = await User.findOne({ email });
-  if (!user) {
+  if (!user || user.isServiceAccount) {
     return res.render("auth/forgot", {
       step: "email",
       flash: { type: "error", message: "Email not registered." },

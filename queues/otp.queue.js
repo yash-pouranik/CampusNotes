@@ -19,4 +19,4 @@ async function addEmailJob(data, delay = 0) {
     console.log(`Email job added to queue with delay: ${delay}ms`);
 }
 
-module.exports = { addEmailJob };
+module.exports = { addEmailJob, emailQueue };

@@ -164,6 +164,16 @@ class AIService {
         return response.text();
     }
 
+    // Ingestion-only structured classification. Existing Campus AI chat stays unchanged.
+    async classifyAcademicResource({ input, runId, env = process.env, reserve, finish }) {
+        const { createProviders } = require('./ingestion/academicProviders');
+        const { classifyWithFallback } = require('./ingestion/classificationRunner');
+        return classifyWithFallback({
+            input, runId, reserve, finish,
+            providers: createProviders({ http: axios, env })
+        });
+    }
+
     async generateDescriptionFromText(extractedText, noteMetadata) {
         const prompt = `Write a highly detailed, 250 to 300-word SEO-friendly summary of this study material.
 Metadata:

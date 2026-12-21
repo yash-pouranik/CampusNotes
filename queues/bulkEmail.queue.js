@@ -58,4 +58,4 @@ async function queueInvitationEmails(students, stats) {
     }
 }
 
-module.exports = { queueBulkEmails, queueInvitationEmails };
+module.exports = { queueBulkEmails, queueInvitationEmails, bulkEmailQueue };

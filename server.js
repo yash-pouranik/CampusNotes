@@ -36,7 +36,12 @@ app.use(express.static(path.join(__dirname, "public"), {
 }));
 
 const connectDB = require('./config/db');
-connectDB();
+connectDB().then(async () => {
+  if (process.env.INGESTION_DISCOVERY_WORKER_ENABLED === 'true') {
+    const { startDiscoveryWorker } = require('./worker/contentIngestion.worker');
+    await startDiscoveryWorker();
+  }
+}).catch(() => console.error('Content ingestion worker startup failed'));
 
 const User = require("./models/user"); 
 const Note = require('./models/note');
@@ -108,6 +113,8 @@ const chatRoutes = require("./routes/chat");
 
 
 app.use('/', notesRoutes); 
+app.use('/admin/ingestion-review', require('./routes/ingestionReview'));
+app.use('/dashboard/mq', require('./routes/mqRoutes'));
 app.use('/dashboard', dash);
 app.use('/api', apiR);
 app.use('/', authRoutes);
@@ -229,7 +236,7 @@ app.get("/sitemap.xml", async (req, res) => {
       { url: "/faq", priority: "0.6", changefreq: "monthly" }
     ];
 
-    const notes = await Note.find({ isVerified: { $ne: false } })
+    const notes = await Note.find(require('./services/ingestion/noteVisibility').publicNotes())
       .select("_id slug updatedAt createdAt")
       .limit(1000)
       .sort({ updatedAt: -1 });

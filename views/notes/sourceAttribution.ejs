@@ -1,0 +1,9 @@
+<section class="bg-surface-dark border border-border-dark rounded-xl p-6 space-y-2" aria-label="Source and licensing">
+  <h3 class="text-lg font-bold text-white">Source &amp; licensing</h3>
+  <p>Source: <% if (attribution.sourceUrl) { %><a href="<%= attribution.sourceUrl %>" rel="noopener noreferrer" class="underline"><%= attribution.sourceName %></a><% } else { %><%= attribution.sourceName %><% } %></p>
+  <% if (attribution.author) { %><p>Author / rights holder: <%= attribution.author %></p><% } %>
+  <p>License: <% if (attribution.licenseUrl) { %><a href="<%= attribution.licenseUrl %>" rel="noopener noreferrer" class="underline"><%= attribution.license %></a><% } else { %><%= attribution.license %><% } %></p>
+  <% if (attribution.attribution) { %><p><%= attribution.attribution %></p><% } %>
+  <% if (attribution.changeNotice) { %><p>Changes: <%= attribution.changeNotice %></p><% } %>
+  <% if (attribution.license === 'License not verified') { %><p class="text-sm text-gray-400">Availability on CampusNotes does not establish redistribution rights or transfer copyright.</p><% } %>
+</section>
