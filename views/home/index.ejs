@@ -110,7 +110,18 @@
 </style>
 
 <!-- Hero Section -->
-<header class="relative pt-4 pb-24 lg:pb-40 overflow-hidden">
+<header id="hero-stage" class="relative pt-4 pb-24 lg:pb-40 overflow-hidden">
+  <!-- Tiny White Stickman Jumper -->
+  <div id="hero-stickman" class="hidden md:block absolute z-30 pointer-events-none" style="width:22px;height:30px;left:120px;top:40px;will-change:transform,left,top;">
+    <svg viewBox="0 0 24 34" width="22" height="30" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="6" r="4" fill="#ffffff" stroke="none"/>
+      <line x1="12" y1="10" x2="12" y2="21"/>
+      <line id="sm-arm-l" x1="12" y1="13" x2="6" y2="18"/>
+      <line id="sm-arm-r" x1="12" y1="13" x2="18" y2="18"/>
+      <line id="sm-leg-l" x1="12" y1="21" x2="7" y2="31"/>
+      <line id="sm-leg-r" x1="12" y1="21" x2="17" y2="31"/>
+    </svg>
+  </div>
   <div class="glow-point"></div>
   <!-- Grid Background Pattern -->
   <div class="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none"></div>
