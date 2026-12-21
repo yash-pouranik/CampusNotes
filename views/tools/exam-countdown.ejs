@@ -1,0 +1,116 @@
+<%- contentFor('body') %>
+
+<head>
+  <meta name="description" content="Free Exam Countdown & Study Planner for college students. Track days left for your exams and manage your revision checklist in your browser." />
+  <meta name="keywords" content="exam countdown timer, study planner for students, semester exam countdown, revision tracker" />
+  <link rel="canonical" href="https://campusnotes.bitbros.in/tools/exam-countdown" />
+  <meta property="og:title" content="Exam Countdown & Study Planner | CampusNotes" />
+  <meta property="og:description" content="Track days left for your exams with a live countdown and revision checklist." />
+  <meta property="og:url" content="https://campusnotes.bitbros.in/tools/exam-countdown" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Exam Countdown & Study Planner",
+    "url": "https://campusnotes.bitbros.in/tools/exam-countdown",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+  }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: { primary: "#FF5722", "background-dark": "#0a0a0a", "surface-dark": "#141414", "surface-dark-lighter": "#1d1d1d", "border-dark": "#262626" },
+          fontFamily: { display: ["Poppins", "system-ui", "sans-serif"], sans: ["Poppins", "system-ui", "sans-serif"] },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { font-family: 'Poppins', system-ui, -apple-system, sans-serif; }
+    body { background-color: #0a0a0a !important; color: #ffffff !important; padding-top: 76px !important; }
+  </style>
+</head>
+
+<div class="min-h-screen bg-[#0a0a0a] text-white px-4 py-6 md:px-8">
+  <div class="max-w-3xl mx-auto">
+
+    <div class="mb-6 pb-4 border-b border-[#262626]">
+      <div class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#FF5722] uppercase tracking-wider mb-1">
+        <span class="material-icons text-[14px]">timer</span>
+        100% Browser-Side &bull; Auto-Saved
+      </div>
+      <h1 class="text-xl md:text-2xl font-semibold text-white">Exam Countdown &amp; Study Planner</h1>
+    </div>
+
+    <!-- Add Exam Form -->
+    <div class="bg-[#141414] border border-[#262626] rounded-md p-4 mb-5 flex flex-col sm:flex-row gap-2.5">
+      <input type="text" id="ex-name" placeholder="Subject / Exam Name (e.g. DBMS)" class="flex-1 bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+      <input type="date" id="ex-date" class="bg-[#1d1d1d] border border-[#262626] focus:border-[#FF5722] rounded-md px-3 py-2 text-xs text-white outline-none" />
+      <button onclick="addExam()" class="px-4 py-2 bg-[#FF5722] hover:bg-[#F4511E] text-white text-xs font-medium rounded-md cursor-pointer">Add Exam</button>
+    </div>
+
+    <!-- Exams List -->
+    <div id="exams-list" class="space-y-3"></div>
+
+  </div>
+</div>
+
+<script>
+  const KEY = "cn_exam_countdowns";
+  let exams = JSON.parse(localStorage.getItem(KEY) || "[]");
+
+  function saveAndRender() {
+    localStorage.setItem(KEY, JSON.stringify(exams));
+    const list = document.getElementById("exams-list");
+    if (exams.length === 0) {
+      list.innerHTML = '<div class="bg-[#141414] border border-[#262626] rounded-md p-6 text-center text-xs text-white/50">No exams added yet. Add your next exam above!</div>';
+      return;
+    }
+    const now = new Date();
+    list.innerHTML = exams
+      .map((ex, i) => {
+        const target = new Date(ex.date + "T09:00:00");
+        const diff = target - now;
+        const days = Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+        return `
+        <div class="bg-[#141414] border border-[#262626] rounded-md p-4 flex items-center justify-between gap-4">
+          <div>
+            <div class="text-sm font-semibold text-white">${ex.name}</div>
+            <div class="text-[11px] text-white/50 mt-0.5">${ex.date}</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="px-3 py-1.5 bg-[#1d1d1d] border border-[#FF5722]/40 rounded-md text-center">
+              <div class="text-lg font-bold text-[#FF5722] leading-none">${days}</div>
+              <div class="text-[9px] text-white/60 uppercase mt-0.5">Days Left</div>
+            </div>
+            <button onclick="exams.splice(${i},1); saveAndRender();" class="p-1.5 rounded-md bg-[#1d1d1d] hover:bg-[#262626] text-white/60 hover:text-[#FF5722] cursor-pointer">
+              <span class="material-icons text-[16px]">delete_outline</span>
+            </button>
+          </div>
+        </div>`;
+      })
+      .join("");
+  }
+
+  function addExam() {
+    const name = document.getElementById("ex-name").value.trim();
+    const date = document.getElementById("ex-date").value;
+    if (!name || !date) return;
+    exams.push({ name, date });
+    exams.sort((a, b) => a.date.localeCompare(b.date));
+    document.getElementById("ex-name").value = "";
+    saveAndRender();
+    fetch("/tools/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tool: "exam-countdown", action: "use" }) }).catch(() => {});
+  }
+
+  saveAndRender();
+</script>
