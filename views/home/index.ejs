@@ -712,3 +712,83 @@
     active.classList.add("bg-primary", "text-white");
   }
 </script>
+
+<script>
+  // Tiny White Stickman Platformer in Hero
+  (function () {
+    const stage = document.getElementById("hero-stage");
+    const man = document.getElementById("hero-stickman");
+    const legL = document.getElementById("sm-leg-l");
+    const legR = document.getElementById("sm-leg-r");
+    const armL = document.getElementById("sm-arm-l");
+    const armR = document.getElementById("sm-arm-r");
+    if (!stage || !man) return;
+
+    function getPlatforms() {
+      const sRect = stage.getBoundingClientRect();
+      const els = stage.querySelectorAll("a.animate-float, h1, a[href='/explore'], a[href='/tools'], a[href='/upload']");
+      const list = [];
+      els.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.width > 30 && r.height > 10) {
+          list.push({ left: r.left - sRect.left + 8, right: r.right - sRect.left - 28, top: r.top - sRect.top - 30 });
+        }
+      });
+      return list;
+    }
+
+    let platforms = getPlatforms();
+    window.addEventListener("resize", () => { platforms = getPlatforms(); });
+
+    let currentPlat = platforms[0] || { left: 100, right: 300, top: 80 };
+    let x = currentPlat.left + 10, y = currentPlat.top, dir = 1, state = "walk", walkTicks = 0;
+    let jumpStart = null, jumpFrom = null, jumpTo = null, jumpDur = 550;
+
+    function loop(ts) {
+      if (window.innerWidth < 768 || platforms.length === 0) {
+        requestAnimationFrame(loop);
+        return;
+      }
+
+      if (state === "walk") {
+        x += dir * 1.15;
+        walkTicks += 0.25;
+        const swing = Math.sin(walkTicks) * 4;
+        legL.setAttribute("x2", 7 + swing);
+        legR.setAttribute("x2", 17 - swing);
+        armL.setAttribute("y2", 18 - swing * 0.5);
+        armR.setAttribute("y2", 18 + swing * 0.5);
+        y = currentPlat.top;
+
+        if (x >= currentPlat.right || x <= currentPlat.left) {
+          const next = platforms[Math.floor(Math.random() * platforms.length)];
+          const targetX = Math.max(next.left, Math.min(next.right, next.left + Math.random() * (next.right - next.left)));
+          jumpFrom = { x, y };
+          jumpTo = { x: targetX, y: next.top };
+          currentPlat = next;
+          dir = jumpTo.x >= jumpFrom.x ? 1 : -1;
+          jumpStart = ts;
+          state = "jump";
+        }
+      } else if (state === "jump") {
+        const t = Math.min(1, (ts - jumpStart) / jumpDur);
+        x = jumpFrom.x + (jumpTo.x - jumpFrom.x) * t;
+        const arc = Math.sin(t * Math.PI) * 55;
+        y = jumpFrom.y + (jumpTo.y - jumpFrom.y) * t - arc;
+        armL.setAttribute("y2", 8);
+        armR.setAttribute("y2", 8);
+        if (t >= 1) {
+          state = "walk";
+          armL.setAttribute("y2", 18);
+          armR.setAttribute("y2", 18);
+        }
+      }
+
+      man.style.left = x + "px";
+      man.style.top = y + "px";
+      man.style.transform = dir < 0 ? "scaleX(-1)" : "scaleX(1)";
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  })();
+</script>
