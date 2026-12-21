@@ -3,7 +3,7 @@
 
 
 <!-- Tailwind & Google Fonts injection -->
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script>
@@ -12,18 +12,19 @@
     theme: {
       extend: {
         colors: {
-          "primary": "#FF5722", // Core Orange (Deep Orange 500 equivalent)
+          "primary": "#FF5722",
           "primary-hover": "#F4511E",
-          "accent-blue": "#3B82F6", // Blue
-          "accent-green": "#22C55E", // Green
-          "accent-purple": "#A855F7", // Purple
-          "background-dark": "#050505", // Almost Pure Black (GitHub/Vercel style)
-          "surface-dark": "#0A0A0A", // Slightly lighter for cards
-          "surface-dark-lighter": "#171717", // Interactive states
-          "border-dark": "#27272A", // Zinc-800 for borders
+          "accent-blue": "#3B82F6",
+          "accent-green": "#22C55E",
+          "accent-purple": "#A855F7",
+          "background-dark": "#0a0a0a",
+          "surface-dark": "#141414",
+          "surface-dark-lighter": "#1d1d1d",
+          "border-dark": "#262626",
         },
         fontFamily: {
-          "display": ["Inter", "system-ui", "sans-serif"]
+          "display": ["Poppins", "system-ui", "sans-serif"],
+          "sans": ["Poppins", "system-ui", "sans-serif"]
         },
         backgroundImage: {
           'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
@@ -34,22 +35,23 @@
 </script>
 
 <style>
-  /* Page specific overrides */
+  * {
+    font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+  }
   body {
-    background-color: #050505 !important;
-    color: #ffffff; /* Main writes white */
-    font-family: 'Inter', sans-serif;
+    background-color: #0a0a0a !important;
+    color: #ffffff;
   }
   
   /* Text Gradients */
   .text-gradient {
-    background: linear-gradient(to right, #FF5722, #A855F7);
+    background: linear-gradient(135deg, #FF5722, #FF9800, #A855F7);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
   
   .text-gradient-blue {
-    background: linear-gradient(to right, #3B82F6, #22C55E);
+    background: linear-gradient(135deg, #3B82F6, #22C55E);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
@@ -57,9 +59,9 @@
   /* Glow Effects */
   .glow-point {
     position: absolute;
-    width: 300px;
-    height: 300px;
-    background: radial-gradient(circle, rgba(255, 87, 34, 0.15) 0%, rgba(0,0,0,0) 70%);
+    width: 340px;
+    height: 340px;
+    background: radial-gradient(circle, rgba(255, 87, 34, 0.2) 0%, rgba(0,0,0,0) 70%);
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
@@ -67,33 +69,31 @@
     z-index: 0;
   }
   
-  /* Card Style */
+  /* Playful Card Style */
   .saas-card {
-    background: rgba(23, 23, 23, 0.6);
-    backdrop-filter: blur(12px);
-    border: 1px solid #27272A;
-    transition: all 0.3s ease;
+    background: #141414;
+    border: 1px solid #262626;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.25s ease;
   }
   .saas-card:hover {
-    border-color: #52525B;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5); 
+    border-color: #FF5722;
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: 0 12px 30px -8px rgba(255, 87, 34, 0.22); 
+  }
+
+  @keyframes floatSlow {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+  .animate-float {
+    animation: floatSlow 3.5s ease-in-out infinite;
   }
 
   /* Custom Scrollbar */
-  ::-webkit-scrollbar {
-    width: 8px;
-  }
-  ::-webkit-scrollbar-track {
-    background: #050505; 
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #333; 
-    border-radius: 4px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #555; 
-  }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #0a0a0a; }
+  ::-webkit-scrollbar-thumb { background: #262626; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #FF5722; }
 </style>
 
 <!-- Hero Section -->
