@@ -1,0 +1,86 @@
+<!-- ReachOut House Ad -->
+<aside id="reachout-ad" class="ro-ad-card" role="complementary" aria-label="ReachOut promotion">
+  <div class="ro-ad-top">
+    <div class="ro-ad-brand">
+      <svg class="ro-ad-wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="-24 -4 1208 270" role="img" aria-label="reachout">
+        <path fill="none" stroke="#a9afff" stroke-width="44" d="M22 190V172C22 128 42 108 64 108C88 108 100 124 100 154" />
+        <path fill="#ffffff" d="M0 86H44V212C44 229 34 240 17 240H0ZM415 86H459V240H415ZM1018 86H1062V240H1018ZM1074 86H1160V124H1074ZM154 153H280V179H154Z" />
+        <g fill="none" stroke="#ffffff" stroke-width="44">
+          <path d="M270 179V163A58 58 0 1 0 239.200 214.200" />
+          <circle cx="379" cy="163" r="58" />
+          <path d="M589.800 119.900A58 58 0 1 0 589.800 206.100" />
+          <path d="M641 20V240M641 170C641 128 660 108 686 108C712 108 728 126 728 158V240" />
+          <circle cx="842" cy="163" r="58" />
+          <path d="M956 86V166C956 200 972 218 998 218C1024 218 1040 200 1040 166" />
+          <path d="M1116 44V184C1116 208 1126 218 1148 218H1160" />
+        </g>
+      </svg>
+      <span class="ro-ad-badge">Our App</span>
+    </div>
+    <button type="button" class="ro-ad-close" id="reachout-ad-close" aria-label="Dismiss ReachOut ad">&times;</button>
+  </div>
+
+  <a class="ro-ad-link"
+     id="reachout-ad-link"
+     href="https://reachout.urbackend.in/?utm_source=campusnotes&utm_medium=house_ad&utm_campaign=floating_card"
+     target="_blank"
+     rel="noopener noreferrer">
+    <div>
+      <p class="ro-ad-headline">Your work already fits <mark class="ro-ad-mark">a startup</mark>.</p>
+      <p class="ro-ad-desc">Add your resume. Get matched startups &amp; verified emails. Free for 10 companies.</p>
+    </div>
+    <span class="ro-ad-cta">Try free <span class="ro-ad-arrow" aria-hidden="true">&rarr;</span></span>
+  </a>
+</aside>
+
+<script>
+  (function () {
+    var KEY = 'cn_reachout_ad_dismissed';
+    var ad = document.getElementById('reachout-ad');
+    if (!ad) return;
+
+    try {
+      if (sessionStorage.getItem(KEY) === '1') {
+        ad.remove();
+        return;
+      }
+    } catch (e) {}
+
+    if (window.location.pathname.startsWith('/chat')) {
+      ad.classList.add('ro-ad-chat');
+    }
+
+    var aiWidget = document.getElementById('ai-chat-widget');
+    if (aiWidget && aiWidget.style.display !== 'none') {
+      ad.classList.add('ro-ad-has-chat');
+    }
+
+    requestAnimationFrame(function () {
+      ad.classList.add('is-visible');
+    });
+
+    var closeBtn = document.getElementById('reachout-ad-close');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        ad.classList.remove('is-visible');
+        try {
+          sessionStorage.setItem(KEY, '1');
+        } catch (err) {}
+        setTimeout(function () { ad.remove(); }, 280);
+      });
+    }
+
+    var link = document.getElementById('reachout-ad-link');
+    if (link) {
+      link.addEventListener('click', function () {
+        if (typeof gtag === 'function') {
+          gtag('event', 'reachout_ad_click', {
+            page_path: window.location.pathname
+          });
+        }
+      });
+    }
+  })();
+</script>

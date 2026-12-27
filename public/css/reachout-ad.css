@@ -1,0 +1,252 @@
+/* =========================================
+   ReachOut House Ad (Every Page)
+   Scoped with .ro-ad-* to avoid clashes
+   ========================================= */
+
+.ro-ad-card {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 9980;
+  width: 288px;
+  max-width: calc(100vw - 40px);
+  background: #1f1fff;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+  padding: 14px 15px 15px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.58), 0 4px 16px rgba(31, 31, 255, 0.35);
+  font-family: 'Inter', 'Poppins', system-ui, -apple-system, sans-serif;
+  line-height: 1.4;
+  box-sizing: border-box;
+  opacity: 0;
+  transform: translateY(14px) scale(0.98);
+  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.ro-ad-card.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.ro-ad-card * {
+  box-sizing: border-box;
+}
+
+.ro-ad-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ro-ad-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ro-ad-wordmark {
+  display: block;
+  width: 82px;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.ro-ad-badge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #e8eaff;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ro-ad-close {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(20, 20, 43, 0.22);
+  color: #e8eaff;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.ro-ad-close:hover {
+  background: rgba(20, 20, 43, 0.45);
+  color: #ffffff;
+}
+
+.ro-ad-link {
+  display: block;
+  color: #ffffff !important;
+  text-decoration: none !important;
+}
+
+.ro-ad-headline {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.28;
+  color: #ffffff;
+}
+
+.ro-ad-mark {
+  background: #fff04a;
+  color: #14142b;
+  padding: 0 4px 1px;
+  border-radius: 3px;
+  font-weight: 800;
+}
+
+.ro-ad-desc {
+  margin: 0 0 12px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #e8eaff;
+}
+
+.ro-ad-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: #fff04a;
+  color: #14142b;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.ro-ad-link:hover .ro-ad-cta {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(20, 20, 43, 0.3);
+  filter: brightness(1.03);
+}
+
+.ro-ad-arrow {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+.ro-ad-link:hover .ro-ad-arrow {
+  transform: translateX(2px);
+}
+
+/* Compact fit inside /chat desktop sidebar (250px wide) */
+.ro-ad-card.ro-ad-chat {
+  left: 12px;
+  bottom: 12px;
+  width: 226px;
+  padding: 12px;
+  border-radius: 12px;
+}
+
+.ro-ad-card.ro-ad-chat .ro-ad-headline {
+  font-size: 13.5px;
+}
+
+.ro-ad-card.ro-ad-chat .ro-ad-desc {
+  font-size: 11px;
+  margin-bottom: 10px;
+}
+
+.ro-ad-card.ro-ad-chat .ro-ad-cta {
+  padding: 7px 10px;
+  font-size: 11.5px;
+}
+
+/* Mobile: sleek compact horizontal bar so it stays unobtrusive */
+@media (max-width: 640px) {
+  .ro-ad-card,
+  .ro-ad-card.ro-ad-chat {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+    max-width: none;
+    padding: 10px 12px;
+    border-radius: 12px;
+  }
+
+  /* Leave room for the bottom-right AI chat button when logged in */
+  .ro-ad-card.ro-ad-has-chat {
+    right: 84px;
+    bottom: 16px;
+  }
+
+  .ro-ad-card.ro-ad-chat {
+    bottom: 74px;
+  }
+
+  .ro-ad-top {
+    margin-bottom: 6px;
+  }
+
+  .ro-ad-wordmark {
+    width: 72px;
+  }
+
+  .ro-ad-desc {
+    display: none;
+  }
+
+  .ro-ad-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .ro-ad-headline {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.25;
+  }
+
+  .ro-ad-cta {
+    width: auto;
+    flex-shrink: 0;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+}
+
+@media print {
+  .ro-ad-card {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ro-ad-card,
+  .ro-ad-cta,
+  .ro-ad-arrow,
+  .ro-ad-close {
+    transition: none !important;
+  }
+}
