@@ -1,0 +1,299 @@
+<%- contentFor('body') %>
+
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#FF5722",
+            "reachout": "#1f1fff",
+            "reachout-mark": "#fff04a",
+            "background-dark": "#0a0a0a",
+            "surface-dark": "#141414",
+            "surface-dark-lighter": "#1d1d1d",
+            "border-dark": "#262626",
+          },
+          fontFamily: {
+            display: ["Poppins", "system-ui", "sans-serif"],
+            sans: ["Poppins", "system-ui", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { font-family: 'Poppins', system-ui, -apple-system, sans-serif; }
+    body { background-color: #0a0a0a !important; color: #ffffff !important; padding-top: 76px !important; }
+  </style>
+</head>
+
+<div class="min-h-screen bg-[#0a0a0a] text-white px-4 py-6 md:px-8 pb-24">
+  <div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4 border-b border-[#262626]">
+      <div>
+        <div class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#FF5722] uppercase tracking-wider mb-1">
+          <span class="material-icons text-[14px]">ads_click</span>
+          Admin Dashboard
+        </div>
+        <h1 class="text-xl md:text-2xl font-semibold text-white">House Ads Performance</h1>
+        <p class="text-xs text-white/55 mt-1">Impressions, clicks, CTR &amp; page breakdown (IST dates)</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Range Filter -->
+        <div class="inline-flex bg-[#141414] border border-[#262626] rounded-md p-1 gap-1 text-xs">
+          <a href="/dashboard/ads?range=7"
+             class="px-3 py-1.5 rounded <%= range === '7' ? 'bg-[#FF5722] text-white font-medium' : 'text-white/70 hover:text-white hover:bg-[#1d1d1d]' %>">
+            7 Days
+          </a>
+          <a href="/dashboard/ads?range=30"
+             class="px-3 py-1.5 rounded <%= range === '30' ? 'bg-[#FF5722] text-white font-medium' : 'text-white/70 hover:text-white hover:bg-[#1d1d1d]' %>">
+            30 Days
+          </a>
+          <a href="/dashboard/ads?range=all"
+             class="px-3 py-1.5 rounded <%= range === 'all' ? 'bg-[#FF5722] text-white font-medium' : 'text-white/70 hover:text-white hover:bg-[#1d1d1d]' %>">
+            All Time
+          </a>
+        </div>
+
+        <a href="/dashboard" class="px-3.5 py-2 bg-[#141414] hover:bg-[#1d1d1d] border border-[#262626] rounded-md text-xs text-white/80 hover:text-white inline-flex items-center gap-1.5">
+          <span class="material-icons text-[15px]">arrow_back</span>
+          Dashboard
+        </a>
+      </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-[#141414] border border-[#262626] rounded-md p-4">
+        <div class="text-[11px] text-white/60 uppercase tracking-wide">Impressions</div>
+        <div class="text-2xl font-bold text-white mt-1"><%= summary.impressions.toLocaleString('en-IN') %></div>
+        <div class="text-[11px] text-white/45 mt-1">
+          <%= range === 'all' ? 'All time' : `Last ${range} days` %>
+        </div>
+      </div>
+
+      <div class="bg-[#141414] border border-[#262626] rounded-md p-4">
+        <div class="text-[11px] text-white/60 uppercase tracking-wide">Clicks</div>
+        <div class="text-2xl font-bold text-[#fff04a] mt-1"><%= summary.clicks.toLocaleString('en-IN') %></div>
+        <div class="text-[11px] text-white/45 mt-1">Outbound to ReachOut</div>
+      </div>
+
+      <div class="bg-[#141414] border border-[#262626] rounded-md p-4">
+        <div class="text-[11px] text-white/60 uppercase tracking-wide">CTR</div>
+        <div class="text-2xl font-bold text-[#22C55E] mt-1"><%= summary.ctr %>%</div>
+        <div class="text-[11px] text-white/45 mt-1">Clicks &divide; Impressions</div>
+      </div>
+
+      <div class="bg-[#141414] border border-[#262626] rounded-md p-4">
+        <div class="text-[11px] text-white/60 uppercase tracking-wide">Dismissals</div>
+        <div class="text-2xl font-bold text-white/90 mt-1"><%= summary.dismissals.toLocaleString('en-IN') %></div>
+        <div class="text-[11px] text-white/45 mt-1"><%= summary.dismissRate %>% dismiss rate</div>
+      </div>
+    </div>
+
+    <!-- Daily Chart + Device Breakdown -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 bg-[#141414] border border-[#262626] rounded-md p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold text-white">Daily Impressions &amp; Clicks</h2>
+          <span class="text-[11px] text-white/45">IST (+05:30)</span>
+        </div>
+        <div id="ads-trend-chart" class="w-full" style="min-height: 260px;"></div>
+      </div>
+
+      <div class="bg-[#141414] border border-[#262626] rounded-md p-4 flex flex-col">
+        <h2 class="text-sm font-semibold text-white mb-3">By Device</h2>
+        <% if (byDevice.length === 0) { %>
+          <div class="flex-1 flex items-center justify-center text-xs text-white/45 py-8">No data yet.</div>
+        <% } else { %>
+          <div class="space-y-3">
+            <% byDevice.forEach(d => { %>
+              <div class="bg-[#1d1d1d] border border-[#262626] rounded-md p-3">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-medium text-white capitalize inline-flex items-center gap-1.5">
+                    <span class="material-icons text-[15px] text-white/60"><%= d.device === 'mobile' ? 'smartphone' : (d.device === 'desktop' ? 'laptop' : 'devices') %></span>
+                    <%= d.device %>
+                  </span>
+                  <span class="text-xs font-semibold text-[#22C55E]"><%= d.ctr %>% CTR</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-[11px]">
+                  <div>
+                    <div class="text-white/45">Views</div>
+                    <div class="text-white font-medium"><%= d.impressions.toLocaleString('en-IN') %></div>
+                  </div>
+                  <div>
+                    <div class="text-white/45">Clicks</div>
+                    <div class="text-[#fff04a] font-medium"><%= d.clicks.toLocaleString('en-IN') %></div>
+                  </div>
+                  <div>
+                    <div class="text-white/45">Closed</div>
+                    <div class="text-white/80 font-medium"><%= d.dismissals.toLocaleString('en-IN') %></div>
+                  </div>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Per-Ad Breakdown -->
+    <div class="bg-[#141414] border border-[#262626] rounded-md overflow-hidden">
+      <div class="px-4 py-3 border-b border-[#262626] flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-white">By Ad Campaign</h2>
+        <span class="text-[11px] text-white/45"><%= byAd.length %> campaign(s)</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-[#1d1d1d] border-b border-[#262626] text-white/70 uppercase text-[10px] tracking-wider">
+              <th class="px-4 py-3">Ad ID</th>
+              <th class="px-4 py-3">Impressions</th>
+              <th class="px-4 py-3">Clicks</th>
+              <th class="px-4 py-3">CTR</th>
+              <th class="px-4 py-3">Dismissals</th>
+              <th class="px-4 py-3 text-right">Destination</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#262626]">
+            <% if (byAd.length === 0) { %>
+              <tr>
+                <td colspan="6" class="px-4 py-8 text-center text-white/50">No ad impressions recorded yet. Visit any public page to trigger tracking.</td>
+              </tr>
+            <% } else { %>
+              <% byAd.forEach(item => { %>
+                <tr class="hover:bg-[#1d1d1d]/60 transition-colors">
+                  <td class="px-4 py-3 font-medium text-white">
+                    <span class="inline-flex items-center gap-2">
+                      <span class="w-2.5 h-2.5 rounded-full bg-[#1f1fff] border border-white/30"></span>
+                      <%= item.adId %>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 text-white/85"><%= item.impressions.toLocaleString('en-IN') %></td>
+                  <td class="px-4 py-3 font-semibold text-[#fff04a]"><%= item.clicks.toLocaleString('en-IN') %></td>
+                  <td class="px-4 py-3 font-semibold text-[#22C55E]"><%= item.ctr %>%</td>
+                  <td class="px-4 py-3 text-white/65"><%= item.dismissals.toLocaleString('en-IN') %></td>
+                  <td class="px-4 py-3 text-right">
+                    <% if (item.adId.startsWith('reachout')) { %>
+                      <a href="https://reachout.urbackend.in/" target="_blank" rel="noopener noreferrer" class="text-[#a9afff] hover:underline">reachout.urbackend.in &rarr;</a>
+                    <% } else { %>
+                      <span class="text-white/40">&mdash;</span>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Top Pages Breakdown -->
+    <div class="bg-[#141414] border border-[#262626] rounded-md overflow-hidden">
+      <div class="px-4 py-3 border-b border-[#262626] flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-white">Top Pages</h2>
+        <span class="text-[11px] text-white/45">Dynamic IDs grouped (/notes/:note, /profile/:user)</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-[#1d1d1d] border-b border-[#262626] text-white/70 uppercase text-[10px] tracking-wider">
+              <th class="px-4 py-3">Page Path</th>
+              <th class="px-4 py-3">Impressions</th>
+              <th class="px-4 py-3">Clicks</th>
+              <th class="px-4 py-3">CTR</th>
+              <th class="px-4 py-3 text-right">Dismissals</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#262626]">
+            <% if (byPage.length === 0) { %>
+              <tr>
+                <td colspan="5" class="px-4 py-8 text-center text-white/50">No page data recorded yet.</td>
+              </tr>
+            <% } else { %>
+              <% byPage.forEach(p => { %>
+                <tr class="hover:bg-[#1d1d1d]/60 transition-colors">
+                  <td class="px-4 py-3 font-mono text-[11.5px] text-white"><%= p.pagePath %></td>
+                  <td class="px-4 py-3 text-white/85"><%= p.impressions.toLocaleString('en-IN') %></td>
+                  <td class="px-4 py-3 font-semibold text-[#fff04a]"><%= p.clicks.toLocaleString('en-IN') %></td>
+                  <td class="px-4 py-3 font-semibold text-[#22C55E]"><%= p.ctr %>%</td>
+                  <td class="px-4 py-3 text-right text-white/65"><%= p.dismissals.toLocaleString('en-IN') %></td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="text-[11px] text-white/40">
+      Note: Bot user-agents and views/clicks from <code class="text-white/60">/dashboard/*</code> and <code class="text-white/60">/admin/*</code> are excluded so admin checks don't skew metrics.
+    </div>
+
+  </div>
+</div>
+
+<script>
+  (function () {
+    const daily = <%- JSON.stringify(dailySeries) %>;
+    const el = document.getElementById('ads-trend-chart');
+    if (!el || typeof ApexCharts === 'undefined') return;
+
+    if (!daily.length) {
+      el.innerHTML = '<div class="flex items-center justify-center h-[240px] text-xs text-white/45">No daily data recorded yet.</div>';
+      return;
+    }
+
+    const options = {
+      chart: {
+        type: 'area',
+        height: 260,
+        toolbar: { show: false },
+        background: 'transparent',
+        fontFamily: 'Poppins, system-ui, sans-serif'
+      },
+      series: [
+        { name: 'Impressions', data: daily.map(d => d.impressions) },
+        { name: 'Clicks', data: daily.map(d => d.clicks) }
+      ],
+      colors: ['#3B82F6', '#fff04a'],
+      stroke: { curve: 'smooth', width: 2 },
+      fill: {
+        type: 'gradient',
+        gradient: { shadeIntensity: 1, opacityFrom: 0.28, opacityTo: 0.02, stops: [0, 100] }
+      },
+      dataLabels: { enabled: false },
+      grid: { borderColor: '#262626', strokeDashArray: 4 },
+      xaxis: {
+        categories: daily.map(d => d.date),
+        labels: { style: { colors: '#9ca3af', fontSize: '10px' } },
+        axisBorder: { color: '#262626' },
+        axisTicks: { color: '#262626' }
+      },
+      yaxis: [
+        {
+          title: { text: 'Impressions', style: { color: '#9ca3af', fontSize: '10px' } },
+          labels: { style: { colors: '#9ca3af', fontSize: '10px' } }
+        },
+        {
+          opposite: true,
+          title: { text: 'Clicks', style: { color: '#fff04a', fontSize: '10px' } },
+          labels: { style: { colors: '#fff04a', fontSize: '10px' } }
+        }
+      ],
+      legend: { labels: { colors: '#d4d4d8' }, fontSize: '11px' },
+      tooltip: { theme: 'dark' }
+    };
+
+    new ApexCharts(el, options).render();
+  })();
+</script>

@@ -10,6 +10,27 @@ const axios = require('axios');
 const pdf = require('pdf-parse');
 const aiService = require("../services/ai");
 const Subscriber = require("../models/Subscriber");
+const AdStat = require("../models/adStat");
+
+function getIstDateString(date = new Date()) {
+    return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+    }).format(date);
+}
+
+function normalizeAdPagePath(rawPath) {
+    if (typeof rawPath !== "string" || !rawPath.trim()) return "/";
+    let p = rawPath.split("?")[0].split("#")[0].trim().toLowerCase();
+    if (!p.startsWith("/")) p = "/" + p;
+    if (p.length > 1 && p.endsWith("/")) p = p.slice(0, -1);
+    if (p.startsWith("/notes/")) return "/notes/:note";
+    if (p.startsWith("/profile/")) return "/profile/:user";
+    if (p.startsWith("/admin/verify/")) return "/admin/verify/:id";
+    return p.slice(0, 80);
+}
 
 
 router.get("/notes/list", isLoggedIn, async (req, res) => {
@@ -138,6 +159,49 @@ router.post("/subscribe", async (req, res) => {
     } catch (error) {
         console.error("Subscription Error:", error);
         res.status(500).json({ error: "Failed to subscribe. Please try again." });
+    }
+});
+
+router.post("/ads/track", async (req, res) => {
+    try {
+        const ua = req.headers["user-agent"] || "";
+        if (/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(ua)) {
+            return res.status(204).end();
+        }
+
+        const { adId, event, pagePath, device } = req.body || {};
+        const allowedEvents = {
+            impression: "impressions",
+            click: "clicks",
+            dismiss: "dismissals",
+        };
+        const incField = allowedEvents[event];
+        if (!incField) {
+            return res.status(400).json({ error: "Invalid event" });
+        }
+
+        const cleanAdId = typeof adId === "string" && /^[a-z0-9_-]{1,64}$/i.test(adId)
+            ? adId
+            : "reachout_floating_card";
+        const cleanPath = normalizeAdPagePath(pagePath);
+
+        if (cleanPath.startsWith("/dashboard") || cleanPath.startsWith("/admin")) {
+            return res.status(204).end();
+        }
+
+        const cleanDevice = device === "mobile" || device === "desktop" ? device : "unknown";
+        const date = getIstDateString();
+
+        await AdStat.findOneAndUpdate(
+            { adId: cleanAdId, date, pagePath: cleanPath, device: cleanDevice },
+            { $inc: { [incField]: 1 } },
+            { upsert: true, new: false }
+        );
+
+        return res.status(204).end();
+    } catch (error) {
+        console.error("Ad Track Error:", error);
+        return res.status(500).json({ error: "Failed to track ad event" });
     }
 });
 

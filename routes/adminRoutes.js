@@ -5,9 +5,152 @@ const User = require("../models/user");
 const DownloadLog = require("../models/downloadLog");
 const RequestNote = require("../models/reqNotes");
 const ToolUsage = require("../models/toolUsage");
+const AdStat = require("../models/adStat");
 const { isLoggedIn, isModerator } = require("../middlewares");
 const { queueInvitationEmails } = require("../queues/bulkEmail.queue");
 const emailLimiter = require("../services/emailLimiter");
+
+router.get("/ads", isLoggedIn, isModerator, async (req, res) => {
+  try {
+    const rawRange = String(req.query.range || "30");
+    const range = rawRange === "7" || rawRange === "all" ? rawRange : "30";
+
+    const getIstDate = (d) =>
+      new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(d);
+
+    const match = {};
+    if (range !== "all") {
+      const days = parseInt(range, 10);
+      const start = new Date();
+      start.setDate(start.getDate() - (days - 1));
+      match.date = { $gte: getIstDate(start) };
+    }
+
+    const withRate = (row) => {
+      const impressions = row.impressions || 0;
+      const clicks = row.clicks || 0;
+      const dismissals = row.dismissals || 0;
+      return {
+        ...row,
+        impressions,
+        clicks,
+        dismissals,
+        ctr: impressions > 0 ? ((clicks / impressions) * 100).toFixed(2) : "0.00",
+        dismissRate: impressions > 0 ? ((dismissals / impressions) * 100).toFixed(1) : "0.0",
+      };
+    };
+
+    const [totalsAgg, byAdAgg, byPageAgg, byDeviceAgg, dailyAgg] = await Promise.all([
+      AdStat.aggregate([
+        { $match: match },
+        {
+          $group: {
+            _id: null,
+            impressions: { $sum: "$impressions" },
+            clicks: { $sum: "$clicks" },
+            dismissals: { $sum: "$dismissals" },
+          },
+        },
+      ]),
+      AdStat.aggregate([
+        { $match: match },
+        {
+          $group: {
+            _id: "$adId",
+            impressions: { $sum: "$impressions" },
+            clicks: { $sum: "$clicks" },
+            dismissals: { $sum: "$dismissals" },
+          },
+        },
+        { $sort: { impressions: -1, clicks: -1 } },
+      ]),
+      AdStat.aggregate([
+        { $match: match },
+        {
+          $group: {
+            _id: "$pagePath",
+            impressions: { $sum: "$impressions" },
+            clicks: { $sum: "$clicks" },
+            dismissals: { $sum: "$dismissals" },
+          },
+        },
+        { $sort: { impressions: -1, clicks: -1 } },
+        { $limit: 25 },
+      ]),
+      AdStat.aggregate([
+        { $match: match },
+        {
+          $group: {
+            _id: "$device",
+            impressions: { $sum: "$impressions" },
+            clicks: { $sum: "$clicks" },
+            dismissals: { $sum: "$dismissals" },
+          },
+        },
+        { $sort: { impressions: -1 } },
+      ]),
+      AdStat.aggregate([
+        { $match: match },
+        {
+          $group: {
+            _id: "$date",
+            impressions: { $sum: "$impressions" },
+            clicks: { $sum: "$clicks" },
+            dismissals: { $sum: "$dismissals" },
+          },
+        },
+        { $sort: { _id: 1 } },
+      ]),
+    ]);
+
+    const summary = withRate(totalsAgg[0] || {});
+    const byAd = byAdAgg.map((r) => withRate({ adId: r._id, ...r }));
+    const byPage = byPageAgg.map((r) => withRate({ pagePath: r._id, ...r }));
+    const byDevice = byDeviceAgg.map((r) => withRate({ device: r._id || "unknown", ...r }));
+
+    let dailySeries = [];
+    if (range === "all") {
+      dailySeries = dailyAgg.map((r) => ({
+        date: r._id,
+        impressions: r.impressions || 0,
+        clicks: r.clicks || 0,
+      }));
+    } else {
+      const days = parseInt(range, 10);
+      const map = new Map(dailyAgg.map((r) => [r._id, r]));
+      for (let i = days - 1; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = getIstDate(d);
+        const rec = map.get(key);
+        dailySeries.push({
+          date: key,
+          impressions: rec ? rec.impressions : 0,
+          clicks: rec ? rec.clicks : 0,
+        });
+      }
+    }
+
+    res.render("dashboard/ads", {
+      title: "House Ads Analytics | CampusNotes Dashboard",
+      currUser: req.user,
+      range,
+      summary,
+      byAd,
+      byPage,
+      byDevice,
+      dailySeries,
+    });
+  } catch (err) {
+    console.error("Dashboard Ads Error:", err);
+    res.status(500).send("Failed to load ads analytics");
+  }
+});
 
 router.get("/tools", async (req, res) => {
   if (!req.user || !req.user.roles || !req.user.roles.isDev) {

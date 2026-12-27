@@ -36,8 +36,41 @@
 <script>
   (function () {
     var KEY = 'cn_reachout_ad_dismissed';
+    var AD_ID = 'reachout_floating_card';
     var ad = document.getElementById('reachout-ad');
     if (!ad) return;
+
+    function getDevice() {
+      return window.innerWidth <= 640 ? 'mobile' : 'desktop';
+    }
+
+    function trackAdEvent(eventName) {
+      var path = window.location.pathname || '/';
+      if (path.startsWith('/dashboard') || path.startsWith('/admin')) return;
+
+      var payload = JSON.stringify({
+        adId: AD_ID,
+        event: eventName,
+        pagePath: path,
+        device: getDevice()
+      });
+
+      try {
+        if (navigator.sendBeacon) {
+          var blob = new Blob([payload], { type: 'application/json' });
+          if (navigator.sendBeacon('/api/ads/track', blob)) return;
+        }
+      } catch (e) {}
+
+      try {
+        fetch('/api/ads/track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+          keepalive: true
+        }).catch(function () {});
+      } catch (e) {}
+    }
 
     try {
       if (sessionStorage.getItem(KEY) === '1') {
@@ -57,6 +90,7 @@
 
     requestAnimationFrame(function () {
       ad.classList.add('is-visible');
+      trackAdEvent('impression');
     });
 
     var closeBtn = document.getElementById('reachout-ad-close');
@@ -65,6 +99,7 @@
         e.preventDefault();
         e.stopPropagation();
         ad.classList.remove('is-visible');
+        trackAdEvent('dismiss');
         try {
           sessionStorage.setItem(KEY, '1');
         } catch (err) {}
@@ -75,6 +110,7 @@
     var link = document.getElementById('reachout-ad-link');
     if (link) {
       link.addEventListener('click', function () {
+        trackAdEvent('click');
         if (typeof gtag === 'function') {
           gtag('event', 'reachout_ad_click', {
             page_path: window.location.pathname
