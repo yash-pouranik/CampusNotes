@@ -1,0 +1,42 @@
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          primary: "#FF5722",
+          "background-dark": "#0a0a0a",
+          "surface-dark": "#141414",
+          "border-dark": "#262626",
+        },
+        fontFamily: { display: ["Poppins", "system-ui", "sans-serif"], sans: ["Poppins", "system-ui", "sans-serif"] },
+      },
+    },
+  };
+</script>
+<style>
+  body { background-color: #0a0a0a !important; color: #ffffff !important; padding-top: 76px !important; font-family: 'Poppins', system-ui, sans-serif; }
+</style>
+
+<div class="min-h-screen bg-[#0a0a0a] text-white px-4 py-8 md:px-8 pb-24">
+  <div class="max-w-6xl mx-auto space-y-8">
+    <header class="space-y-2">
+      <h1 class="text-2xl md:text-4xl font-bold text-white">Study Hubs</h1>
+      <p class="text-sm text-gray-400 max-w-2xl">Browse clean, organized collections of verified college notes and PYQs by university, course, and core subject.</p>
+    </header>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <% hubs.forEach(h => { %>
+        <a href="/hub/<%= h.slug %>"
+           class="bg-[#141414] border border-[#262626] hover:border-primary/70 rounded-xl p-5 flex flex-col gap-2 transition-all">
+          <h2 class="text-base font-semibold text-white"><%= h.h1 %></h2>
+          <p class="text-xs text-gray-400 line-clamp-2"><%= h.description %></p>
+          <span class="mt-auto pt-2 text-xs font-medium text-primary">Open Hub &rarr;</span>
+        </a>
+      <% }) %>
+    </div>
+  </div>
+</div>

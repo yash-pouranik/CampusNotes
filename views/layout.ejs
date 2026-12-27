@@ -20,6 +20,8 @@
   <link rel="stylesheet" href="/css/reachout-ad.css?v=20261227">
 
   <meta name="description" content="<%= typeof description !== 'undefined' ? description : 'Download free verified SVVV notes, RGPV study materials, previous year questions (PYQs), and unit-wise exam notes for B.Tech CSE, IT, MBA, MCA and BCA.' %>">
+  <% if (typeof keywords !== 'undefined' && keywords) { %><meta name="keywords" content="<%= keywords %>"><% } %>
+  <% if (typeof robots !== 'undefined' && robots) { %><meta name="robots" content="<%= robots %>"><% } %>
   
   <!-- Open Graph / Facebook / WhatsApp -->
   <meta property="og:site_name" content="CampusNotes">

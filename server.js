@@ -128,9 +128,11 @@ const companyRoutes = require("./routes/company")
 const apiR = require("./routes/api")
 const dash = require("./routes/adminRoutes");
 const chatRoutes = require("./routes/chat");
+const hubsRoutes = require("./routes/hubs");
 
 
-app.use('/', notesRoutes); 
+app.use('/', notesRoutes);
+app.use('/', hubsRoutes);
 app.use('/dashboard', dash);
 app.use('/api', apiR);
 app.use('/', authRoutes);
@@ -219,17 +221,12 @@ app.get("/sitemap.xml", async (req, res) => {
     const staticUrls = [
       { url: "/", priority: "1.0", changefreq: "daily" },
       { url: "/explore", priority: "0.9", changefreq: "daily" },
-      { url: "/explore?course=B.Tech+CSE", priority: "0.9", changefreq: "daily" },
-      { url: "/explore?course=B.Tech+IT", priority: "0.8", changefreq: "weekly" },
-      { url: "/explore?course=MBA", priority: "0.7", changefreq: "weekly" },
-      { url: "/explore?course=BBA", priority: "0.7", changefreq: "weekly" },
-      { url: "/explore?course=MCA", priority: "0.7", changefreq: "weekly" },
-      { url: "/explore?course=BCA", priority: "0.7", changefreq: "weekly" },
-      { url: "/explore?q=TOC", priority: "0.8", changefreq: "weekly" },
-      { url: "/explore?q=DBMS", priority: "0.8", changefreq: "weekly" },
-      { url: "/explore?q=PYQs", priority: "0.8", changefreq: "weekly" },
-      { url: "/explore?q=SVVV", priority: "0.8", changefreq: "weekly" },
-      { url: "/explore?q=RGPV", priority: "0.8", changefreq: "weekly" },
+      { url: "/hub", priority: "0.9", changefreq: "weekly" },
+      ...hubsRoutes.HUBS.map(h => ({
+        url: `/hub/${h.slug}`,
+        priority: "0.9",
+        changefreq: "weekly"
+      })),
       { url: "/most-downloaded", priority: "0.8", changefreq: "daily" },
       { url: "/tools", priority: "0.9", changefreq: "weekly" },
       { url: "/tools/front-page", priority: "0.9", changefreq: "weekly" },
