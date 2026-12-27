@@ -241,6 +241,7 @@ app.get("/sitemap.xml", async (req, res) => {
       { url: "/tools/resume-builder", priority: "0.9", changefreq: "weekly" },
       { url: "/tools/exam-countdown", priority: "0.9", changefreq: "weekly" },
       { url: "/tools/qr-generator", priority: "0.9", changefreq: "weekly" },
+      { url: "/tools/utm-generator", priority: "0.9", changefreq: "weekly" },
       { url: "/requestnotes", priority: "0.7", changefreq: "weekly" },
       { url: "/rankings", priority: "0.7", changefreq: "weekly" },
       { url: "/login-n", priority: "0.5", changefreq: "monthly" },

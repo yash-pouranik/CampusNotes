@@ -15,6 +15,7 @@ const ALLOWED_TOOLS = new Set([
   "resume-builder",
   "exam-countdown",
   "qr-generator",
+  "utm-generator",
 ]);
 
 function trackTool(tool, field = "views") {
@@ -185,6 +186,17 @@ router.get("/tools/qr-generator", (req, res) => {
     description: "Free QR Code Generator for students. Create custom QR codes for your notes links, portfolio, or URLs and download as PNG instantly.",
     keywords: "qr code generator, free qr code maker png, link to qr code, campusnotes qr generator",
     currentUrl: `${BASE_URL}/tools/qr-generator`,
+    currUser: req.user || null,
+  });
+});
+
+router.get("/tools/utm-generator", (req, res) => {
+  trackTool("utm-generator", "views");
+  res.render("tools/utm-generator", {
+    title: "UTM URL Generator | Free Campaign Link Builder - CampusNotes",
+    description: "Free browser-side UTM URL Generator to build clean Google Analytics campaign links with presets, auto-formatting, and local history. No login required.",
+    keywords: "utm url generator, utm builder free, campaign url builder, google analytics utm link generator, utm tag maker",
+    currentUrl: `${BASE_URL}/tools/utm-generator`,
     currUser: req.user || null,
   });
 });

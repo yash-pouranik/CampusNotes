@@ -1,0 +1,370 @@
+<%- contentFor('body') %>
+
+<head>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "UTM URL Generator",
+    "url": "https://campusnotes.bitbros.in/tools/utm-generator",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+  }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#FF5722",
+            "primary-hover": "#F4511E",
+            "background-dark": "#0a0a0a",
+            "surface-dark": "#141414",
+            "surface-dark-lighter": "#1d1d1d",
+            "border-dark": "#262626",
+          },
+          fontFamily: {
+            display: ["Poppins", "system-ui", "sans-serif"],
+            sans: ["Poppins", "system-ui", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="/css/tools-base.css?v=20261227" />
+</head>
+
+<div class="min-h-screen bg-[#0a0a0a] text-white px-4 py-8 md:px-8 pb-24">
+  <div class="max-w-3xl mx-auto space-y-6">
+
+    <!-- Header -->
+    <div class="pb-5 border-b border-[#262626]">
+      <a href="/tools" class="inline-flex items-center gap-1 text-xs text-white/60 hover:text-[#FF5722] mb-2.5 transition-colors">
+        <span class="material-icons text-[15px]">arrow_back</span> All Tools
+      </a>
+      <div class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#FF5722] uppercase tracking-wider mb-1">
+        <span class="material-icons text-[14px]">link</span>
+        100% Free &bull; Browser-Side
+      </div>
+      <h1 class="text-2xl md:text-3xl font-semibold text-white">UTM URL Generator</h1>
+      <p class="text-xs md:text-sm text-white/60 mt-1">Build clean Google Analytics campaign tracking links in seconds with presets and history.</p>
+    </div>
+
+    <!-- Form Card -->
+    <div class="bg-[#141414] border border-[#262626] rounded-md p-5 md:p-6 space-y-4">
+
+      <div>
+        <label for="utm-base-url" class="block text-xs font-medium text-white/85 mb-1.5">
+          Website URL <span class="text-[#FF5722]">*</span>
+        </label>
+        <input type="url" id="utm-base-url" placeholder="https://campusnotes.bitbros.in/notes/dbms"
+          oninput="buildUtmUrl()"
+          class="w-full px-3.5 py-2.5 text-xs text-white placeholder-white/35" />
+        <p id="utm-url-error" class="hidden text-[11px] text-red-400 mt-1">Enter a valid URL starting with https:// or http:// (or a domain like example.com).</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="utm-source" class="block text-xs font-medium text-white/85 mb-1.5">
+            Campaign Source <span class="text-white/40 font-normal">(utm_source)</span> <span class="text-[#FF5722]">*</span>
+          </label>
+          <input type="text" id="utm-source" placeholder="e.g. whatsapp, instagram, newsletter"
+            oninput="buildUtmUrl()"
+            class="w-full px-3.5 py-2.5 text-xs text-white placeholder-white/35" />
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" onclick="setPreset('utm-source','whatsapp')" class="px-2 py-0.5 text-[10.5px] bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded text-white/70 hover:text-white cursor-pointer">whatsapp</button>
+            <button type="button" onclick="setPreset('utm-source','instagram')" class="px-2 py-0.5 text-[10.5px] bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded text-white/70 hover:text-white cursor-pointer">instagram</button>
+            <button type="button" onclick="setPreset('utm-source','linkedin')" class="px-2 py-0.5 text-[10.5px] bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded text-white/70 hover:text-white cursor-pointer">linkedin</button>
+            <button type="button" onclick="setPreset('utm-source','youtube')" class="px-2 py-0.5 text-[10.5px] bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded text-white/70 hover:text-white cursor-pointer">youtube</button>
+            <button type="button" onclick="setPreset('utm-source','newsletter')" class="px-2 py-0.5 text-[10.5px] bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded text-white/70 hover:text-white cursor-pointer">newsletter</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="utm-medium" class="block text-xs font-medium text-white/85 mb-1.5">
+            Campaign Medium <span class="text-white/40 font-normal">(utm_medium)</span> <span class="text-[#FF5722]">*</span>
+          </label>
+          <input type="text" id="utm-medium" placeholder="e.g. social, email, cpc, referral"
+            oninput="buildUtmUrl()"
+            class="w-full px-3.5 py-2.5 text-xs text-white placeholder-white/35" />
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" onclick="setPreset('utm-medium','social')" class="px-2 py-0.5 text-[10.5px] bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded text-white/70 hover:text-white cursor-pointer">social</button>
+            <button type="button" onclick="setPreset('utm-medium','email')" class="px-2 py-0.5 text-[10.5px] bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded text-white/70 hover:text-white cursor-pointer">email</button>
+            <button type="button" onclick="setPreset('utm-medium','referral')" class="px-2 py-0.5 text-[10.5px] bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded text-white/70 hover:text-white cursor-pointer">referral</button>
+            <button type="button" onclick="setPreset('utm-medium','cpc')" class="px-2 py-0.5 text-[10.5px] bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded text-white/70 hover:text-white cursor-pointer">cpc</button>
+            <button type="button" onclick="setPreset('utm-medium','house_ad')" class="px-2 py-0.5 text-[10.5px] bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] rounded text-white/70 hover:text-white cursor-pointer">house_ad</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="utm-campaign" class="block text-xs font-medium text-white/85 mb-1.5">
+            Campaign Name <span class="text-white/40 font-normal">(utm_campaign)</span>
+          </label>
+          <input type="text" id="utm-campaign" placeholder="e.g. exam_season_2026"
+            oninput="buildUtmUrl()"
+            class="w-full px-3.5 py-2.5 text-xs text-white placeholder-white/35" />
+        </div>
+
+        <div>
+          <label for="utm-content" class="block text-xs font-medium text-white/85 mb-1.5">
+            Campaign Content <span class="text-white/40 font-normal">(utm_content, optional)</span>
+          </label>
+          <input type="text" id="utm-content" placeholder="e.g. hero_button, bio_link"
+            oninput="buildUtmUrl()"
+            class="w-full px-3.5 py-2.5 text-xs text-white placeholder-white/35" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+        <div>
+          <label for="utm-term" class="block text-xs font-medium text-white/85 mb-1.5">
+            Campaign Term <span class="text-white/40 font-normal">(utm_term, optional)</span>
+          </label>
+          <input type="text" id="utm-term" placeholder="e.g. dbms_notes"
+            oninput="buildUtmUrl()"
+            class="w-full px-3.5 py-2.5 text-xs text-white placeholder-white/35" />
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-white/75 pb-2 cursor-pointer select-none">
+          <input type="checkbox" id="utm-normalize" checked onchange="buildUtmUrl()" class="accent-[#FF5722] w-4 h-4 rounded" />
+          Auto-lowercase &amp; replace spaces with underscores
+        </label>
+      </div>
+    </div>
+
+    <!-- Output Card -->
+    <div class="bg-[#141414] border border-[#262626] rounded-md p-5 md:p-6 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-sm font-semibold text-white">Generated Campaign URL</h2>
+        <button type="button" onclick="resetForm()" class="text-[11px] text-white/55 hover:text-white cursor-pointer">Reset</button>
+      </div>
+
+      <div id="utm-output-box" class="bg-[#1d1d1d] border border-[#262626] rounded-md p-3.5 text-xs font-mono text-white/90 break-all min-h-[54px] flex items-center">
+        <span class="text-white/40 font-sans">Fill in Website URL, Source, and Medium above to generate your UTM link.</span>
+      </div>
+
+      <div class="flex flex-wrap gap-2.5">
+        <button type="button" id="utm-copy-btn" onclick="copyUtmUrl()" disabled
+          class="px-4 py-2.5 bg-[#FF5722] hover:bg-[#F4511E] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold rounded-md inline-flex items-center gap-1.5 cursor-pointer transition-colors">
+          <span class="material-icons text-[16px]">content_copy</span>
+          <span id="utm-copy-label">Copy URL</span>
+        </button>
+
+        <button type="button" id="utm-save-btn" onclick="saveCurrentToHistory()" disabled
+          class="px-4 py-2.5 bg-[#1d1d1d] hover:bg-[#262626] disabled:opacity-40 disabled:cursor-not-allowed border border-[#262626] text-white/90 text-xs font-medium rounded-md inline-flex items-center gap-1.5 cursor-pointer transition-colors">
+          <span class="material-icons text-[16px]">bookmark_add</span>
+          Save Link
+        </button>
+
+        <a id="utm-open-btn" href="#" target="_blank" rel="noopener noreferrer"
+          class="px-4 py-2.5 bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] text-white/90 text-xs font-medium rounded-md inline-flex items-center gap-1.5 pointer-events-none opacity-40 transition-colors">
+          <span class="material-icons text-[16px]">open_in_new</span>
+          Test Link
+        </a>
+      </div>
+    </div>
+
+    <!-- Recent History -->
+    <div class="bg-[#141414] border border-[#262626] rounded-md p-5 md:p-6 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-white">Recent Saved Links</h2>
+        <button type="button" onclick="clearHistory()" class="text-[11px] text-white/50 hover:text-red-400 cursor-pointer">Clear All</button>
+      </div>
+      <div id="utm-history-list" class="space-y-2 text-xs text-white/50">
+        No saved links yet. Click "Save Link" or "Copy URL" to keep a quick local history.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const HISTORY_KEY = "cn_utm_history";
+  let currentUrl = "";
+
+  function trackUse() {
+    fetch("/tools/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tool: "utm-generator", action: "use" })
+    }).catch(() => {});
+  }
+
+  function cleanParam(val, normalize) {
+    let v = (val || "").trim();
+    if (!v) return "";
+    if (normalize) {
+      v = v.toLowerCase().replace(/\s+/g, "_");
+    }
+    return v;
+  }
+
+  function setPreset(id, value) {
+    document.getElementById(id).value = value;
+    buildUtmUrl();
+  }
+
+  function buildUtmUrl() {
+    const rawBase = document.getElementById("utm-base-url").value.trim();
+    const normalize = document.getElementById("utm-normalize").checked;
+    const errEl = document.getElementById("utm-url-error");
+    const outEl = document.getElementById("utm-output-box");
+    const copyBtn = document.getElementById("utm-copy-btn");
+    const saveBtn = document.getElementById("utm-save-btn");
+    const openBtn = document.getElementById("utm-open-btn");
+
+    const source = cleanParam(document.getElementById("utm-source").value, normalize);
+    const medium = cleanParam(document.getElementById("utm-medium").value, normalize);
+    const campaign = cleanParam(document.getElementById("utm-campaign").value, normalize);
+    const content = cleanParam(document.getElementById("utm-content").value, normalize);
+    const term = cleanParam(document.getElementById("utm-term").value, normalize);
+
+    currentUrl = "";
+    errEl.classList.add("hidden");
+
+    if (!rawBase) {
+      outEl.innerHTML = '<span class="text-white/40 font-sans">Fill in Website URL, Source, and Medium above to generate your UTM link.</span>';
+      copyBtn.disabled = true;
+      saveBtn.disabled = true;
+      openBtn.classList.add("pointer-events-none", "opacity-40");
+      openBtn.href = "#";
+      return;
+    }
+
+    let urlObj;
+    try {
+      const candidate = /^https?:\/\//i.test(rawBase) ? rawBase : "https://" + rawBase;
+      urlObj = new URL(candidate);
+      if (!urlObj.hostname.includes(".")) throw new Error("Invalid host");
+    } catch (e) {
+      errEl.classList.remove("hidden");
+      outEl.innerHTML = '<span class="text-red-400 font-sans">Please enter a valid website URL.</span>';
+      copyBtn.disabled = true;
+      saveBtn.disabled = true;
+      openBtn.classList.add("pointer-events-none", "opacity-40");
+      openBtn.href = "#";
+      return;
+    }
+
+    if (source) urlObj.searchParams.set("utm_source", source);
+    if (medium) urlObj.searchParams.set("utm_medium", medium);
+    if (campaign) urlObj.searchParams.set("utm_campaign", campaign);
+    if (content) urlObj.searchParams.set("utm_content", content);
+    if (term) urlObj.searchParams.set("utm_term", term);
+
+    currentUrl = urlObj.toString();
+    outEl.textContent = currentUrl;
+
+    const ready = Boolean(source && medium);
+    copyBtn.disabled = !currentUrl;
+    saveBtn.disabled = !ready;
+    openBtn.classList.remove("pointer-events-none", "opacity-40");
+    openBtn.href = currentUrl;
+  }
+
+  function getHistory() {
+    try {
+      return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveUrlToHistory(url) {
+    if (!url) return;
+    let list = getHistory().filter((item) => item.url !== url);
+    list.unshift({ url, createdAt: new Date().toISOString() });
+    list = list.slice(0, 8);
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+    } catch (e) {}
+    renderHistory();
+  }
+
+  function saveCurrentToHistory() {
+    if (!currentUrl) return;
+    saveUrlToHistory(currentUrl);
+    trackUse();
+  }
+
+  function copyText(text, labelEl) {
+    const done = () => {
+      if (!labelEl) return;
+      const old = labelEl.textContent;
+      labelEl.textContent = "Copied!";
+      setTimeout(() => { labelEl.textContent = old; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(done);
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      done();
+    }
+  }
+
+  function copyUtmUrl() {
+    if (!currentUrl) return;
+    copyText(currentUrl, document.getElementById("utm-copy-label"));
+    saveUrlToHistory(currentUrl);
+    trackUse();
+  }
+
+  function removeHistoryItem(index) {
+    const list = getHistory();
+    list.splice(index, 1);
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+    } catch (e) {}
+    renderHistory();
+  }
+
+  function clearHistory() {
+    try {
+      localStorage.removeItem(HISTORY_KEY);
+    } catch (e) {}
+    renderHistory();
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function renderHistory() {
+    const el = document.getElementById("utm-history-list");
+    const list = getHistory();
+    if (!list.length) {
+      el.innerHTML = 'No saved links yet. Click "Save Link" or "Copy URL" to keep a quick local history.';
+      return;
+    }
+    el.innerHTML = list.map((item, idx) => `
+      <div class="bg-[#1d1d1d] border border-[#262626] rounded-md px-3 py-2 flex items-center justify-between gap-2">
+        <span class="font-mono text-[11px] text-white/85 truncate">${escapeHtml(item.url)}</span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="copyText(getHistory()[${idx}].url, this)" class="px-2 py-1 text-[10.5px] bg-[#141414] hover:bg-[#262626] border border-[#262626] rounded text-white/80 hover:text-white cursor-pointer">Copy</button>
+          <button type="button" onclick="removeHistoryItem(${idx})" class="px-1.5 py-1 text-[10.5px] text-white/45 hover:text-red-400 cursor-pointer" aria-label="Remove">&times;</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function resetForm() {
+    ["utm-base-url", "utm-source", "utm-medium", "utm-campaign", "utm-content", "utm-term"].forEach((id) => {
+      document.getElementById(id).value = "";
+    });
+    buildUtmUrl();
+  }
+
+  renderHistory();
+</script>
