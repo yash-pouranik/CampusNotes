@@ -95,6 +95,29 @@ app.get('/health/campnotes', (req, res) => {
   res.status(200).send('OK');
 });
 
+const { recordAdEvent } = require("./utils/adTracker");
+app.get('/go/reachout', async (req, res) => {
+  const targetUrl = 'https://reachout.urbackend.in/?utm_source=campusnotes&utm_medium=house_ad&utm_campaign=floating_card';
+  try {
+    let fromPath = req.query.from;
+    if (!fromPath && req.headers.referer) {
+      try {
+        fromPath = new URL(req.headers.referer).pathname;
+      } catch (e) {}
+    }
+    await recordAdEvent({
+      adId: 'reachout_floating_card',
+      event: 'click',
+      pagePath: typeof fromPath === 'string' ? fromPath : '/',
+      device: typeof req.query.d === 'string' ? req.query.d : undefined,
+      userAgent: req.headers['user-agent'] || '',
+    });
+  } catch (err) {
+    console.error('ReachOut redirect track error:', err);
+  }
+  return res.redirect(302, targetUrl);
+});
+
 
 const authRoutes = require('./routes/auth');
 const userRoutes = require('./routes/user');

@@ -22,7 +22,7 @@
 
   <a class="ro-ad-link"
      id="reachout-ad-link"
-     href="https://reachout.urbackend.in/?utm_source=campusnotes&utm_medium=house_ad&utm_campaign=floating_card"
+     href="/go/reachout"
      target="_blank"
      rel="noopener noreferrer">
     <div>
@@ -56,14 +56,7 @@
       });
 
       try {
-        if (navigator.sendBeacon) {
-          var blob = new Blob([payload], { type: 'application/json' });
-          if (navigator.sendBeacon('/api/ads/track', blob)) return;
-        }
-      } catch (e) {}
-
-      try {
-        fetch('/api/ads/track', {
+        fetch('/api/reachout/event', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: payload,
@@ -109,8 +102,9 @@
 
     var link = document.getElementById('reachout-ad-link');
     if (link) {
+      var currentPath = encodeURIComponent(window.location.pathname || '/');
+      link.href = '/go/reachout?from=' + currentPath + '&d=' + encodeURIComponent(getDevice());
       link.addEventListener('click', function () {
-        trackAdEvent('click');
         if (typeof gtag === 'function') {
           gtag('event', 'reachout_ad_click', {
             page_path: window.location.pathname
