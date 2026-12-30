@@ -81,3 +81,17 @@ test('process-reviewed enqueues no discovery and honors processing controls',asy
  await assert.rejects(performAction('process-reviewed',{...args,processingEnabled:false}),/PROCESSING_DISABLED/);
  await assert.rejects(performAction('process-reviewed',{...args,processingQueue:{isPaused:async()=>true}}),/INGESTION_PAUSED/);
 });
+
+test('retry excludes worker events and preserves dry-run mode',async()=>{
+ const {latestFailedDiscovery}=require('../services/ingestion/mqControls');
+ const Model={findOne(filter){
+   assert.deepEqual(filter,{queue:'discovery',jobName:'discover',mode:{$in:['discover','dry-run']},status:{$in:['failed','interrupted']}});
+   return {sort(order){assert.deepEqual(order,{startedAt:-1});return this;},select(field){assert.equal(field,'mode');return this;},lean:async()=>({mode:'dry-run'})};
+ }};
+ const calls=[];
+ const args={enabled:true,discoveryQueue:{isPaused:async()=>false},enqueueManual:async mode=>calls.push(mode),latestFailed:()=>latestFailedDiscovery(Model)};
+ await performAction('retry',args);
+ assert.deepEqual(calls,['dry-run']);
+ await assert.rejects(performAction('retry',{...args,latestFailed:async()=>({jobName:'worker-event'})}),/NO_FAILED_DISCOVERY/);
+ assert.deepEqual(calls,['dry-run']);
+});

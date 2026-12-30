@@ -4,6 +4,7 @@ const mongoose=require('mongoose');
 const Redis=require('ioredis');
 const {missingFingerprint}=require('../services/ingestion/communityFingerprintCore');
 const {getEnabledSources}=require('../services/ingestion/sourceRegistry');
+const {accountFromEnv}=require('../services/ingestion/approvedStorage');
 const flags=['INGESTION_DISCOVERY_ENABLED','INGESTION_DISCOVERY_WORKER_ENABLED','INGESTION_SCHEDULER_ENABLED','INGESTION_PROCESSING_QUEUE_ENABLED','INGESTION_LOCAL_PROCESSOR_ENABLED','INGESTION_SCANNER_ISOLATED_CONFIRMED','INGESTION_PDF_VALIDATION_ENABLED','INGESTION_AI_ENABLED','INGESTION_AI_DATA_POLICY_CONFIRMED','INGESTION_PENDING_NOTES_ENABLED','INGESTION_IMPORT_APPROVAL_ENABLED','INGESTION_COMMUNITY_FINGERPRINT_ENABLED','TAVILY_FREE_PLAN_CONFIRMED','INGESTION_ZENODO_ENABLED','INGESTION_GROQ_FREE_CONFIRMED','INGESTION_GEMINI_FREE_CONFIRMED','INGESTION_CLOUDINARY_FREE_CONFIRMED'];
 const enabled=k=>process.env[k]==='true';
 const configured=k=>Boolean(process.env[k]);
@@ -37,7 +38,7 @@ async function main(){
  if(!(enabled('TAVILY_FREE_PLAN_CONFIRMED')&&configured('TAVILY_API_KEY')||enabled('INGESTION_ZENODO_ENABLED')))blockers.push('NO_DISCOVERY_PROVIDER');
  if(!(enabled('INGESTION_GROQ_FREE_CONFIRMED')&&configured('GROQ_API_KEY')||enabled('INGESTION_GEMINI_FREE_CONFIRMED')&&configured('GEMINI_API_KEY')))blockers.push('NO_CONFIRMED_AI_PROVIDER');
  for(const flag of ['INGESTION_SCANNER_ISOLATED_CONFIRMED','INGESTION_AI_DATA_POLICY_CONFIRMED','INGESTION_CLOUDINARY_FREE_CONFIRMED'])if(!enabled(flag))blockers.push(flag+'_NOT_CONFIRMED');
- if(!configured('INGESTION_CLOUDINARY_ACCOUNT'))blockers.push('IMPORT_STORAGE_NOT_CONFIGURED');
+ try{accountFromEnv();checks.importStorageConfigured=true;}catch{checks.importStorageConfigured=false;blockers.push('IMPORT_STORAGE_NOT_CONFIGURED');}
  console.log(JSON.stringify({...checks,blockers,configurationReady:blockers.length===0,notice:'Read-only configuration check, not a live provider, scanner, publication or scheduler test.'},null,2));
  if(blockers.length)process.exitCode=1;
 }

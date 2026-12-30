@@ -15,7 +15,7 @@ async function runDiscovery({queries,sources,adapters,quotaModel,claimQuery,rele
     let marked=false;
     try{
       const quota=await reserveQuota(quotaModel,q.provider,new Date(now()));
-      if(!quota.allowed){counts.quotaDenied++;stopped.add(q.provider);issues.push({stage:'search_'+q.provider,code:'SEARCH_QUOTA_EXHAUSTED'});break;}
+      if(!quota.allowed){counts.quotaDenied++;stopped.add(q.provider);issues.push({stage:'search_'+q.provider,code:'SEARCH_QUOTA_EXHAUSTED'});continue;}
       if(now()>=deadline){counts.skippedCooldown++;continue;}
       marked=await markQueryAttempt(q,token);
       if(!marked){counts.skippedCooldown++;continue;}

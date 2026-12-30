@@ -28,6 +28,7 @@ async function findNoteByIdentifier(identifier, populateQuery = "", onlyPublic =
   return await query;
 }
 
+const {PLACEHOLDER}=require('../services/ingestion/descriptionHandoff');
 const {issueIntent,verifyCommunityUpload}=require('../services/ingestion/communityUpload');
 router.get("/api/upload-signature", isLoggedIn, (req, res) => {
   res.set('Cache-Control','private, no-store');
@@ -120,7 +121,7 @@ router.post("/upload", isLoggedIn, checkAccess, async (req, res) => {
       const note = new Note({
         title,
         slug,
-        description: "AI is analyzing this document to generate a high-quality description... Please check back shortly.",
+        description: PLACEHOLDER,
         subject: subjectId,
         course,
         semester,

@@ -5,7 +5,7 @@ const Attempt=require('../../models/ingestionAiAttempt');
 const Audit=require('../../models/ingestionAudit');
 const Quota=require('../../models/ingestionQuota');
 const {discoveryQueue,processingQueue,enqueueManual,enqueueProcessing,SCHEDULER_ID}=require('../../queues/contentIngestion.queue');
-const {performAction}=require('./mqControls');
+const {performAction,latestFailedDiscovery}=require('./mqControls');
 function enabled(){return process.env.INGESTION_DISCOVERY_ENABLED==='true'&&process.env.INGESTION_DISCOVERY_WORKER_ENABLED==='true';}
 function processingEnabled(){return process.env.INGESTION_PROCESSING_QUEUE_ENABLED==='true';}
 function timeout(p,ms=5000){
@@ -35,7 +35,7 @@ async function control(action,actorId){
  const work=(async()=>{
    const audit=await Audit.create({actorId,action,status:'requested',expiresAt:new Date(Date.now()+90*86400000)});
    try{
-     await performAction(action,{discoveryQueue,processingQueue,enqueueManual,enabled:enabled(),processingEnabled:processingEnabled(),enqueueReviewed:()=>enqueueProcessing(randomBytes(32).toString('hex')),latestFailed:()=>Execution.findOne({queue:'discovery',status:{$in:['failed','interrupted']}}).sort({startedAt:-1}).select('mode').lean()});
+     await performAction(action,{discoveryQueue,processingQueue,enqueueManual,enabled:enabled(),processingEnabled:processingEnabled(),enqueueReviewed:()=>enqueueProcessing(randomBytes(32).toString('hex')),latestFailed:()=>latestFailedDiscovery(Execution)});
      await Audit.updateOne({_id:audit._id},{$set:{status:'success'}});cached=null;
    }catch(e){await Audit.updateOne({_id:audit._id},{$set:{status:'failed'}});cached=null;throw e;}
  })();

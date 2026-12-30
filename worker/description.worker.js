@@ -1,6 +1,7 @@
 require('dotenv').config();
 const { Worker } = require('bullmq');
 const axios = require('axios');
+const {PLACEHOLDER,saveHandoffDescription}=require("../services/ingestion/descriptionHandoff");
 const { cloudUrl } = require('../services/ingestion/communityFingerprintCore');
 const pdf = require('pdf-parse');
 const Note = require("../models/note");
@@ -18,7 +19,7 @@ const worker = new Worker('aiDescriptionQueue', async job => {
             return;
         }
 
-        if(job.data.fingerprintHandoff && note.description !== 'AI is analyzing this document to generate a high-quality description... Please check back shortly.') return;
+        if(job.data.fingerprintHandoff && note.description !== PLACEHOLDER) return;
 
         // 1. Download the PDF buffer
         const url=cloudUrl(note.fileUrl,[process.env.CLOUD1_NAME,process.env.CLOUD2_NAME,process.env.CLOUD3_NAME,process.env.CLOUD_NAME].filter(Boolean));
@@ -62,8 +63,12 @@ const worker = new Worker('aiDescriptionQueue', async job => {
         }
 
         // 4. Update the Note in database
-        note.description = aiDescription.trim();
-        await note.save();
+        if(job.data.fingerprintHandoff){
+            if(!await saveHandoffDescription(Note,note,aiDescription))return;
+        }else{
+            note.description = aiDescription.trim();
+            await note.save();
+        }
 
         console.log(`Successfully generated and saved AI description (via Groq) for Note: ${noteId}`);
     } catch (err) {

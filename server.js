@@ -169,7 +169,7 @@ app.get("/", async (req, res) => {
     }
 
     const topContributors = await User.aggregate([
-      { $match: { "notes.0": { $exists: true } } }, 
+      { $match: { "notes.0": { $exists: true }, isServiceAccount: { $ne: true } } },
       { $addFields: { uploaded: { $size: "$notes" } } },
       
       { $sort: { uploaded: -1 } },

@@ -66,3 +66,42 @@ test('legacy Drive downloads require exact reviewed note and never forward crede
  assert.throws(()=>driveFile('https://drive.google.com.evil.example/file/d/'+id+'/view'),/LEGACY_DRIVE_URL_INVALID/);
  assert.throws(()=>driveDownload({...note,provenance:{origin:'user_upload'}},{INGESTION_DRIVE_LEGACY_NOTE_IDS:'note1',INGESTION_DRIVE_API_KEY:'test'}),/LEGACY_DRIVE_REVIEW_REQUIRED/);
 });
+
+test('description handoff retries retained failed BullMQ IDs and preserves active deduplication',async()=>{
+ const {ensureHandoffScheduled}=require('../services/ingestion/descriptionHandoff');
+ let retries=0;
+ const job={getState:async()=> 'failed',retry:async(state,opts)=>{assert.equal(state,'failed');assert.deepEqual(opts,{resetAttemptsMade:true,resetAttemptsStarted:true});retries++;}};
+ await ensureHandoffScheduled(job);
+ assert.equal(retries,1);
+ for(const state of ['waiting','active','delayed','prioritized','paused','completed'])await ensureHandoffScheduled({...job,getState:async()=>state});
+ assert.equal(retries,1);
+ await assert.rejects(ensureHandoffScheduled({...job,getState:async()=> 'unknown'}),/DESCRIPTION_HANDOFF_STATE_UNKNOWN/);
+});
+
+test('description handoff tolerates concurrent recovery but does not acknowledge retry failure',async()=>{
+ const {ensureHandoffScheduled}=require('../services/ingestion/descriptionHandoff');
+ let states=['failed','active'];
+ const failure=new Error('retry failed');
+ const job={getState:async()=>states.shift(),retry:async()=>{throw failure;}};
+ await ensureHandoffScheduled(job);
+ states=['failed','failed'];
+ await assert.rejects(ensureHandoffScheduled(job),failure);
+});
+
+test('fingerprint description write only replaces the placeholder at commit time',async()=>{
+ const {PLACEHOLDER,saveHandoffDescription}=require('../services/ingestion/descriptionHandoff');
+ const note={_id:'note',fileUrl:'https://example.test/file.pdf',description:PLACEHOLDER};
+ const row={...note,description:'Student edit'};
+ const Note={async updateOne(filter,update,opts){
+   assert.deepEqual(filter,{_id:note._id,fileUrl:note.fileUrl,description:PLACEHOLDER,'provenance.origin':'user_upload',status:{$in:['pending','approved']},'fingerprints.scanState':'passed'});
+   assert.equal(opts.runValidators,true);
+   if(row.description!==filter.description)return {modifiedCount:0};
+   row.description=update.$set.description;
+   return {modifiedCount:1};
+ }};
+ assert.equal(await saveHandoffDescription(Note,note,'AI text'),false);
+ assert.equal(row.description,'Student edit');
+ row.description=PLACEHOLDER;
+ assert.equal(await saveHandoffDescription(Note,note,' AI text '),true);
+ assert.equal(row.description,'AI text');
+});

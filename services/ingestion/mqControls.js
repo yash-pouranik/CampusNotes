@@ -12,6 +12,9 @@ function validCsrf(req){
  if(typeof supplied!=='string'||typeof expected!=='string'||!/^[a-f0-9]{64}$/.test(supplied)||!/^[a-f0-9]{64}$/.test(expected))return false;
  return timingSafeEqual(Buffer.from(supplied),Buffer.from(expected));
 }
+function latestFailedDiscovery(Execution){
+ return Execution.findOne({queue:'discovery',jobName:'discover',mode:{$in:['discover','dry-run']},status:{$in:['failed','interrupted']}}).sort({startedAt:-1}).select('mode').lean();
+}
 async function performAction(action,{discoveryQueue,processingQueue,enqueueManual,latestFailed,enabled,processingEnabled=false,enqueueReviewed}){
  if(!ACTIONS.includes(action))throw new Error('INVALID_ACTION');
  if(action==='pause'){
@@ -29,9 +32,9 @@ async function performAction(action,{discoveryQueue,processingQueue,enqueueManua
  if(await discoveryQueue.isPaused())throw new Error('INGESTION_PAUSED');
  if(action==='retry'){
    const last=await latestFailed();
-   if(!last)throw new Error('NO_FAILED_DISCOVERY');
-   await enqueueManual(last.mode==='dry-run'?'dry-run':'discover');return;
+   if(!['discover','dry-run'].includes(last?.mode))throw new Error('NO_FAILED_DISCOVERY');
+   await enqueueManual(last.mode);return;
  }
  await enqueueManual(action);
 }
-module.exports={ACTIONS,canControl,csrfToken,validCsrf,performAction};
+module.exports={ACTIONS,canControl,csrfToken,validCsrf,performAction,latestFailedDiscovery};

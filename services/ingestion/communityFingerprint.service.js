@@ -12,7 +12,7 @@ const {inspectPdf}=require('./pdfInspection');
 const {fingerprintKeys}=require('./fingerprint.service');
 const {fail}=require('./pdfPolicy');
 function allowedAccounts(env){return [env.CLOUD1_NAME,env.CLOUD2_NAME,env.CLOUD3_NAME,env.CLOUD_NAME].filter(Boolean);}
-const PLACEHOLDER='AI is analyzing this document to generate a high-quality description... Please check back shortly.';
+const {PLACEHOLDER}=require('./descriptionHandoff');
 function pendingHandoff(){
  return {'provenance.origin':'user_upload',status:{$in:['pending','approved']},'fingerprints.scanState':'passed',description:PLACEHOLDER,descriptionHandoffAt:{$exists:false}};
 }

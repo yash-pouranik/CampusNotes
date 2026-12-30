@@ -124,3 +124,27 @@ test('candidate cap limits one subject to four saved documents',async()=>{
  const r=await runDiscovery({queries:[query],sources:SOURCES,adapters:{tavily:async()=>Array.from({length:10},(_,i)=>({...raw,fileUrl:'https://ocw.mit.edu/'+i+'.pdf'}))},quotaModel:quotaModel(),claimQuery:async()=>true,releaseQuery:async()=>{},markQueryAttempt:async()=>true,existingUrls:{documents:new Set(),pages:new Set()},saveCandidate:async()=>true,wait:async()=>{},mode:'discover'});
  assert.equal(r.counts.saved,4);
 });
+
+test('exhausted local quota skips only that provider and releases claim',async()=>{
+ const queries=[query,{...query,key:'other-tavily'},{...query,key:'zenodo',provider:'zenodo'}];
+ const events=[];
+ const result=await runDiscovery({queries,sources:SOURCES,quotaModel:{async findOneAndUpdate(filter){return filter._id.startsWith('zenodo:')?{used:1}:null;}},claimQuery:async q=>{events.push('claim:'+q.key);return q.key;},releaseQuery:async(q,t)=>{assert.equal(q.key,t);events.push('release:'+t);},markQueryAttempt:async q=>{events.push('mark:'+q.key);return true;},existingUrls:{documents:new Set(),pages:new Set()},adapters:{tavily:async()=>{assert.fail('exhausted provider called');},zenodo:async()=>{events.push('zenodo');return [];}},saveCandidate:async()=>true,wait:async()=>{}});
+ assert.deepEqual(events,['claim:query-1','release:query-1','claim:zenodo','mark:zenodo','zenodo']);
+ assert.equal(result.counts.quotaDenied,1);
+ assert.equal(result.counts.successful,1);
+ assert.deepEqual(result.providerStops,['tavily']);
+});
+
+test('Commons accepts digit-first hash paths in both direct and file-page results',async()=>{
+ const {commonsTitle,parseCommons,resolveCommons}=require('../services/ingestion/resourceMetadata');
+ const file='https://upload.wikimedia.org/wikipedia/commons/8/8b/Network.pdf';
+ const page='https://commons.wikimedia.org/wiki/File:Network.pdf';
+ assert.equal(commonsTitle(file),'File:Network.pdf');
+ assert.equal(commonsTitle(file.replace('/8/','/g/')),null);
+ assert.equal(commonsTitle(file.replace('upload.wikimedia.org','upload.wikimedia.org.evil.test')),null);
+ const fixture=commonsFixture();
+ fixture.query.pages[0].imageinfo[0].url=file;
+ assert.equal(parseCommons(fixture)[0].fileUrl,file);
+ const http={get:async(url,opts)=>{assert.equal(opts.params.titles,'File:Network.pdf');return {data:fixture};}};
+ for(const candidateUrl of [file,page])assert.equal((await resolveCommons(http,[{url:candidateUrl}]))[0].fileUrl,file);
+});

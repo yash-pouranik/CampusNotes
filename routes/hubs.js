@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const Note = require("../models/note");
 const Subject = require("../models/subject");
+const { publicNotes } = require("../services/ingestion/noteVisibility");
 
 const BASE_URL = "https://campusnotes.bitbros.in";
 
@@ -330,7 +331,7 @@ router.get("/hub/:slug", async (req, res) => {
       });
     }
 
-    const filter = { isVerified: { $ne: false } };
+    const filter = publicNotes();
     if (hub.query.course) {
       filter.course = hub.query.course;
     } else if (hub.query.keyword) {
@@ -357,7 +358,7 @@ router.get("/hub/:slug", async (req, res) => {
     let isFallback = false;
     if (notes.length === 0 && !hub.query.course) {
       isFallback = true;
-      notes = await Note.find({ isVerified: { $ne: false } })
+      notes = await Note.find(publicNotes())
         .populate("subject", "name")
         .populate("uploadedBy", "name username avatar verification")
         .sort({ downloadCount: -1, createdAt: -1 })
