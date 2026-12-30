@@ -5,7 +5,8 @@
   <title>Admin Dashboard • CampusNotes</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   
-  <!-- Icons -->
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet"/>
 
@@ -25,15 +26,16 @@
           colors: {
             "primary": "#FF5722", 
             "primary-hover": "#F4511E",
-            "background-dark": "#050505",
-            "surface-dark": "#0A0A0A", 
-            "surface-dark-lighter": "#171717",
-            "border-dark": "#27272A",
+            "background-dark": "#0a0a0a",
+            "surface-dark": "#161616", 
+            "surface-dark-lighter": "#212121",
+            "border-dark": "#2e2e2e",
             "accent-purple": "#8A2BE2",
             "accent-blue": "#2979FF"
           },
           fontFamily: {
-            "display": ["Inter", "system-ui", "sans-serif"]
+            "display": ["Poppins", "system-ui", "sans-serif"],
+            "sans": ["Poppins", "system-ui", "sans-serif"]
           },
           animation: {
             "fade-in": "fadeIn 0.5s ease-out forwards",
@@ -50,16 +52,16 @@
   </script>
 
   <style>
+    * { font-family: 'Poppins', system-ui, -apple-system, sans-serif; }
     body {
-      background-color: #050505;
-      color: #e5e7eb;
-      font-family: 'Inter', sans-serif;
+      background-color: #0a0a0a !important;
+      color: #ffffff !important;
     }
     .glass-card {
-      background: rgba(10, 10, 10, 0.6);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      background: #141414 !important;
+      border: 1px solid #262626 !important;
+      border-radius: 6px !important;
+      box-shadow: none !important;
     }
     /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -114,6 +116,11 @@
         <% if (typeof currUser !== "undefined" && currUser && !currUser.isBlocked && (currUser.roles?.isDev === true || currUser.roles?.isAdmin === true)) { %>
           <a href="/dashboard/mq" class="px-4 py-2 border border-primary rounded-xl">MQ Monitor</a>
         <% } %>
+        <a href="/dashboard/ads" class="hidden md:flex items-center gap-2 px-4 py-2 bg-[#1f1fff]/15 border border-[#1f1fff]/40 text-[#a9afff] rounded-xl hover:bg-[#1f1fff]/25 transition-all font-semibold text-sm">
+          <i class="fa-solid fa-rectangle-ad"></i>
+          <span>Ad Metrics</span>
+        </a>
+
         <a href="/dashboard/bulk-invite" class="hidden md:flex items-center gap-2 px-4 py-2 bg-primary/10 border border-primary/20 text-primary rounded-xl hover:bg-primary/20 transition-all font-semibold text-sm">
           <i class="fa-solid fa-paper-plane"></i>
           <span>Bulk Invite</span>

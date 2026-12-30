@@ -1,0 +1,192 @@
+/* =========================================
+   CampusNotes Plain Base Theme for All Tools
+   Matches core app UI (#0a0a0a / #141414 / #262626 / #FF5722)
+   ========================================= */
+
+body {
+  background-color: #0a0a0a !important;
+  color: #ffffff !important;
+  padding-top: 76px !important;
+  font-family: 'Poppins', system-ui, -apple-system, sans-serif !important;
+}
+
+.min-h-screen {
+  background-color: #0a0a0a !important;
+  color: #ffffff !important;
+}
+
+/* Remove decorative neon blur blobs & glassmorphism */
+.blur-3xl,
+.blur-2xl {
+  display: none !important;
+}
+
+[class*="backdrop-blur"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Flat plain surfaces (never touch PDF/paper/QR preview sheets) */
+.bg-\[\#141414\],
+.bg-\[\#18181b\],
+.bg-\[\#0f172a\],
+.bg-\[\#0f172a\]\/80,
+.bg-\[\#0f172a\]\/70,
+.bg-\[\#0f172a\]\/60,
+.bg-\[\#1e293b\],
+.bg-\[\#1e293b\]\/75,
+.bg-\[\#1e1b4b\],
+.bg-\[\#1c1917\],
+.bg-\[\#020617\],
+.bg-\[\#27272a\],
+.bg-\[\#312e81\],
+.bg-\[\#292524\],
+.bg-\[\#022c22\],
+.bg-\[\#064e3b\],
+.bg-\[\#2e3440\],
+.bg-\[\#3b4252\],
+.bg-\[\#1f2937\],
+.bg-\[\#111827\] {
+  background-color: #141414 !important;
+  border-color: #262626 !important;
+  box-shadow: none !important;
+}
+
+.min-h-screen > div .shadow-2xl,
+.min-h-screen > div .shadow-xl,
+.min-h-screen > div .shadow-lg,
+.min-h-screen > div [class*="shadow-\["] {
+  box-shadow: none !important;
+}
+
+/* Neutralize thick brutalist borders on cards & inputs */
+.border-2 {
+  border-width: 1px !important;
+}
+
+/* Clean inputs, selects, textareas */
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]),
+textarea,
+select {
+  background-color: #1d1d1d !important;
+  border: 1px solid #262626 !important;
+  border-radius: 6px !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]):focus,
+textarea:focus,
+select:focus {
+  border-color: #FF5722 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Flat primary orange CTA buttons */
+button[class*="bg-gradient-to-"],
+button[class*="bg-\[\#a3e635\]"],
+button[class*="bg-\[\#6366F1\]"],
+button[class*="bg-\[\#10B981\]"],
+button[class*="bg-\[\#06B6D4\]"],
+button[class*="bg-\[\#8B5CF6\]"],
+button[class*="bg-\[\#F59E0B\]"],
+button[class*="bg-\[\#F43F5E\]"],
+button[class*="bg-\[\#3B82F6\]"],
+button[class*="bg-\[\#38BDF8\]"],
+button[class*="bg-\[\#14B8A6\]"],
+button[class*="bg-\[\#EF4444\]"],
+button[class*="bg-\[\#A855F7\]"],
+button[class*="bg-indigo-"],
+button[class*="bg-teal-"],
+button[class*="bg-emerald-"],
+button[class*="bg-cyan-"],
+button[class*="bg-rose-"],
+button[class*="bg-amber-"],
+button[class*="bg-purple-"],
+button[class*="bg-blue-"],
+button[class*="bg-lime-"] {
+  background: #FF5722 !important;
+  color: #ffffff !important;
+  border: 1px solid #FF5722 !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+}
+
+button[class*="bg-gradient-to-"]:hover,
+button[class*="bg-\[\#a3e635\]"]:hover,
+button[class*="bg-\[\#6366F1\]"]:hover,
+button[class*="bg-\[\#10B981\]"]:hover,
+button[class*="bg-\[\#06B6D4\]"]:hover,
+button[class*="bg-\[\#8B5CF6\]"]:hover,
+button[class*="bg-\[\#F59E0B\]"]:hover,
+button[class*="bg-\[\#F43F5E\]"]:hover,
+button[class*="bg-\[\#3B82F6\]"]:hover,
+button[class*="bg-\[\#38BDF8\]"]:hover,
+button[class*="bg-\[\#14B8A6\]"]:hover,
+button[class*="bg-\[\#EF4444\]"]:hover,
+button[class*="bg-\[\#A855F7\]"]:hover,
+button[class*="bg-indigo-"]:hover,
+button[class*="bg-teal-"]:hover,
+button[class*="bg-emerald-"]:hover,
+button[class*="bg-cyan-"]:hover,
+button[class*="bg-rose-"]:hover,
+button[class*="bg-amber-"]:hover,
+button[class*="bg-purple-"]:hover,
+button[class*="bg-blue-"]:hover,
+button[class*="bg-lime-"]:hover {
+  background: #F4511E !important;
+  border-color: #F4511E !important;
+}
+
+/* Keep printable / exportable preview sheets crisp white */
+.resume-sheet,
+#preview-sheet,
+#front-page-sheet,
+#a4-sheet,
+#qr-box,
+.print-sheet {
+  background-color: #ffffff !important;
+  color: #111111 !important;
+  box-shadow: none !important;
+}
+
+.resume-sheet *,
+#preview-sheet *,
+#front-page-sheet *,
+#a4-sheet * {
+  box-shadow: none !important;
+}
+
+/* Plain headings (remove gradient text clipping) */
+h1[class*="bg-clip-text"],
+h2[class*="bg-clip-text"] {
+  background: none !important;
+  -webkit-text-fill-color: #ffffff !important;
+  color: #ffffff !important;
+}
+
+/* Plain lime/neon accents -> CampusNotes orange */
+.text-\[\#a3e635\],
+.hover\:text-\[\#a3e635\]:hover {
+  color: #FF5722 !important;
+}
+
+.border-\[\#a3e635\],
+.hover\:border-\[\#a3e635\]:hover {
+  border-color: #FF5722 !important;
+}
+
+.bg-\[\#a3e635\] {
+  background-color: #FF5722 !important;
+  color: #ffffff !important;
+}
+
+/* Subtle pill/badge cleanup */
+div[class*="bg-gradient-to-r"][class*="rounded-full"],
+span[class*="bg-gradient-to-r"][class*="rounded-full"] {
+  background: #1d1d1d !important;
+  border: 1px solid #262626 !important;
+  color: #FF5722 !important;
+}

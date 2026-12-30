@@ -3,7 +3,7 @@
 
 
 <!-- Tailwind & Google Fonts injection -->
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script>
@@ -12,18 +12,19 @@
     theme: {
       extend: {
         colors: {
-          "primary": "#FF5722", // Core Orange (Deep Orange 500 equivalent)
+          "primary": "#FF5722",
           "primary-hover": "#F4511E",
-          "accent-blue": "#3B82F6", // Blue
-          "accent-green": "#22C55E", // Green
-          "accent-purple": "#A855F7", // Purple
-          "background-dark": "#050505", // Almost Pure Black (GitHub/Vercel style)
-          "surface-dark": "#0A0A0A", // Slightly lighter for cards
-          "surface-dark-lighter": "#171717", // Interactive states
-          "border-dark": "#27272A", // Zinc-800 for borders
+          "accent-blue": "#3B82F6",
+          "accent-green": "#22C55E",
+          "accent-purple": "#A855F7",
+          "background-dark": "#0a0a0a",
+          "surface-dark": "#141414",
+          "surface-dark-lighter": "#1d1d1d",
+          "border-dark": "#262626",
         },
         fontFamily: {
-          "display": ["Inter", "system-ui", "sans-serif"]
+          "display": ["Poppins", "system-ui", "sans-serif"],
+          "sans": ["Poppins", "system-ui", "sans-serif"]
         },
         backgroundImage: {
           'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
@@ -34,22 +35,23 @@
 </script>
 
 <style>
-  /* Page specific overrides */
+  * {
+    font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+  }
   body {
-    background-color: #050505 !important;
-    color: #ffffff; /* Main writes white */
-    font-family: 'Inter', sans-serif;
+    background-color: #0a0a0a !important;
+    color: #ffffff;
   }
   
   /* Text Gradients */
   .text-gradient {
-    background: linear-gradient(to right, #FF5722, #A855F7);
+    background: linear-gradient(135deg, #FF5722, #FF9800, #A855F7);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
   
   .text-gradient-blue {
-    background: linear-gradient(to right, #3B82F6, #22C55E);
+    background: linear-gradient(135deg, #3B82F6, #22C55E);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
@@ -57,9 +59,9 @@
   /* Glow Effects */
   .glow-point {
     position: absolute;
-    width: 300px;
-    height: 300px;
-    background: radial-gradient(circle, rgba(255, 87, 34, 0.15) 0%, rgba(0,0,0,0) 70%);
+    width: 340px;
+    height: 340px;
+    background: radial-gradient(circle, rgba(255, 87, 34, 0.2) 0%, rgba(0,0,0,0) 70%);
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
@@ -67,42 +69,84 @@
     z-index: 0;
   }
   
-  /* Card Style */
+  /* Playful Card Style */
   .saas-card {
-    background: rgba(23, 23, 23, 0.6);
-    backdrop-filter: blur(12px);
-    border: 1px solid #27272A;
-    transition: all 0.3s ease;
+    background: #141414;
+    border: 1px solid #262626;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.25s ease;
   }
   .saas-card:hover {
-    border-color: #52525B;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5); 
+    border-color: #FF5722;
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: 0 12px 30px -8px rgba(255, 87, 34, 0.22); 
+  }
+
+  @keyframes floatSlow {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+  .animate-float {
+    animation: floatSlow 3.5s ease-in-out infinite;
+  }
+
+  @keyframes marqueeScroll {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-50%); }
+  }
+  .animate-marquee {
+    display: flex;
+    width: max-content;
+    animation: marqueeScroll 24s linear infinite;
+  }
+  .animate-marquee:hover {
+    animation-play-state: paused;
   }
 
   /* Custom Scrollbar */
-  ::-webkit-scrollbar {
-    width: 8px;
-  }
-  ::-webkit-scrollbar-track {
-    background: #050505; 
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #333; 
-    border-radius: 4px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #555; 
-  }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #0a0a0a; }
+  ::-webkit-scrollbar-thumb { background: #262626; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #FF5722; }
 </style>
 
 <!-- Hero Section -->
-<header class="relative pt-4 pb-24 lg:pb-40 overflow-hidden">
+<header id="hero-stage" class="relative pt-4 pb-24 lg:pb-40 overflow-hidden">
+  <!-- Tiny White Stickman Jumper -->
+  <div id="hero-stickman" class="hidden md:block absolute z-30 pointer-events-none" style="width:22px;height:30px;left:120px;top:40px;will-change:transform,left,top;">
+    <svg viewBox="0 0 24 34" width="22" height="30" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="6" r="4" fill="#ffffff" stroke="none"/>
+      <line x1="12" y1="10" x2="12" y2="21"/>
+      <line id="sm-arm-l" x1="12" y1="13" x2="6" y2="18"/>
+      <line id="sm-arm-r" x1="12" y1="13" x2="18" y2="18"/>
+      <line id="sm-leg-l" x1="12" y1="21" x2="7" y2="31"/>
+      <line id="sm-leg-r" x1="12" y1="21" x2="17" y2="31"/>
+    </svg>
+  </div>
   <div class="glow-point"></div>
   <!-- Grid Background Pattern -->
   <div class="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none"></div>
 
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+    <!-- Playful Floating Stickers (Desktop) -->
+    <a href="/explore" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#141414] border border-[#262626] text-xs font-medium text-white shadow-xl absolute left-8 top-10 -rotate-6 animate-float hover:rotate-0 hover:scale-110 hover:border-[#FF5722] transition-all">
+      <span>📚</span> Verified Notes
+    </a>
+    <a href="/chat" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#141414] border border-[#262626] text-xs font-medium text-white shadow-xl absolute right-10 top-12 rotate-6 animate-float hover:rotate-0 hover:scale-110 hover:border-[#FF5722] transition-all" style="animation-delay: 0.8s;">
+      <span>⚡</span> AI Study Chat
+    </a>
+    <a href="/tools" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#141414] border border-[#262626] text-xs font-medium text-white shadow-xl absolute left-14 bottom-8 rotate-3 animate-float hover:rotate-0 hover:scale-110 hover:border-[#FF5722] transition-all" style="animation-delay: 1.4s;">
+      <span>🛠️</span> 11 Free Tools
+    </a>
+    <a href="/most-downloaded" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#141414] border border-[#262626] text-xs font-medium text-white shadow-xl absolute right-14 bottom-10 -rotate-3 animate-float hover:rotate-0 hover:scale-110 hover:border-[#FF5722] transition-all" style="animation-delay: 2s;">
+      <span>🔥</span> Top PYQs
+    </a>
+    <a href="/tools/front-page" class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#141414] border border-[#262626] text-xs font-medium text-white shadow-xl absolute left-2 top-1/2 -translate-y-1/2 -rotate-6 animate-float hover:rotate-0 hover:scale-110 hover:border-[#FF5722] transition-all" style="animation-delay: 0.4s;">
+      <span>📄</span> Front Page PDF
+    </a>
+    <a href="/tools/resume-builder" class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#141414] border border-[#262626] text-xs font-medium text-white shadow-xl absolute right-2 top-1/2 -translate-y-1/2 rotate-6 animate-float hover:rotate-0 hover:scale-110 hover:border-[#FF5722] transition-all" style="animation-delay: 1.1s;">
+      <span>💼</span> ATS Resume
+    </a>
+
     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-dark border border-border-dark mb-8 animate-fade-in-up hover:border-primary/50 transition-colors cursor-default">
       <span class="w-2 h-2 rounded-full bg-accent-green animate-pulse"></span>
       <span class="text-xs font-medium text-gray-300 uppercase tracking-wide">V0.2.0 Now Live</span>
@@ -119,12 +163,16 @@
       <span class="text-gray-300 font-medium">Built for SVVV, RGPV & University Students.</span>
     </p>
     
-    <div class="mt-10 flex flex-col sm:flex-row justify-center gap-4">
-      <a class="bg-primary hover:bg-primary-hover text-white px-8 py-3.5 rounded-lg font-semibold text-lg transition-all shadow-[0_0_20px_rgba(255,87,34,0.3)] hover:shadow-[0_0_30px_rgba(255,87,34,0.5)] flex items-center justify-center gap-2 group border border-transparent" href="/explore">
-        Explore Notes & PYQs
+    <div class="mt-10 flex flex-col sm:flex-row justify-center gap-3.5">
+      <a class="bg-primary hover:bg-primary-hover text-white px-7 py-3.5 rounded-md font-semibold text-base transition-all shadow-[0_0_20px_rgba(255,87,34,0.3)] hover:shadow-[0_0_32px_rgba(255,87,34,0.55)] hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-2 group" href="/explore">
+        Explore Notes &amp; PYQs
         <span class="material-icons-outlined group-hover:translate-x-1 transition-transform text-xl">arrow_forward</span>
       </a>
-      <a class="bg-surface-dark hover:bg-surface-dark-lighter border border-border-dark hover:border-gray-500 text-white px-8 py-3.5 rounded-lg font-semibold text-lg transition-all flex items-center justify-center gap-2" href="/upload">
+      <a class="bg-surface-dark hover:bg-surface-dark-lighter border border-border-dark hover:border-primary/60 text-white px-7 py-3.5 rounded-md font-semibold text-base transition-all hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-2" href="/tools">
+        <span class="material-icons-outlined text-primary text-xl">build</span>
+        Free Student Tools
+      </a>
+      <a class="bg-surface-dark hover:bg-surface-dark-lighter border border-border-dark hover:border-gray-500 text-white px-7 py-3.5 rounded-md font-semibold text-base transition-all hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-2" href="/upload">
         <span class="material-icons-outlined text-gray-400 text-xl">upload_file</span>
         Upload Notes
       </a>
@@ -468,6 +516,136 @@
 }
 </script>
 
+<!-- 1. INFINITE MARQUEE TICKER -->
+<div class="w-full overflow-hidden border-y border-border-dark bg-surface-dark py-3.5">
+  <div class="animate-marquee gap-8 text-xs font-medium text-white/70 whitespace-nowrap">
+    <span>📚 SVVV &amp; RGPV Notes</span>
+    <span class="text-primary">&bull;</span>
+    <span>⚡ AI Study Assistant</span>
+    <span class="text-primary">&bull;</span>
+    <span>📄 Assignment Front Page PDF</span>
+    <span class="text-primary">&bull;</span>
+    <span>🗜️ Browser PDF Compressor</span>
+    <span class="text-primary">&bull;</span>
+    <span>💼 ATS Resume Builder</span>
+    <span class="text-primary">&bull;</span>
+    <span>🎨 CampusNotes Draw</span>
+    <span class="text-primary">&bull;</span>
+    <span>📊 Attendance &amp; CGPA Calculator</span>
+    <span class="text-primary">&bull;</span>
+    <span>📚 SVVV &amp; RGPV Notes</span>
+    <span class="text-primary">&bull;</span>
+    <span>⚡ AI Study Assistant</span>
+    <span class="text-primary">&bull;</span>
+    <span>📄 Assignment Front Page PDF</span>
+    <span class="text-primary">&bull;</span>
+    <span>🗜️ Browser PDF Compressor</span>
+    <span class="text-primary">&bull;</span>
+    <span>💼 ATS Resume Builder</span>
+    <span class="text-primary">&bull;</span>
+    <span>🎨 CampusNotes Draw</span>
+    <span class="text-primary">&bull;</span>
+    <span>📊 Attendance &amp; CGPA Calculator</span>
+  </div>
+</div>
+
+<!-- 2. ASYMMETRICAL BENTO GRID -->
+<section class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <div class="text-center mb-10">
+    <span class="text-[11px] font-semibold uppercase tracking-wider text-primary">Everything In One Place</span>
+    <h2 class="text-3xl md:text-4xl font-bold text-white mt-1">Built Like Your Study Backpack</h2>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+    <!-- 2x1 Anchor Card: AI Study Buddy -->
+    <a href="/chat" class="md:col-span-2 saas-card rounded-md p-6 flex flex-col justify-between group">
+      <div>
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-primary/15 text-primary text-[11px] font-semibold mb-3">
+          <span>⚡</span> CampusNotes AI
+        </div>
+        <h3 class="text-lg font-bold text-white">Chat With Any PDF Note</h3>
+        <p class="text-xs text-gray-400 mt-1.5 leading-relaxed">Stuck on a tough unit? Attach any note and ask AI to summarize, explain concepts, or generate viva questions.</p>
+      </div>
+      <div class="mt-5 p-3 rounded-md bg-surface-dark-lighter border border-border-dark text-[11px] text-white/80 flex items-center justify-between">
+        <span>"Explain 3NF in simple words..."</span>
+        <span class="text-primary font-semibold group-hover:translate-x-1 transition-transform">Try AI &rarr;</span>
+      </div>
+    </a>
+
+    <!-- 1x1 Stat Card -->
+    <div class="saas-card rounded-md p-6 flex flex-col justify-center text-center">
+      <div class="text-3xl font-extrabold text-primary">15,000+</div>
+      <div class="text-xs text-white font-medium mt-1">Notes Downloaded</div>
+      <div class="text-[11px] text-gray-500 mt-1">Verified by moderators</div>
+    </div>
+
+    <!-- 1x1 Stat Card -->
+    <div class="saas-card rounded-md p-6 flex flex-col justify-center text-center">
+      <div class="text-3xl font-extrabold text-white">11+</div>
+      <div class="text-xs text-white font-medium mt-1">Free Student Tools</div>
+      <div class="text-[11px] text-gray-500 mt-1">100% browser-side, zero login</div>
+    </div>
+
+    <!-- 2x1 Tools Showcase -->
+    <div class="md:col-span-4 saas-card rounded-md p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div>
+        <h3 class="text-base font-bold text-white">🛠️ Quick-Launch Student Utilities</h3>
+        <p class="text-xs text-gray-400 mt-1">No signups, no watermarks. Runs 100% inside your browser.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="/tools/front-page" class="px-3 py-1.5 rounded-md bg-surface-dark-lighter hover:bg-primary hover:text-white border border-border-dark text-xs text-white transition-colors">Front Page PDF</a>
+        <a href="/tools/pdf-compress" class="px-3 py-1.5 rounded-md bg-surface-dark-lighter hover:bg-primary hover:text-white border border-border-dark text-xs text-white transition-colors">PDF Compressor</a>
+        <a href="/tools/resume-builder" class="px-3 py-1.5 rounded-md bg-surface-dark-lighter hover:bg-primary hover:text-white border border-border-dark text-xs text-white transition-colors">ATS Resume</a>
+        <a href="/tools/draw" class="px-3 py-1.5 rounded-md bg-surface-dark-lighter hover:bg-primary hover:text-white border border-border-dark text-xs text-white transition-colors">Whiteboard Draw</a>
+        <a href="/tools" class="px-3 py-1.5 rounded-md bg-primary text-white text-xs font-semibold">All Tools &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. INTERACTIVE MODE SWITCHER -->
+<section class="py-14 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+  <div class="text-center mb-7">
+    <h2 class="text-2xl md:text-3xl font-bold text-white">Pick Your Mode</h2>
+    <p class="text-xs text-gray-400 mt-1">See how CampusNotes helps you at every stage of college.</p>
+  </div>
+
+  <div class="flex justify-center gap-2 mb-6 flex-wrap">
+    <button type="button" onclick="switchMode('exam')" id="mode-exam" class="mode-tab px-4 py-2 rounded-md bg-primary text-white text-xs font-semibold cursor-pointer transition-all">📚 Exam Prep</button>
+    <button type="button" onclick="switchMode('assign')" id="mode-assign" class="mode-tab px-4 py-2 rounded-md bg-surface-dark border border-border-dark text-white/70 text-xs font-semibold cursor-pointer transition-all">📝 Assignments</button>
+    <button type="button" onclick="switchMode('place')" id="mode-place" class="mode-tab px-4 py-2 rounded-md bg-surface-dark border border-border-dark text-white/70 text-xs font-semibold cursor-pointer transition-all">💼 Placements</button>
+  </div>
+
+  <div id="mode-panel" class="saas-card rounded-md p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <div>
+      <h3 id="mode-title" class="text-base font-bold text-white">Ace Mid-Sems &amp; End-Sems</h3>
+      <p id="mode-desc" class="text-xs text-gray-400 mt-1">Download unit-wise handwritten notes, PYQs, and track days left with Exam Countdown.</p>
+    </div>
+    <a id="mode-cta" href="/explore" class="px-4 py-2 rounded-md bg-primary hover:bg-primary-hover text-white text-xs font-semibold whitespace-nowrap">Explore Notes &rarr;</a>
+  </div>
+</section>
+
+<!-- 4. STUDENT WALL OF LOVE (CHAT BUBBLES) -->
+<section class="py-14 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+  <div class="text-center mb-8">
+    <h2 class="text-2xl md:text-3xl font-bold text-white">Loved by Campus Students</h2>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="saas-card rounded-md p-4">
+      <div class="text-xs text-white/90 leading-relaxed">"Bhaikal raat ko 2 baje DBMS ke notes aur front page dono yahin se mil gaye. Lifesaver!"</div>
+      <div class="text-[11px] text-primary font-semibold mt-3">— B.Tech CSE, 5th Sem</div>
+    </div>
+    <div class="saas-card rounded-md p-4">
+      <div class="text-xs text-white/90 leading-relaxed">"PDF Compressor aur Image to PDF bina login ke chalte hain, college portal upload me mast kaam aaya."</div>
+      <div class="text-[11px] text-primary font-semibold mt-3">— B.Tech IT, 3rd Sem</div>
+    </div>
+    <div class="saas-card rounded-md p-4">
+      <div class="text-xs text-white/90 leading-relaxed">"ATS Resume Builder me detachable sections wala feature best hai, 2 min me PDF ready!"</div>
+      <div class="text-[11px] text-primary font-semibold mt-3">— Final Year Student</div>
+    </div>
+  </div>
+</section>
+
 <!-- CTA SECTION -->
 <section class="py-24 bg-surface-dark border-t border-border-dark relative overflow-hidden">
   <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-background-dark to-background-dark pointer-events-none"></div>
@@ -493,4 +671,137 @@
       parent.classList.toggle('active');
     });
   });
+
+  // Interactive Mode Switcher
+  const modeData = {
+    exam: {
+      title: "Ace Mid-Sems & End-Sems",
+      desc: "Download unit-wise handwritten notes, PYQs, and track days left with Exam Countdown.",
+      cta: "Explore Notes →",
+      href: "/explore"
+    },
+    assign: {
+      title: "Submit Assignments in Minutes",
+      desc: "Generate university Front Page PDFs, merge certificates, and compress files under portal limits.",
+      cta: "Open Front Page Tool →",
+      href: "/tools/front-page"
+    },
+    place: {
+      title: "Get Placement Ready",
+      desc: "Build a clean 1-page ATS developer resume with detachable sections and sketch system design on Draw.",
+      cta: "Build ATS Resume →",
+      href: "/tools/resume-builder"
+    }
+  };
+
+  function switchMode(key) {
+    const d = modeData[key];
+    if (!d) return;
+    document.getElementById("mode-title").textContent = d.title;
+    document.getElementById("mode-desc").textContent = d.desc;
+    const cta = document.getElementById("mode-cta");
+    cta.textContent = d.cta;
+    cta.href = d.href;
+
+    document.querySelectorAll(".mode-tab").forEach(btn => {
+      btn.classList.remove("bg-primary", "text-white");
+      btn.classList.add("bg-surface-dark", "border", "border-border-dark", "text-white/70");
+    });
+    const active = document.getElementById(`mode-${key}`);
+    active.classList.remove("bg-surface-dark", "border", "border-border-dark", "text-white/70");
+    active.classList.add("bg-primary", "text-white");
+  }
+</script>
+
+<script>
+  // Tiny White Stickman Platformer in Hero
+  (function () {
+    const stage = document.getElementById("hero-stage");
+    const man = document.getElementById("hero-stickman");
+    const legL = document.getElementById("sm-leg-l");
+    const legR = document.getElementById("sm-leg-r");
+    const armL = document.getElementById("sm-arm-l");
+    const armR = document.getElementById("sm-arm-r");
+    if (!stage || !man) return;
+
+    function getPlatforms() {
+      const sRect = stage.getBoundingClientRect();
+      const els = stage.querySelectorAll("a.animate-float, h1, a[href='/explore'], a[href='/tools'], a[href='/upload']");
+      const list = [];
+      els.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.width > 40 && r.height > 10) {
+          list.push({ left: r.left - sRect.left + 6, right: r.right - sRect.left - 24, top: r.top - sRect.top - 29 });
+        }
+      });
+      // Add background 24px grid lines ("chex") as walkable platforms
+      [4, 7, 11, 14].forEach((row) => {
+        const gy = row * 24 - 29;
+        if (gy > 20 && gy < sRect.height - 40) {
+          list.push({ left: 40, right: Math.max(180, sRect.width - 60), top: gy });
+        }
+      });
+      return list;
+    }
+
+    let platforms = getPlatforms();
+    window.addEventListener("resize", () => { platforms = getPlatforms(); });
+
+    let currentPlat = platforms[0] || { left: 100, right: 300, top: 80 };
+    let x = currentPlat.left + 10, y = currentPlat.top, dir = 1, state = "walk", walkTicks = 0;
+    let jumpStart = null, jumpFrom = null, jumpTo = null, jumpDur = 1150, lastTs = null;
+
+    function loop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (window.innerWidth < 768 || platforms.length === 0) {
+        requestAnimationFrame(loop);
+        return;
+      }
+
+      if (state === "walk") {
+        x += dir * 28 * dt;
+        walkTicks += dt * 7;
+        const swing = Math.sin(walkTicks) * 4;
+        legL.setAttribute("x2", (7 + swing).toFixed(1));
+        legR.setAttribute("x2", (17 - swing).toFixed(1));
+        armL.setAttribute("y2", (18 - swing * 0.5).toFixed(1));
+        armR.setAttribute("y2", (18 + swing * 0.5).toFixed(1));
+        y = currentPlat.top;
+
+        if (x >= currentPlat.right || x <= currentPlat.left) {
+          x = Math.max(currentPlat.left, Math.min(currentPlat.right, x));
+          const next = platforms[Math.floor(Math.random() * platforms.length)];
+          const targetX = next.left + Math.random() * Math.max(10, next.right - next.left);
+          jumpFrom = { x, y };
+          jumpTo = { x: targetX, y: next.top };
+          currentPlat = next;
+          dir = jumpTo.x >= jumpFrom.x ? 1 : -1;
+          jumpStart = ts;
+          state = "jump";
+        }
+      } else if (state === "jump") {
+        const t = Math.min(1, (ts - jumpStart) / jumpDur);
+        const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        x = jumpFrom.x + (jumpTo.x - jumpFrom.x) * ease;
+        const arc = Math.sin(t * Math.PI) * 48;
+        y = jumpFrom.y + (jumpTo.y - jumpFrom.y) * ease - arc;
+        armL.setAttribute("y2", 8);
+        armR.setAttribute("y2", 8);
+        if (t >= 1) {
+          state = "walk";
+          armL.setAttribute("y2", 18);
+          armR.setAttribute("y2", 18);
+        }
+      }
+
+      man.style.left = x.toFixed(1) + "px";
+      man.style.top = y.toFixed(1) + "px";
+      man.style.transform = dir < 0 ? "scaleX(-1)" : "scaleX(1)";
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  })();
 </script>

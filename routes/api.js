@@ -11,6 +11,7 @@ const axios = require('axios');
 const pdf = require('pdf-parse');
 const aiService = require("../services/ai");
 const Subscriber = require("../models/Subscriber");
+const { recordAdEvent } = require("../utils/adTracker");
 
 
 router.get("/notes/list", isLoggedIn, async (req, res) => {
@@ -141,5 +142,36 @@ router.post("/subscribe", async (req, res) => {
         res.status(500).json({ error: "Failed to subscribe. Please try again." });
     }
 });
+
+async function handleAdTrack(req, res) {
+    try {
+        let fallbackPath = "/";
+        if (req.headers.referer) {
+            try {
+                fallbackPath = new URL(req.headers.referer).pathname;
+            } catch (e) {}
+        }
+
+        const { adId, event, pagePath, device } = req.body || {};
+        await recordAdEvent({
+            adId,
+            event,
+            pagePath: pagePath || fallbackPath,
+            device,
+            userAgent: req.headers["user-agent"] || "",
+        });
+
+        return res.status(204).end();
+    } catch (error) {
+        if (error.status === 400) {
+            return res.status(400).json({ error: error.message });
+        }
+        console.error("Ad Track Error:", error);
+        return res.status(500).json({ error: "Failed to track ad event" });
+    }
+}
+
+router.post("/reachout/event", handleAdTrack);
+router.post("/ads/track", handleAdTrack);
 
 module.exports = router;

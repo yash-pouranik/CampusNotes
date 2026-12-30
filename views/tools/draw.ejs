@@ -1,0 +1,684 @@
+<%- contentFor('body') %>
+
+<head>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "CampusNotes Draw Whiteboard",
+    "url": "https://campusnotes.bitbros.in/tools/draw",
+    "applicationCategory": "DesignApplication",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+  }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#3B82F6",
+            "primary-hover": "#2563EB",
+            "background-dark": "#0a0a0a",
+            "surface-dark": "#141414",
+            "surface-dark-lighter": "#1d1d1d",
+            "border-dark": "#262626",
+          },
+          fontFamily: {
+            display: ["Poppins", "system-ui", "sans-serif"],
+            sans: ["Poppins", "system-ui", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { font-family: 'Poppins', system-ui, -apple-system, sans-serif; }
+    body { background-color: #f8fafc !important; color: #0f172a !important; padding-top: 0 !important; overflow: hidden; }
+    footer, #ai-chat-widget { display: none !important; }
+    /* Make main navbar non-blocking: keep only logo & right toggle clickable */
+    header, nav, .navbar {
+      background: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      pointer-events: none !important;
+    }
+    header a, nav a, .navbar a,
+    header button, nav button, .navbar button,
+    .nav-toggle, #nav-toggle, .menu-toggle {
+      pointer-events: auto !important;
+    }
+    #draw-canvas { touch-action: none; display: block; }
+    .custom-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: #ffffff;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%233b82f6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      padding: 6px 26px 6px 10px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 500;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .custom-select:hover, .custom-select:focus {
+      border-color: #3b82f6;
+      background-color: #f8fafc;
+    }
+    .custom-select option {
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+  
+  </style>
+  <link rel="stylesheet" href="/css/tools-base.css?v=20261227" />
+
+</head>
+
+<div class="relative w-full h-screen bg-[#f8fafc] text-[#0f172a] overflow-hidden">
+
+  <!-- Floating Toolbar -->
+  <div class="fixed top-[76px] left-1/2 -translate-x-1/2 z-40 max-w-[92vw] overflow-x-auto bg-[#ffffff]/95 backdrop-blur-md border border-[#e2e8f0] rounded-xl px-3 py-2 shadow-lg shadow-slate-200/70 flex items-center gap-2">
+    <!-- Tools -->
+    <button onclick="setTool('select')" id="tool-select" class="tool-btn px-2 py-1 rounded-lg bg-slate-50 border border-[#e2e8f0] text-slate-600 hover:text-[#0f172a] hover:bg-slate-100 flex flex-col items-center justify-center cursor-pointer m-0.5" title="Select & Move (M / V)">
+      <span class="material-icons text-[13px]">near_me</span>
+      <span class="text-[9px] leading-none opacity-70 mt-0.5">M</span>
+    </button>
+    <button onclick="setTool('pan')" id="tool-pan" class="tool-btn px-2 py-1 rounded-lg bg-slate-50 border border-[#e2e8f0] text-slate-600 hover:text-[#0f172a] hover:bg-slate-100 flex flex-col items-center justify-center cursor-pointer m-0.5" title="Pan / Navigate (H)">
+      <span class="material-icons text-[13px]">pan_tool</span>
+      <span class="text-[9px] leading-none opacity-70 mt-0.5">H</span>
+    </button>
+    <button onclick="setTool('pen')" id="tool-pen" class="tool-btn px-2 py-1 rounded-lg bg-[#3b82f6] border border-[#3b82f6] text-white flex flex-col items-center justify-center cursor-pointer m-0.5" title="Pen (P)">
+      <span class="material-icons text-[13px]">edit</span>
+      <span class="text-[9px] leading-none opacity-85 mt-0.5">P</span>
+    </button>
+    <button onclick="setTool('rect')" id="tool-rect" class="tool-btn px-2 py-1 rounded-lg bg-slate-50 border border-[#e2e8f0] text-slate-600 hover:text-[#0f172a] hover:bg-slate-100 flex flex-col items-center justify-center cursor-pointer m-0.5" title="Rectangle (R)">
+      <span class="material-icons text-[13px]">crop_square</span>
+      <span class="text-[9px] leading-none opacity-70 mt-0.5">R</span>
+    </button>
+    <button onclick="setTool('circle')" id="tool-circle" class="tool-btn px-2 py-1 rounded-lg bg-slate-50 border border-[#e2e8f0] text-slate-600 hover:text-[#0f172a] hover:bg-slate-100 flex flex-col items-center justify-center cursor-pointer m-0.5" title="Circle (C)">
+      <span class="material-icons text-[13px]">radio_button_unchecked</span>
+      <span class="text-[9px] leading-none opacity-70 mt-0.5">C</span>
+    </button>
+    <button onclick="setTool('arrow')" id="tool-arrow" class="tool-btn px-2 py-1 rounded-lg bg-slate-50 border border-[#e2e8f0] text-slate-600 hover:text-[#0f172a] hover:bg-slate-100 flex flex-col items-center justify-center cursor-pointer m-0.5" title="Arrow (A)">
+      <span class="material-icons text-[13px]">north_east</span>
+      <span class="text-[9px] leading-none opacity-70 mt-0.5">A</span>
+    </button>
+    <button onclick="setTool('text')" id="tool-text" class="tool-btn px-2 py-1 rounded-lg bg-slate-50 border border-[#e2e8f0] text-slate-600 hover:text-[#0f172a] hover:bg-slate-100 flex flex-col items-center justify-center cursor-pointer m-0.5" title="Text (T)">
+      <span class="material-icons text-[13px]">title</span>
+      <span class="text-[9px] leading-none opacity-70 mt-0.5">T</span>
+    </button>
+
+    <div class="h-5 w-[1px] bg-[#e2e8f0] mx-1"></div>
+
+    <!-- Colors -->
+    <button onclick="setColor('#0f172a')" class="w-5 h-5 rounded-md bg-[#0f172a] border border-slate-300 cursor-pointer m-0.5 flex-shrink-0" title="Ink"></button>
+    <button onclick="setColor('#3b82f6')" class="w-5 h-5 rounded-md bg-[#3b82f6] border border-slate-300 cursor-pointer m-0.5 flex-shrink-0" title="Blue"></button>
+    <button onclick="setColor('#ef4444')" class="w-5 h-5 rounded-md bg-[#ef4444] border border-slate-300 cursor-pointer m-0.5 flex-shrink-0" title="Red"></button>
+    <button onclick="setColor('#22C55E')" class="w-5 h-5 rounded-md bg-[#22C55E] border border-slate-300 cursor-pointer m-0.5 flex-shrink-0" title="Green"></button>
+    <button onclick="setColor('#EAB308')" class="w-5 h-5 rounded-md bg-[#EAB308] border border-slate-300 cursor-pointer m-0.5 flex-shrink-0" title="Yellow"></button>
+
+    <!-- Custom Stroke Width Dropdown -->
+    <div class="relative m-0.5" data-dropdown>
+      <button type="button" onclick="toggleMenu('menu-stroke')" class="px-2.5 py-1.5 bg-slate-50 hover:bg-slate-100 border border-[#e2e8f0] hover:border-[#3b82f6] rounded-lg text-[11px] text-[#0f172a] flex items-center gap-1.5 cursor-pointer">
+        <span id="label-stroke">Medium</span>
+        <span class="material-icons text-[14px] text-[#3b82f6]">expand_more</span>
+      </button>
+      <div id="menu-stroke" class="hidden fixed mt-1 w-28 bg-[#ffffff] border border-[#e2e8f0] rounded-lg shadow-xl py-1 z-50">
+        <button type="button" onclick="selectStroke(2, 'Thin')" class="w-full text-left px-3 py-1.5 text-[11px] text-[#0f172a] hover:bg-slate-50 hover:text-[#3b82f6] cursor-pointer">Thin</button>
+        <button type="button" onclick="selectStroke(3, 'Medium')" class="w-full text-left px-3 py-1.5 text-[11px] text-[#0f172a] hover:bg-slate-50 hover:text-[#3b82f6] cursor-pointer">Medium</button>
+        <button type="button" onclick="selectStroke(6, 'Thick')" class="w-full text-left px-3 py-1.5 text-[11px] text-[#0f172a] hover:bg-slate-50 hover:text-[#3b82f6] cursor-pointer">Thick</button>
+      </div>
+    </div>
+
+    <!-- Custom Font Dropdown -->
+    <div class="relative m-0.5" data-dropdown>
+      <button type="button" onclick="toggleMenu('menu-font')" class="px-2.5 py-1.5 bg-slate-50 hover:bg-slate-100 border border-[#e2e8f0] hover:border-[#3b82f6] rounded-lg text-[11px] text-[#0f172a] flex items-center gap-1.5 cursor-pointer">
+        <span id="label-font">Poppins</span>
+        <span class="material-icons text-[14px] text-[#3b82f6]">expand_more</span>
+      </button>
+      <div id="menu-font" class="hidden fixed mt-1 w-36 bg-[#ffffff] border border-[#e2e8f0] rounded-lg shadow-xl py-1 z-50">
+        <button type="button" onclick="selectFont('Poppins, sans-serif', 'Poppins')" class="w-full text-left px-3 py-1.5 text-[11px] text-[#0f172a] hover:bg-slate-50 hover:text-[#3b82f6] cursor-pointer">Poppins</button>
+        <button type="button" onclick="selectFont('\'Times New Roman\', serif', 'Times New Roman')" class="w-full text-left px-3 py-1.5 text-[11px] text-[#0f172a] hover:bg-slate-50 hover:text-[#3b82f6] cursor-pointer">Times New Roman</button>
+        <button type="button" onclick="selectFont('monospace', 'Monospace')" class="w-full text-left px-3 py-1.5 text-[11px] text-[#0f172a] hover:bg-slate-50 hover:text-[#3b82f6] cursor-pointer">Monospace</button>
+      </div>
+    </div>
+
+    <div class="h-5 w-[1px] bg-[#e2e8f0] mx-1"></div>
+
+    <!-- Actions -->
+    <button onclick="undo()" class="px-2.5 py-1.5 bg-slate-50 hover:bg-slate-100 border border-[#e2e8f0] rounded-lg text-xs text-slate-600 hover:text-[#0f172a] flex items-center gap-1 cursor-pointer m-0.5" title="Undo (Ctrl+Z)">
+      <span class="material-icons text-[15px]">undo</span>
+    </button>
+    <button onclick="clearCanvas()" class="px-2.5 py-1.5 bg-slate-50 hover:bg-slate-100 border border-[#e2e8f0] rounded-lg text-xs text-slate-600 hover:text-[#3b82f6] flex items-center gap-1 cursor-pointer m-0.5" title="Clear">
+      <span class="material-icons text-[15px]">delete_outline</span>
+    </button>
+
+    <!-- Custom Export Dropdown -->
+    <div class="relative m-0.5" data-dropdown>
+      <button type="button" onclick="toggleMenu('menu-export')" class="px-2.5 py-1.5 bg-slate-50 hover:bg-slate-100 border border-[#e2e8f0] hover:border-[#3b82f6] rounded-lg text-[11px] text-[#0f172a] flex items-center gap-1.5 cursor-pointer">
+        <span id="label-export">PNG</span>
+        <span class="material-icons text-[14px] text-[#3b82f6]">expand_more</span>
+      </button>
+      <div id="menu-export" class="hidden fixed mt-1 w-24 bg-[#ffffff] border border-[#e2e8f0] rounded-lg shadow-xl py-1 z-50">
+        <button type="button" onclick="selectExport('png', 'PNG')" class="w-full text-left px-3 py-1.5 text-[11px] text-[#0f172a] hover:bg-slate-50 hover:text-[#3b82f6] cursor-pointer">PNG</button>
+        <button type="button" onclick="selectExport('jpg', 'JPG')" class="w-full text-left px-3 py-1.5 text-[11px] text-[#0f172a] hover:bg-slate-50 hover:text-[#3b82f6] cursor-pointer">JPG</button>
+        <button type="button" onclick="selectExport('pdf', 'PDF')" class="w-full text-left px-3 py-1.5 text-[11px] text-[#0f172a] hover:bg-slate-50 hover:text-[#3b82f6] cursor-pointer">PDF</button>
+      </div>
+    </div>
+    <input type="hidden" id="export-format" value="png" />
+    <button onclick="exportDrawing()" class="px-3 py-1.5 bg-[#3b82f6] hover:bg-[#2563EB] rounded-lg text-xs font-medium text-white flex items-center gap-1 cursor-pointer m-0.5">
+      <span class="material-icons text-[15px]">download</span>
+      Export
+    </button>
+  </div>
+
+  <!-- Inline Floating Text Box -->
+  <input type="text" id="canvas-text-input" placeholder="Type & press Enter..."
+    class="hidden fixed z-40 bg-[#ffffff]/95 border border-[#3b82f6] rounded-lg px-2.5 py-1 text-sm text-[#0f172a] outline-none shadow-lg min-w-[160px]" />
+
+  <!-- Full-Screen Canvas -->
+  <canvas id="draw-canvas" class="w-full h-full"></canvas>
+
+  <!-- Floating Zoom Controls -->
+  <div class="fixed bottom-4 right-4 z-30 bg-[#ffffff]/95 border border-[#e2e8f0] rounded-xl px-2 py-1.5 flex items-center gap-1.5 shadow-lg shadow-slate-200/70 text-xs">
+    <button onclick="zoomBy(-0.15)" class="p-1 rounded hover:bg-slate-100 text-slate-600 hover:text-[#0f172a] cursor-pointer" title="Zoom Out">
+      <span class="material-icons text-[15px]">remove</span>
+    </button>
+    <button onclick="resetView()" id="zoom-label" class="px-2 py-0.5 rounded hover:bg-slate-100 text-[#0f172a] font-medium cursor-pointer" title="Reset View">100%</button>
+    <button onclick="zoomBy(0.15)" class="p-1 rounded hover:bg-slate-100 text-slate-600 hover:text-[#0f172a] cursor-pointer" title="Zoom In">
+      <span class="material-icons text-[15px]">add</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  const canvas = document.getElementById("draw-canvas");
+  const ctx = canvas.getContext("2d");
+
+  let tool = "pen";
+  let color = "#0f172a";
+  let strokeWidth = 3;
+  let textFont = "Poppins, sans-serif";
+  let shapes = [];
+  let historyStack = [JSON.stringify([])];
+  let activeShape = null;
+  let selectedIndex = -1;
+  let isDragging = false;
+  let didMove = false;
+
+  function pushHistory() {
+    const snap = JSON.stringify(shapes);
+    if (historyStack[historyStack.length - 1] !== snap) {
+      if (historyStack.length > 40) historyStack.shift();
+      historyStack.push(snap);
+    }
+  }
+  let isPanning = false;
+  let dragLastX = 0;
+  let dragLastY = 0;
+  let viewScale = 1;
+  let viewOffsetX = 0;
+  let viewOffsetY = 0;
+
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+    redraw();
+  }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  function setTool(t) {
+    tool = t;
+    selectedIndex = -1;
+    canvas.style.cursor = t === "select" ? "move" : t === "pan" ? "grab" : t === "text" ? "text" : "crosshair";
+    document.querySelectorAll(".tool-btn").forEach((b) => {
+      b.classList.remove("bg-[#3b82f6]", "border-[#3b82f6]", "text-white");
+      b.classList.add("bg-slate-50", "border-[#e2e8f0]", "text-slate-600");
+    });
+    const active = document.getElementById(`tool-${t}`);
+    active.classList.remove("bg-slate-50", "border-[#e2e8f0]", "text-slate-600");
+    active.classList.add("bg-[#3b82f6]", "border-[#3b82f6]", "text-white");
+    redraw();
+  }
+
+  function setColor(c) {
+    color = c;
+    if (selectedIndex >= 0 && shapes[selectedIndex]) {
+      shapes[selectedIndex].color = c;
+      redraw();
+    }
+  }
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: (clientX - rect.left - viewOffsetX) / viewScale,
+      y: (clientY - rect.top - viewOffsetY) / viewScale,
+    };
+  }
+
+  function zoomBy(delta, centerX = canvas.width / 2, centerY = canvas.height / 2) {
+    const nextScale = Math.min(4, Math.max(0.25, viewScale + delta));
+    const factor = nextScale / viewScale;
+    viewOffsetX = centerX - (centerX - viewOffsetX) * factor;
+    viewOffsetY = centerY - (centerY - viewOffsetY) * factor;
+    viewScale = nextScale;
+    document.getElementById("zoom-label").textContent = Math.round(viewScale * 100) + "%";
+    redraw();
+  }
+
+  function resetView() {
+    viewScale = 1;
+    viewOffsetX = 0;
+    viewOffsetY = 0;
+    document.getElementById("zoom-label").textContent = "100%";
+    redraw();
+  }
+
+  function hitTest(shape, x, y) {
+    const pad = 10;
+    if (shape.type === "rect") {
+      const minX = Math.min(shape.x1, shape.x2) - pad;
+      const maxX = Math.max(shape.x1, shape.x2) + pad;
+      const minY = Math.min(shape.y1, shape.y2) - pad;
+      const maxY = Math.max(shape.y1, shape.y2) + pad;
+      return x >= minX && x <= maxX && y >= minY && y <= maxY;
+    }
+    if (shape.type === "circle") {
+      const r = Math.hypot(shape.x2 - shape.x1, shape.y2 - shape.y1);
+      return Math.hypot(x - shape.x1, y - shape.y1) <= r + pad;
+    }
+    if (shape.type === "arrow") {
+      const minX = Math.min(shape.x1, shape.x2) - pad;
+      const maxX = Math.max(shape.x1, shape.x2) + pad;
+      const minY = Math.min(shape.y1, shape.y2) - pad;
+      const maxY = Math.max(shape.y1, shape.y2) + pad;
+      return x >= minX && x <= maxX && y >= minY && y <= maxY;
+    }
+    if (shape.type === "text") {
+      return x >= shape.x - pad && x <= shape.x + shape.text.length * (shape.size * 0.6) + pad && y >= shape.y - shape.size - pad && y <= shape.y + pad;
+    }
+    if (shape.type === "pen") {
+      return shape.points.some((p) => Math.hypot(p.x - x, p.y - y) <= pad + shape.width);
+    }
+    return false;
+  }
+
+  function drawShape(s, isSelected) {
+    ctx.strokeStyle = s.color;
+    ctx.fillStyle = s.color;
+    ctx.lineWidth = s.width;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    if (s.type === "pen" && s.points.length > 0) {
+      ctx.beginPath();
+      ctx.moveTo(s.points[0].x, s.points[0].y);
+      for (let i = 1; i < s.points.length - 1; i++) {
+        const midX = (s.points[i].x + s.points[i + 1].x) / 2;
+        const midY = (s.points[i].y + s.points[i + 1].y) / 2;
+        ctx.quadraticCurveTo(s.points[i].x, s.points[i].y, midX, midY);
+      }
+      const last = s.points[s.points.length - 1];
+      ctx.lineTo(last.x, last.y);
+      ctx.stroke();
+    } else if (s.type === "rect") {
+      ctx.strokeRect(s.x1, s.y1, s.x2 - s.x1, s.y2 - s.y1);
+    } else if (s.type === "circle") {
+      const r = Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
+      ctx.beginPath();
+      ctx.arc(s.x1, s.y1, r, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (s.type === "arrow") {
+      ctx.beginPath();
+      ctx.moveTo(s.x1, s.y1);
+      ctx.lineTo(s.x2, s.y2);
+      ctx.stroke();
+      const angle = Math.atan2(s.y2 - s.y1, s.x2 - s.x1);
+      const head = 12;
+      ctx.beginPath();
+      ctx.moveTo(s.x2, s.y2);
+      ctx.lineTo(s.x2 - head * Math.cos(angle - Math.PI / 6), s.y2 - head * Math.sin(angle - Math.PI / 6));
+      ctx.moveTo(s.x2, s.y2);
+      ctx.lineTo(s.x2 - head * Math.cos(angle + Math.PI / 6), s.y2 - head * Math.sin(angle + Math.PI / 6));
+      ctx.stroke();
+    } else if (s.type === "text") {
+      ctx.font = `${s.size}px ${s.font || "Poppins, sans-serif"}`;
+      ctx.fillText(s.text, s.x, s.y);
+    }
+
+    if (isSelected) {
+      ctx.save();
+      ctx.strokeStyle = "#3B82F6";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      if (s.type === "rect" || s.type === "arrow") {
+        ctx.strokeRect(Math.min(s.x1, s.x2) - 6, Math.min(s.y1, s.y2) - 6, Math.abs(s.x2 - s.x1) + 12, Math.abs(s.y2 - s.y1) + 12);
+      } else if (s.type === "circle") {
+        const r = Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
+        ctx.strokeRect(s.x1 - r - 6, s.y1 - r - 6, r * 2 + 12, r * 2 + 12);
+      }
+      ctx.restore();
+    }
+  }
+
+  function redraw() {
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.translate(viewOffsetX, viewOffsetY);
+    ctx.scale(viewScale, viewScale);
+    shapes.forEach((s, idx) => drawShape(s, idx === selectedIndex));
+    if (activeShape) drawShape(activeShape, false);
+    ctx.restore();
+  }
+
+  function startDraw(e) {
+    if (tool === "pan" || e.button === 1) {
+      isPanning = true;
+      dragLastX = e.touches ? e.touches[0].clientX : e.clientX;
+      dragLastY = e.touches ? e.touches[0].clientY : e.clientY;
+      canvas.style.cursor = "grabbing";
+      return;
+    }
+    const pos = getPos(e);
+    if (tool === "select") {
+      selectedIndex = -1;
+      for (let i = shapes.length - 1; i >= 0; i--) {
+        if (hitTest(shapes[i], pos.x, pos.y)) {
+          selectedIndex = i;
+          isDragging = true;
+          didMove = false;
+          dragLastX = pos.x;
+          dragLastY = pos.y;
+          break;
+        }
+      }
+      redraw();
+      return;
+    }
+
+    if (tool === "text") {
+      openTextBox(e, pos);
+      return;
+    }
+
+    if (tool === "pen") {
+      activeShape = { type: "pen", color, width: strokeWidth, points: [pos] };
+    } else {
+      activeShape = { type: tool, color, width: strokeWidth, x1: pos.x, y1: pos.y, x2: pos.x, y2: pos.y };
+    }
+    redraw();
+  }
+
+  function moveDraw(e) {
+    if (isPanning) {
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      viewOffsetX += cx - dragLastX;
+      viewOffsetY += cy - dragLastY;
+      dragLastX = cx;
+      dragLastY = cy;
+      redraw();
+      return;
+    }
+    const pos = getPos(e);
+    if (tool === "select" && isDragging && selectedIndex >= 0) {
+      const dx = pos.x - dragLastX;
+      const dy = pos.y - dragLastY;
+      if (dx !== 0 || dy !== 0) didMove = true;
+      dragLastX = pos.x;
+      dragLastY = pos.y;
+      const s = shapes[selectedIndex];
+      if (s.type === "pen") {
+        s.points.forEach((p) => { p.x += dx; p.y += dy; });
+      } else if (s.type === "text") {
+        s.x += dx; s.y += dy;
+      } else {
+        s.x1 += dx; s.y1 += dy; s.x2 += dx; s.y2 += dy;
+      }
+      redraw();
+      return;
+    }
+
+    if (!activeShape) return;
+    if (activeShape.type === "pen") {
+      activeShape.points.push(pos);
+    } else {
+      activeShape.x2 = pos.x;
+      activeShape.y2 = pos.y;
+    }
+    redraw();
+  }
+
+  function endDraw() {
+    if (isDragging && didMove) {
+      pushHistory();
+    }
+    isDragging = false;
+    didMove = false;
+    if (isPanning) {
+      isPanning = false;
+      canvas.style.cursor = tool === "pan" ? "grab" : "crosshair";
+    }
+    if (activeShape) {
+      shapes.push(activeShape);
+      activeShape = null;
+      pushHistory();
+      redraw();
+    }
+  }
+
+  function undo() {
+    if (historyStack.length <= 1) return;
+    historyStack.pop();
+    shapes = JSON.parse(historyStack[historyStack.length - 1]);
+    selectedIndex = -1;
+    redraw();
+  }
+
+  function clearCanvas() {
+    shapes = [];
+    selectedIndex = -1;
+    pushHistory();
+    redraw();
+  }
+
+  const textBox = document.getElementById("canvas-text-input");
+  let pendingTextPos = null;
+
+  function openTextBox(e, pos) {
+    pendingTextPos = pos;
+    const rect = canvas.getBoundingClientRect();
+    textBox.style.left = `${rect.left + pos.x}px`;
+    textBox.style.top = `${rect.top + pos.y - 16}px`;
+    textBox.style.fontFamily = textFont;
+    textBox.style.color = color;
+    textBox.value = "";
+    textBox.classList.remove("hidden");
+    setTimeout(() => textBox.focus(), 10);
+  }
+
+  function commitTextBox() {
+    if (textBox.classList.contains("hidden")) return;
+    const txt = textBox.value.trim();
+    if (txt && pendingTextPos) {
+      shapes.push({
+        type: "text",
+        x: pendingTextPos.x,
+        y: pendingTextPos.y,
+        text: txt,
+        color,
+        font: textFont,
+        size: Math.max(16, strokeWidth * 5),
+      });
+      pushHistory();
+      redraw();
+    }
+    textBox.classList.add("hidden");
+    pendingTextPos = null;
+  }
+
+  textBox.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      commitTextBox();
+    } else if (e.key === "Escape") {
+      textBox.classList.add("hidden");
+      pendingTextPos = null;
+    }
+  });
+  textBox.addEventListener("blur", commitTextBox);
+
+  function toggleMenu(id) {
+    ["menu-stroke", "menu-font", "menu-export"].forEach((m) => {
+      if (m !== id) document.getElementById(m).classList.add("hidden");
+    });
+    document.getElementById(id).classList.toggle("hidden");
+  }
+
+  function selectStroke(val, label) {
+    strokeWidth = val;
+    document.getElementById("label-stroke").textContent = label;
+    document.getElementById("menu-stroke").classList.add("hidden");
+  }
+
+  function selectFont(val, label) {
+    textFont = val;
+    document.getElementById("label-font").textContent = label;
+    document.getElementById("menu-font").classList.add("hidden");
+    if (selectedIndex >= 0 && shapes[selectedIndex]?.type === "text") {
+      shapes[selectedIndex].font = textFont;
+      pushHistory();
+      redraw();
+    }
+  }
+
+  function selectExport(val, label) {
+    document.getElementById("export-format").value = val;
+    document.getElementById("label-export").textContent = label;
+    document.getElementById("menu-export").classList.add("hidden");
+  }
+
+  window.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-dropdown]")) {
+      ["menu-stroke", "menu-font", "menu-export"].forEach((m) => document.getElementById(m).classList.add("hidden"));
+    }
+  });
+
+  function exportDrawing() {
+    selectedIndex = -1;
+    redraw();
+    const fmt = document.getElementById("export-format").value;
+    if (fmt === "png" || fmt === "jpg") {
+      const mime = fmt === "jpg" ? "image/jpeg" : "image/png";
+      const a = document.createElement("a");
+      a.download = `CampusNotes_Diagram.${fmt}`;
+      a.href = canvas.toDataURL(mime, 0.95);
+      a.click();
+    } else if (fmt === "pdf") {
+      const { jsPDF } = window.jspdf;
+      const orientation = canvas.width > canvas.height ? "landscape" : "portrait";
+      const pdf = new jsPDF({ orientation, unit: "px", format: [canvas.width, canvas.height], hotfixes: ["px_scaling"] });
+      pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, canvas.width, canvas.height);
+      pdf.save("CampusNotes_Diagram.pdf");
+    }
+    fetch("/tools/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tool: "draw", action: "use" }) }).catch(() => {});
+  }
+
+  canvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    zoomBy(e.deltaY < 0 ? 0.1 : -0.1, e.clientX - rect.left, e.clientY - rect.top);
+  }, { passive: false });
+
+  canvas.addEventListener("mousedown", startDraw);
+  canvas.addEventListener("mousemove", moveDraw);
+  window.addEventListener("mouseup", endDraw);
+  canvas.addEventListener("touchstart", (e) => { e.preventDefault(); startDraw(e); });
+  canvas.addEventListener("touchmove", (e) => { e.preventDefault(); moveDraw(e); });
+  window.addEventListener("touchend", endDraw);
+
+  // Keyboard Shortcuts
+  window.addEventListener("keydown", (e) => {
+    if (!textBox.classList.contains("hidden") || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+
+    const key = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && key === "z") {
+      e.preventDefault();
+      undo();
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && key === "d" && selectedIndex >= 0) {
+      e.preventDefault();
+      const copy = JSON.parse(JSON.stringify(shapes[selectedIndex]));
+      if (copy.type === "pen") copy.points.forEach((p) => { p.x += 20; p.y += 20; });
+      else if (copy.type === "text") { copy.x += 20; copy.y += 20; }
+      else { copy.x1 += 20; copy.y1 += 20; copy.x2 += 20; copy.y2 += 20; }
+      shapes.push(copy);
+      selectedIndex = shapes.length - 1;
+      redraw();
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && key === "s") {
+      e.preventDefault();
+      exportDrawing();
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && (key === "delete" || key === "backspace")) {
+      e.preventDefault();
+      clearCanvas();
+      return;
+    }
+    if (key === "escape") {
+      selectedIndex = -1;
+      setTool("select");
+      return;
+    }
+    if ((key === "delete" || key === "backspace") && selectedIndex >= 0) {
+      e.preventDefault();
+      shapes.splice(selectedIndex, 1);
+      selectedIndex = -1;
+      redraw();
+      return;
+    }
+    const colorKeys = { "1": "#0f172a", "2": "#3b82f6", "3": "#ef4444", "4": "#22C55E", "5": "#EAB308" };
+    if (colorKeys[key]) {
+      setColor(colorKeys[key]);
+      return;
+    }
+    if (e.key === "[") {
+      strokeWidth = Math.max(1, strokeWidth - 1);
+      return;
+    }
+    if (e.key === "]") {
+      strokeWidth = Math.min(12, strokeWidth + 1);
+      return;
+    }
+    const toolMap = { v: "select", m: "select", h: "pan", p: "pen", r: "rect", c: "circle", a: "arrow", t: "text" };
+    if (toolMap[key]) {
+      setTool(toolMap[key]);
+    } else if (e.key === "=" || e.key === "+") {
+      zoomBy(0.15);
+    } else if (e.key === "-") {
+      zoomBy(-0.15);
+    } else if (e.key === "0") {
+      resetView();
+    }
+  });
+</script>

@@ -1,0 +1,110 @@
+<%- contentFor('body') %>
+
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#FF5722",
+            "background-dark": "#0a0a0a",
+            "surface-dark": "#141414",
+            "surface-dark-lighter": "#1d1d1d",
+            "border-dark": "#262626",
+          },
+          fontFamily: {
+            display: ["Poppins", "system-ui", "sans-serif"],
+            sans: ["Poppins", "system-ui", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { font-family: 'Poppins', system-ui, -apple-system, sans-serif; }
+    body { background-color: #0a0a0a !important; color: #ffffff !important; padding-top: 76px !important; }
+  </style>
+</head>
+
+<div class="min-h-screen bg-[#0a0a0a] text-white px-4 py-6 md:px-8">
+  <div class="max-w-5xl mx-auto">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6 pb-4 border-b border-[#262626]">
+      <div>
+        <div class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#FF5722] uppercase tracking-wider mb-1">
+          <span class="material-icons text-[14px]">analytics</span>
+          Admin Dashboard
+        </div>
+        <h1 class="text-xl md:text-2xl font-semibold text-white">Student Tools Usage Analytics</h1>
+      </div>
+      <a href="/dashboard" class="px-3.5 py-2 bg-[#141414] hover:bg-[#1d1d1d] border border-[#262626] rounded-md text-xs text-white/80 hover:text-white inline-flex items-center gap-1.5 w-fit">
+        <span class="material-icons text-[15px]">arrow_back</span>
+        Back to Dashboard
+      </a>
+    </div>
+
+    <!-- Summary Cards -->
+    <%
+      const totalViews = stats.reduce((sum, s) => sum + (s.views || 0), 0);
+      const totalUses = stats.reduce((sum, s) => sum + (s.uses || 0), 0);
+    %>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+      <div class="bg-[#141414] border border-[#262626] rounded-md p-4">
+        <div class="text-[11px] text-white/60">Tracked Tools</div>
+        <div class="text-2xl font-bold text-white mt-1"><%= stats.length %></div>
+      </div>
+      <div class="bg-[#141414] border border-[#262626] rounded-md p-4">
+        <div class="text-[11px] text-white/60">Total Page Views</div>
+        <div class="text-2xl font-bold text-white mt-1"><%= totalViews %></div>
+      </div>
+      <div class="bg-[#141414] border border-[#262626] rounded-md p-4">
+        <div class="text-[11px] text-white/60">Total Tool Actions / Exports</div>
+        <div class="text-2xl font-bold text-[#FF5722] mt-1"><%= totalUses %></div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="bg-[#141414] border border-[#262626] rounded-md overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-[#1d1d1d] border-b border-[#262626] text-white/70 uppercase text-[10px] tracking-wider">
+              <th class="px-4 py-3">Tool</th>
+              <th class="px-4 py-3">Views</th>
+              <th class="px-4 py-3">Uses / Exports</th>
+              <th class="px-4 py-3">Last Used</th>
+              <th class="px-4 py-3 text-right">Open</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#262626]">
+            <% if (stats.length === 0) { %>
+              <tr>
+                <td colspan="5" class="px-4 py-8 text-center text-white/50">No tool usage recorded yet.</td>
+              </tr>
+            <% } else { %>
+              <% stats.forEach(item => { %>
+                <tr class="hover:bg-[#1d1d1d]/60 transition-colors">
+                  <td class="px-4 py-3 font-medium text-white"><%= item.tool %></td>
+                  <td class="px-4 py-3 text-white/80"><%= item.views || 0 %></td>
+                  <td class="px-4 py-3 font-semibold text-[#FF5722]"><%= item.uses || 0 %></td>
+                  <td class="px-4 py-3 text-white/60">
+                    <%= item.lastUsedAt ? new Date(item.lastUsedAt).toLocaleString() : '—' %>
+                  </td>
+                  <td class="px-4 py-3 text-right">
+                    <a href="/tools/<%= item.tool %>" target="_blank" class="text-[#FF5722] hover:underline">Visit &rarr;</a>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>

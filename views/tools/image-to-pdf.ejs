@@ -1,0 +1,220 @@
+<%- contentFor('body') %>
+
+<head>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Images to PDF Converter",
+    "url": "https://campusnotes.bitbros.in/tools/image-to-pdf",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+  }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#34d399",
+            "primary-hover": "#10b981",
+            "background-dark": "#022c22",
+            "surface-dark": "#064e3b",
+            "surface-dark-lighter": "#065f46",
+            "border-dark": "#047857",
+          },
+          fontFamily: {
+            display: ["Poppins", "system-ui", "sans-serif"],
+            sans: ["Poppins", "system-ui", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { font-family: 'Poppins', system-ui, -apple-system, sans-serif; }
+    body { background-color: #022c22 !important; color: #ecfdf5 !important; padding-top: 76px !important; }
+  
+  </style>
+  <link rel="stylesheet" href="/css/tools-base.css?v=20261227" />
+
+</head>
+
+<div class="min-h-screen bg-[#022c22] text-emerald-50 px-4 py-8 md:px-8 relative overflow-hidden">
+  <!-- Playful Mint Studio ambient glow -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden">
+    <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#34d399]/10 blur-3xl"></div>
+    <div class="absolute bottom-0 right-0 w-96 h-96 rounded-full bg-[#10b981]/10 blur-3xl"></div>
+  </div>
+
+  <div class="max-w-5xl mx-auto relative z-10">
+
+    <!-- Header -->
+    <div class="bg-[#064e3b]/80 backdrop-blur-md border border-[#34d399]/20 rounded-2xl p-5 md:p-6 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-lg shadow-emerald-950/50">
+      <div>
+        <a href="/tools" class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-200/80 hover:text-[#34d399] mb-2.5 transition-colors">
+          <span class="material-icons text-[15px]">arrow_back</span> All Tools
+        </a>
+        <div class="flex items-center gap-1.5 text-[11px] font-semibold text-[#34d399] uppercase tracking-wider mb-1">
+          <span class="material-icons text-[15px]">auto_awesome</span>
+          100% Browser-Side &bull; Zero Server Upload
+        </div>
+        <h1 class="text-2xl md:text-3xl font-bold text-white tracking-tight">Images to PDF Studio</h1>
+        <p class="text-xs md:text-sm text-emerald-100/70 mt-1">Turn handwritten notes or assignment photos into a crisp A4 PDF right in your browser.</p>
+      </div>
+      <button onclick="generatePDF()" id="convert-btn" disabled
+        class="px-5 py-3 bg-[#34d399] hover:bg-[#10b981] disabled:opacity-40 disabled:cursor-not-allowed text-[#022c22] text-xs md:text-sm font-bold rounded-2xl transition-all shadow-md shadow-emerald-950/40 flex items-center justify-center gap-2 cursor-pointer shrink-0">
+        <span class="material-icons text-[18px]">download</span>
+        Download PDF
+      </button>
+    </div>
+
+    <!-- Upload Box -->
+    <label for="img-input"
+      class="group block bg-[#064e3b]/70 hover:bg-[#064e3b] border-2 border-dashed border-[#34d399]/40 hover:border-[#34d399] rounded-2xl p-10 text-center cursor-pointer transition-all mb-6 shadow-md shadow-emerald-950/40">
+      <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-[#022c22]/80 border border-[#34d399]/30 flex items-center justify-center group-hover:scale-105 transition-transform">
+        <span class="material-icons text-3xl text-[#34d399]">add_photo_alternate</span>
+      </div>
+      <div class="text-sm md:text-base font-semibold text-white">Drop or click to select images (JPG, PNG, WEBP)</div>
+      <div class="text-xs text-emerald-200/60 mt-1">Private &amp; instant &mdash; files never leave your device</div>
+      <input type="file" id="img-input" accept="image/*" multiple class="hidden" onchange="handleFiles(event)" />
+    </label>
+
+    <!-- Controls -->
+    <div id="controls-bar" class="hidden flex-wrap items-center justify-between gap-3 bg-[#064e3b] border border-[#34d399]/25 rounded-2xl p-4 mb-6 shadow-md shadow-emerald-950/40">
+      <div class="text-xs md:text-sm text-emerald-100 flex items-center gap-2">
+        <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-[#34d399]/20 text-[#34d399] font-bold" id="img-count">0</span>
+        <span>images ready</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <input type="text" id="pdf-name" value="CampusNotes_Scan" placeholder="Filename"
+          class="bg-[#022c22] border border-[#34d399]/30 focus:border-[#34d399] rounded-xl px-3 py-2 text-xs text-white placeholder-emerald-200/40 outline-none" />
+        <button onclick="clearAll()" class="px-3.5 py-2 bg-[#022c22]/80 hover:bg-[#022c22] border border-[#34d399]/25 rounded-xl text-xs font-medium text-emerald-100 hover:text-[#34d399] transition-colors cursor-pointer">
+          Clear All
+        </button>
+      </div>
+    </div>
+
+    <!-- Image Grid -->
+    <div id="preview-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+
+  </div>
+</div>
+
+<script>
+  let images = [];
+
+  function handleFiles(e) {
+    const files = Array.from(e.target.files || []);
+    files.forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        images.push({ name: file.name, dataUrl: ev.target.result });
+        renderGrid();
+      };
+      reader.readAsDataURL(file);
+    });
+    e.target.value = "";
+  }
+
+  function moveImg(index, dir) {
+    const target = index + dir;
+    if (target < 0 || target >= images.length) return;
+    [images[index], images[target]] = [images[target], images[index]];
+    renderGrid();
+  }
+
+  function removeImg(index) {
+    images.splice(index, 1);
+    renderGrid();
+  }
+
+  function clearAll() {
+    images = [];
+    renderGrid();
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById("preview-grid");
+    const bar = document.getElementById("controls-bar");
+    const btn = document.getElementById("convert-btn");
+    document.getElementById("img-count").textContent = images.length;
+
+    if (images.length === 0) {
+      bar.classList.add("hidden");
+      bar.classList.remove("flex");
+      btn.disabled = true;
+      grid.innerHTML = "";
+      return;
+    }
+
+    bar.classList.remove("hidden");
+    bar.classList.add("flex");
+    btn.disabled = false;
+
+    grid.innerHTML = images
+      .map(
+        (img, i) => `
+      <div class="bg-[#064e3b] border border-[#34d399]/25 rounded-2xl overflow-hidden flex flex-col shadow-md shadow-emerald-950/40">
+        <div class="aspect-[3/4] bg-[#022c22]/80 flex items-center justify-center overflow-hidden p-2">
+          <img src="${img.dataUrl}" class="max-h-full max-w-full object-contain rounded-xl" />
+        </div>
+        <div class="p-2.5 border-t border-[#34d399]/20 flex items-center justify-between gap-1 bg-[#064e3b]">
+          <span class="text-[11px] text-[#34d399] font-semibold px-2 py-0.5 rounded-full bg-[#022c22]/70">#${i + 1}</span>
+          <div class="flex items-center gap-1">
+            <button onclick="moveImg(${i}, -1)" class="p-1.5 rounded-xl hover:bg-[#022c22] text-emerald-100/80 hover:text-[#34d399] transition-colors cursor-pointer" title="Move Left">
+              <span class="material-icons text-[15px]">chevron_left</span>
+            </button>
+            <button onclick="moveImg(${i}, 1)" class="p-1.5 rounded-xl hover:bg-[#022c22] text-emerald-100/80 hover:text-[#34d399] transition-colors cursor-pointer" title="Move Right">
+              <span class="material-icons text-[15px]">chevron_right</span>
+            </button>
+            <button onclick="removeImg(${i})" class="p-1.5 rounded-xl hover:bg-[#022c22] text-emerald-100/80 hover:text-[#34d399] transition-colors cursor-pointer" title="Remove">
+              <span class="material-icons text-[15px]">close</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    `
+      )
+      .join("");
+  }
+
+  async function generatePDF() {
+    if (images.length === 0) return;
+    const btn = document.getElementById("convert-btn");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="material-icons text-[16px] animate-spin">sync</span> Building PDF...';
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    const pageW = 210;
+    const pageH = 297;
+    const margin = 8;
+
+    for (let i = 0; i < images.length; i++) {
+      if (i > 0) pdf.addPage();
+      const imgProps = pdf.getImageProperties(images[i].dataUrl);
+      const maxW = pageW - margin * 2;
+      const maxH = pageH - margin * 2;
+      const ratio = Math.min(maxW / imgProps.width, maxH / imgProps.height);
+      const w = imgProps.width * ratio;
+      const h = imgProps.height * ratio;
+      const x = (pageW - w) / 2;
+      const y = (pageH - h) / 2;
+      pdf.addImage(images[i].dataUrl, "JPEG", x, y, w, h, undefined, "FAST");
+    }
+
+    const name = (document.getElementById("pdf-name").value || "CampusNotes_Scan").trim();
+    pdf.save(`${name}.pdf`);
+    fetch("/tools/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tool: "image-to-pdf", action: "use" }) }).catch(() => {});
+
+    btn.disabled = false;
+    btn.innerHTML = '<span class="material-icons text-[16px]">download</span> Download PDF';
+  }
+</script>

@@ -5,7 +5,7 @@ class AIService {
     constructor() {
         this.groqApiKey = process.env.GROQ_API_KEY;
         this.geminiApiKey = process.env.GEMINI_API_KEY;
-        this.groqModel = "groq/compound";
+        this.groqModel = "openai/gpt-oss-120b";
     }
 
 
@@ -150,7 +150,7 @@ class AIService {
 
     async _callGemini(messages, context) {
         const genAI = new GoogleGenerativeAI(this.geminiApiKey);
-        const model = genAI.getGenerativeModel({ model: "gemini-flash-latest" });
+        const model = genAI.getGenerativeModel({ model: "gemini-3.1-flash-preview" });
 
         const history = messages.map(m => `${m.role === 'user' ? 'User' : 'AI'}: ${m.content}`).join('\n');
         const lastMsg = messages[messages.length - 1];

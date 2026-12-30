@@ -379,6 +379,29 @@
                             <span class="bg-black/30 px-2 py-0.5 rounded text-xs ml-1"><%= note.upvotes.length %></span>
                          </button>
                      </form>
+
+                     <%
+                       const shareNoteUrl = `https://campusnotes.bitbros.in/notes/${note.slug || note._id}`;
+                       const waText = encodeURIComponent(`Bhai "${note.title}" ke free PDF notes yahan se mil jayenge:\n${shareNoteUrl}?utm_source=whatsapp_share`);
+                     %>
+                     <div class="grid grid-cols-2 gap-2 pt-1">
+                         <a href="https://wa.me/?text=<%= waText %>"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onclick="if(typeof gtag==='function')gtag('event','note_share_whatsapp',{note_slug:'<%= note.slug || note._id %>'})"
+                            class="flex items-center justify-center gap-1.5 py-2.5 bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/40 text-[#4ade80] rounded-lg text-xs font-semibold transition-colors">
+                             <i class="fa-brands fa-whatsapp text-sm"></i>
+                             <span>Share</span>
+                         </a>
+                         <button type="button"
+                                 id="copy-note-link-btn"
+                                 data-share-url="<%= shareNoteUrl %>?utm_source=copy_share"
+                                 onclick="(function(btn){var u=btn.getAttribute('data-share-url');if(navigator.clipboard){navigator.clipboard.writeText(u);}var s=btn.querySelector('span.label');var old=s.textContent;s.textContent='Copied!';setTimeout(function(){s.textContent=old;},1800);if(typeof gtag==='function')gtag('event','note_share_copy',{note_slug:'<%= note.slug || note._id %>'});})(this)"
+                                 class="flex items-center justify-center gap-1.5 py-2.5 bg-surface-dark-lighter hover:bg-white/5 border border-border-dark text-gray-300 hover:text-white rounded-lg text-xs font-medium transition-colors">
+                             <span class="material-icons-outlined text-sm">link</span>
+                             <span class="label">Copy Link</span>
+                         </button>
+                     </div>
                  </div>
 
                  <!-- METADATA LIST -->

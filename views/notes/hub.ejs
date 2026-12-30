@@ -1,0 +1,146 @@
+<script type="application/ld+json"><%- schemaData %></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          primary: "#FF5722",
+          "primary-hover": "#F4511E",
+          "background-dark": "#0a0a0a",
+          "surface-dark": "#141414",
+          "surface-dark-lighter": "#1d1d1d",
+          "border-dark": "#262626",
+        },
+        fontFamily: { display: ["Poppins", "system-ui", "sans-serif"], sans: ["Poppins", "system-ui", "sans-serif"] },
+      },
+    },
+  };
+</script>
+<style>
+  body { background-color: #0a0a0a !important; color: #ffffff !important; padding-top: 76px !important; font-family: 'Poppins', system-ui, sans-serif; }
+</style>
+
+<div class="min-h-screen bg-[#0a0a0a] text-white px-4 py-8 md:px-8 pb-24">
+  <div class="max-w-6xl mx-auto space-y-10">
+
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="text-xs text-gray-400 flex flex-wrap items-center gap-2">
+      <a href="/" class="hover:text-white transition-colors">Home</a>
+      <span>/</span>
+      <a href="/hub" class="hover:text-white transition-colors">Study Hubs</a>
+      <span>/</span>
+      <span class="text-primary font-medium"><%= hub.shortTitle %></span>
+    </nav>
+
+    <!-- Hero -->
+    <header class="bg-[#141414] border border-[#262626] rounded-xl p-6 md:p-8 space-y-4">
+      <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/15 border border-primary/30 text-primary text-[11px] font-semibold uppercase tracking-wider">
+        <span class="material-icons-outlined text-[14px]">menu_book</span>
+        Free Study Hub
+      </div>
+      <h1 class="text-2xl md:text-4xl font-bold tracking-tight text-white"><%= hub.h1 %></h1>
+      <p class="text-sm md:text-base text-gray-300 max-w-3xl leading-relaxed"><%= hub.intro %></p>
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <span class="text-xs text-gray-400 bg-[#1d1d1d] border border-[#262626] px-3 py-1.5 rounded-lg">
+          <strong class="text-white"><%= notes.length %></strong> PDF<%= notes.length === 1 ? '' : 's' %> listed
+        </span>
+        <a href="/explore" class="text-xs bg-primary hover:bg-primary-hover text-white font-semibold px-4 py-1.5 rounded-lg transition-colors">
+          Search All Notes &rarr;
+        </a>
+        <a href="/upload" class="text-xs bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] text-white/90 px-4 py-1.5 rounded-lg transition-colors">
+          Upload Missing Notes
+        </a>
+      </div>
+    </header>
+
+    <!-- Notes Grid -->
+    <section class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <h2 class="text-lg font-semibold text-white">
+          <%= isFallback ? 'Popular Verified Notes on CampusNotes' : `Top ${hub.shortTitle} PDFs` %>
+        </h2>
+        <% if (isFallback) { %>
+          <span class="text-xs text-amber-300">Exact notes for this topic are growing — browse top verified PDFs or <a href="/upload" class="underline text-primary">upload one</a>.</span>
+        <% } %>
+      </div>
+
+      <% if (notes.length === 0) { %>
+        <div class="bg-[#141414] border border-[#262626] rounded-xl p-10 text-center space-y-3">
+          <p class="text-gray-300 text-sm">No notes uploaded in this hub yet.</p>
+          <a href="/requestnotes" class="inline-block px-4 py-2 bg-primary text-white text-xs font-semibold rounded-lg">Request Notes</a>
+        </div>
+      <% } else { %>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <% notes.forEach(note => { %>
+            <a href="/notes/<%= note.slug || note._id %>"
+               class="group bg-[#141414] border border-[#262626] hover:border-primary/70 rounded-xl p-4 flex flex-col gap-3 transition-all">
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-primary/15 text-primary border border-primary/20">
+                  <%= note.course %> &bull; Sem <%= note.semester %>
+                </span>
+                <span class="text-[11px] text-gray-400 inline-flex items-center gap-1 shrink-0">
+                  <span class="material-icons-outlined text-[13px]">download</span>
+                  <%= note.downloadCount || 0 %>
+                </span>
+              </div>
+              <h3 class="text-sm font-semibold text-white group-hover:text-primary transition-colors line-clamp-2">
+                <%= note.title %>
+              </h3>
+              <div class="mt-auto flex items-center justify-between text-[11px] text-gray-400 pt-2 border-t border-[#262626]">
+                <span class="truncate"><%= note.subject?.name || 'General' %></span>
+                <span class="text-primary font-medium shrink-0">Open PDF &rarr;</span>
+              </div>
+            </a>
+          <% }) %>
+        </div>
+      <% } %>
+    </section>
+
+    <!-- FAQs -->
+    <section class="bg-[#141414] border border-[#262626] rounded-xl p-6 space-y-3">
+      <h2 class="text-lg font-semibold text-white">Frequently Asked Questions</h2>
+      <div class="space-y-2.5">
+        <% hub.faqs.forEach(f => { %>
+          <details class="bg-[#1d1d1d] border border-[#262626] rounded-lg p-4 group">
+            <summary class="text-sm font-medium text-white cursor-pointer list-none flex items-center justify-between gap-2">
+              <span><%= f.q %></span>
+              <span class="material-icons-outlined text-gray-400 text-[18px] group-open:rotate-180 transition-transform">expand_more</span>
+            </summary>
+            <p class="text-xs md:text-sm text-gray-300 mt-2 leading-relaxed"><%= f.a %></p>
+          </details>
+        <% }) %>
+      </div>
+    </section>
+
+    <!-- Internal Links to Other Hubs -->
+    <section class="space-y-3">
+      <h2 class="text-base font-semibold text-white">Browse More Study Hubs</h2>
+      <div class="flex flex-wrap gap-2">
+        <% allHubs.forEach(h => { %>
+          <% if (h.slug !== hub.slug) { %>
+            <a href="/hub/<%= h.slug %>"
+               class="text-xs px-3 py-1.5 rounded-lg bg-[#141414] hover:bg-[#1d1d1d] border border-[#262626] hover:border-primary/60 text-gray-300 hover:text-white transition-colors">
+              <%= h.shortTitle %>
+            </a>
+          <% } %>
+        <% }) %>
+      </div>
+    </section>
+
+    <!-- Free Student Tools Cross-Link -->
+    <section class="bg-[#141414] border border-[#262626] rounded-xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h2 class="text-sm font-semibold text-white">Need free college PDF &amp; exam tools?</h2>
+        <p class="text-xs text-gray-400 mt-0.5">Front Page Generator, Images to PDF, PDF Compressor, Attendance &amp; CGPA Calculators — 100% free in your browser.</p>
+      </div>
+      <a href="/tools" class="shrink-0 text-xs font-semibold px-4 py-2 rounded-lg bg-[#1d1d1d] hover:bg-[#262626] border border-[#262626] text-primary">
+        Explore Free Tools &rarr;
+      </a>
+    </section>
+
+  </div>
+</div>

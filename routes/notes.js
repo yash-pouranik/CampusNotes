@@ -291,7 +291,8 @@ router.get("/notes/:nid", async (req, res) => {
       subjectNotes,
       semNotes,
       title: `${file.title} | ${file.subject?.name ? file.subject.name + ' - ' : ''}${file.course || 'SVVV'} Notes & PYQs - CampusNotes`,
-      description: file.description ? file.description.slice(0, 160).replace(/[*#\n]/g, ' ') : `Download verified study notes and PDF for ${file.title} (${file.course} Sem ${file.semester}) at SVVV & RGPV on CampusNotes.`
+      description: file.description ? file.description.slice(0, 160).replace(/[*#\n]/g, ' ') : `Download verified study notes and PDF for ${file.title} (${file.course} Sem ${file.semester}) at SVVV & RGPV on CampusNotes.`,
+      currentUrl: `https://campusnotes.bitbros.in/notes/${file.slug || file._id}`
     });
   } catch (e) {
     console.error(e);
@@ -403,6 +404,12 @@ router.get("/explore", async (req, res) => {
 
     console.timeEnd("/explore");
     console.time("ejs-render")
+    const isFilteredExplore = Boolean(
+      (q && q.trim()) ||
+      (course && course !== "all") ||
+      (semester && semester !== "all")
+    );
+
     res.render("notes/explore", {
       notes,
       query: q,
@@ -413,6 +420,8 @@ router.get("/explore", async (req, res) => {
       totalPages,
       title: pageTitle,
       description: pageDesc,
+      currentUrl: "https://campusnotes.bitbros.in/explore",
+      robots: isFilteredExplore ? "noindex,follow" : "index,follow",
     });
     console.timeEnd("ejs-render");
   } catch (err) {

@@ -100,6 +100,29 @@ app.get('/health/campnotes', (req, res) => {
   res.status(200).send('OK');
 });
 
+const { recordAdEvent } = require("./utils/adTracker");
+app.get('/go/reachout', async (req, res) => {
+  const targetUrl = 'https://reachout.urbackend.in/?utm_source=campusnotes&utm_medium=house_ad&utm_campaign=floating_card';
+  try {
+    let fromPath = req.query.from;
+    if (!fromPath && req.headers.referer) {
+      try {
+        fromPath = new URL(req.headers.referer).pathname;
+      } catch (e) {}
+    }
+    await recordAdEvent({
+      adId: 'reachout_floating_card',
+      event: 'click',
+      pagePath: typeof fromPath === 'string' ? fromPath : '/',
+      device: typeof req.query.d === 'string' ? req.query.d : undefined,
+      userAgent: req.headers['user-agent'] || '',
+    });
+  } catch (err) {
+    console.error('ReachOut redirect track error:', err);
+  }
+  return res.redirect(302, targetUrl);
+});
+
 
 const authRoutes = require('./routes/auth');
 const userRoutes = require('./routes/user');
@@ -110,11 +133,13 @@ const companyRoutes = require("./routes/company")
 const apiR = require("./routes/api")
 const dash = require("./routes/adminRoutes");
 const chatRoutes = require("./routes/chat");
+const hubsRoutes = require("./routes/hubs");
 
 
-app.use('/', notesRoutes); 
+app.use('/', notesRoutes);
 app.use('/admin/ingestion-review', require('./routes/ingestionReview'));
 app.use('/dashboard/mq', require('./routes/mqRoutes'));
+app.use('/', hubsRoutes);
 app.use('/dashboard', dash);
 app.use('/api', apiR);
 app.use('/', authRoutes);
@@ -122,7 +147,9 @@ app.use('/', userRoutes);
 app.use("/", reqNotes)
 app.use("/", verifyRRoute)
 app.use("/", companyRoutes)
-app.use("/", chatRoutes); 
+app.use("/", chatRoutes);
+const toolsRoutes = require("./routes/tools");
+app.use("/", toolsRoutes); 
 
 
 let cachedContributors = null;
@@ -201,18 +228,27 @@ app.get("/sitemap.xml", async (req, res) => {
     const staticUrls = [
       { url: "/", priority: "1.0", changefreq: "daily" },
       { url: "/explore", priority: "0.9", changefreq: "daily" },
-      { url: "/explore?course=B.Tech+CSE", priority: "0.9", changefreq: "daily" },
-      { url: "/explore?course=B.Tech+IT", priority: "0.8", changefreq: "weekly" },
-      { url: "/explore?course=MBA", priority: "0.7", changefreq: "weekly" },
-      { url: "/explore?course=BBA", priority: "0.7", changefreq: "weekly" },
-      { url: "/explore?course=MCA", priority: "0.7", changefreq: "weekly" },
-      { url: "/explore?course=BCA", priority: "0.7", changefreq: "weekly" },
-      { url: "/explore?q=TOC", priority: "0.8", changefreq: "weekly" },
-      { url: "/explore?q=DBMS", priority: "0.8", changefreq: "weekly" },
-      { url: "/explore?q=PYQs", priority: "0.8", changefreq: "weekly" },
-      { url: "/explore?q=SVVV", priority: "0.8", changefreq: "weekly" },
-      { url: "/explore?q=RGPV", priority: "0.8", changefreq: "weekly" },
+      { url: "/hub", priority: "0.9", changefreq: "weekly" },
+      ...hubsRoutes.HUBS.map(h => ({
+        url: `/hub/${h.slug}`,
+        priority: "0.9",
+        changefreq: "weekly"
+      })),
       { url: "/most-downloaded", priority: "0.8", changefreq: "daily" },
+      { url: "/tools", priority: "0.9", changefreq: "weekly" },
+      { url: "/tools/front-page", priority: "0.9", changefreq: "weekly" },
+      { url: "/tools/image-to-pdf", priority: "0.9", changefreq: "weekly" },
+      { url: "/tools/pdf-compress", priority: "0.9", changefreq: "weekly" },
+      { url: "/tools/attendance-calculator", priority: "0.9", changefreq: "weekly" },
+      { url: "/tools/cgpa-calculator", priority: "0.9", changefreq: "weekly" },
+      { url: "/tools/word-counter", priority: "0.9", changefreq: "weekly" },
+      { url: "/tools/draw", priority: "0.9", changefreq: "weekly" },
+      { url: "/tools/pdf-merge", priority: "0.9", changefreq: "weekly" },
+      { url: "/tools/note-maker", priority: "0.9", changefreq: "weekly" },
+      { url: "/tools/resume-builder", priority: "0.9", changefreq: "weekly" },
+      { url: "/tools/exam-countdown", priority: "0.9", changefreq: "weekly" },
+      { url: "/tools/qr-generator", priority: "0.9", changefreq: "weekly" },
+      { url: "/tools/utm-generator", priority: "0.9", changefreq: "weekly" },
       { url: "/requestnotes", priority: "0.7", changefreq: "weekly" },
       { url: "/rankings", priority: "0.7", changefreq: "weekly" },
       { url: "/login-n", priority: "0.5", changefreq: "monthly" },

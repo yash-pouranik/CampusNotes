@@ -1,5 +1,5 @@
 {
-  "baseUrl": "bas",
+  "baseUrl": "http://localhost:3000",
   "createdAt": "2026-03-16T10:03:25.550Z",
   "projectName": "iwf",
   "settings": {
