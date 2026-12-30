@@ -1,0 +1,56 @@
+name: CampusNotes ingestion CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ingestion-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ingestion:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      CAMPUSNOTES_INTEGRATION: '1'
+      MONGODB_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0&directConnection=true
+      REDIS_URL: redis://127.0.0.1:6379/15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Existing ingestion tests
+        run: npm run test:ingestion
+      - name: Start disposable MongoDB replica set
+        run: |
+          set -euo pipefail
+          docker run -d --name cn-ci-mongo -p 127.0.0.1:27017:27017 mongo:7.0 --replSet rs0 --bind_ip_all
+          timeout 90 bash -c 'until docker exec cn-ci-mongo mongosh --quiet --eval "db.adminCommand({ping:1}).ok" >/dev/null 2>&1; do sleep 2; done'
+          docker exec cn-ci-mongo mongosh --quiet --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"127.0.0.1:27017"}]})'
+          timeout 90 bash -c 'until docker exec cn-ci-mongo mongosh --quiet --eval "if (!db.hello().isWritablePrimary) quit(1)" >/dev/null 2>&1; do sleep 2; done'
+      - name: Install PDF scanner tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends clamav qpdf poppler-utils
+      - name: Full integration flow (fixture-only provider traffic)
+        run: npm run test:ingestion:integration
+      - name: Remove MongoDB container
+        if: always()
+        run: docker rm -f cn-ci-mongo || true

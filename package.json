@@ -7,6 +7,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "ingest:content": "node scripts/discover-content.js",
     "test:ingestion": "node --test tests/ingestion-foundation.test.js tests/ingestion-discovery.test.js tests/ingestion-pdf.test.js tests/ingestion-ai.test.js tests/ingestion-orchestration.test.js tests/ingestion-moderation.test.js tests/ingestion-recovery.test.js",
+    "test:ingestion:integration": "node --test tests/integration/ingestion-flow.test.js",
     "ingest:validate": "node scripts/validate-candidate.js",
     "ingest:classify": "node scripts/classify-candidate.js",
     "ingest:worker": "node scripts/ingestion-worker.js",
