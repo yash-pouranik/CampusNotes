@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   ingestion:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
       redis:
@@ -49,6 +49,8 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends clamav qpdf poppler-utils
+          qpdf --version
+          clamscan --version
       - name: Full integration flow (fixture-only provider traffic)
         run: npm run test:ingestion:integration
       - name: Remove MongoDB container

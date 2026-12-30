@@ -124,7 +124,13 @@ test('real MongoDB + BullMQ ingestion, rights review, duplicate, quota failure a
           scans++;
           args = ['--database=' + signatureDb, ...args];
         }
-        return exec(binary,args,{...opts,encoding:'utf8',killSignal:'SIGKILL'});
+        try {
+          return await exec(binary,args,{...opts,encoding:'utf8',killSignal:'SIGKILL'});
+        } catch (error) {
+          // Known test fixture only; surface scanner errors rather than hiding them behind stage codes.
+          t.diagnostic(binary + ' fixture inspection failed: ' + error.code + ' ' + (error.stderr || error.stdout || ''));
+          throw error;
+        }
       }});
     });
 
@@ -253,7 +259,9 @@ test('real MongoDB + BullMQ ingestion, rights review, duplicate, quota failure a
 
     const run = await queues.enqueueProcessing('1'.repeat(64));
     const result = await run.waitUntilFinished(events[1],90000);
-    assert.equal(result.status,'completed',JSON.stringify(result));
+    const processingRecord=await Execution.findById(executionId('processing',run.id)).lean();
+    const processedCandidate=await Candidate.findById(candidates[0]._id).lean();
+    assert.equal(result.status,'completed',JSON.stringify({result,issues:processingRecord?.issues,validationError:processedCandidate?.validationError,classificationError:processedCandidate?.classification?.errorCode}));
     assert.equal(result.counters.pendingCreated,1);
     assert.equal(groq,1);
     assert.equal(gemini,1);
