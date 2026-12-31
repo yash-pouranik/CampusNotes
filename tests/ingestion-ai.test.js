@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {prepareInput,validateOutput}=require('../services/ingestion/academicClassification');
+const {SCHEMA,SYSTEM,prepareInput,validateOutput}=require('../services/ingestion/academicClassification');
 const {createProviders,MODELS}=require('../services/ingestion/academicProviders');
 const {classifyWithFallback,groqRetryDelay}=require('../services/ingestion/classificationRunner');
 const text=('Unit 1: Network protocols and packet routing. Network protocols define communication rules. ').repeat(20);
@@ -81,4 +81,15 @@ test('unit labels require a complete whole number',()=>{
  assert.throws(()=>validateOutput(valid(),decimal),/AI_UNGROUNDED_UNIT/);
  assert.equal(validateOutput(JSON.stringify({...output,unit:null}),decimal).unit,null);
  assert.equal(validateOutput(valid(),input.sample).unit,1);
+});
+
+test('provider evidence schema and prompt match validation limits',()=>{
+ const evidence=SCHEMA.properties.evidence;
+ assert.equal(evidence.minItems,1);assert.equal(evidence.maxItems,3);
+ assert.equal(evidence.items.minLength,8);assert.equal(evidence.items.maxLength,180);
+ assert.match(SYSTEM,/1 to 3 exact contiguous quotes/);
+ const quote='Network protocols define communication rules.';
+ assert.doesNotThrow(()=>validateOutput(JSON.stringify({...output,evidence:[quote,quote,quote]}),input.sample));
+ assert.throws(()=>validateOutput(JSON.stringify({...output,evidence:[quote,quote,quote,quote]}),input.sample),/AI_UNGROUNDED_EVIDENCE/);
+ assert.throws(()=>validateOutput(JSON.stringify({...output,evidence:[text.slice(0,181)]}),input.sample),/AI_UNGROUNDED_EVIDENCE/);
 });
