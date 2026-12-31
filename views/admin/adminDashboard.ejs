@@ -113,6 +113,9 @@
             </div>
         </div>
 
+        <% if (typeof currUser !== "undefined" && currUser && !currUser.isBlocked && (currUser.roles?.isDev === true || currUser.roles?.isAdmin === true)) { %>
+          <a href="/dashboard/mq" class="px-4 py-2 border border-primary rounded-xl">MQ Monitor</a>
+        <% } %>
         <a href="/dashboard/ads" class="hidden md:flex items-center gap-2 px-4 py-2 bg-[#1f1fff]/15 border border-[#1f1fff]/40 text-[#a9afff] rounded-xl hover:bg-[#1f1fff]/25 transition-all font-semibold text-sm">
           <i class="fa-solid fa-rectangle-ad"></i>
           <span>Ad Metrics</span>

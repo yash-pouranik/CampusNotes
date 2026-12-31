@@ -36,7 +36,12 @@ app.use(express.static(path.join(__dirname, "public"), {
 }));
 
 const connectDB = require('./config/db');
-connectDB();
+connectDB().then(async () => {
+  if (process.env.INGESTION_DISCOVERY_WORKER_ENABLED === 'true') {
+    const { startDiscoveryWorker } = require('./worker/contentIngestion.worker');
+    await startDiscoveryWorker();
+  }
+}).catch(() => console.error('Content ingestion worker startup failed'));
 
 const User = require("./models/user"); 
 const Note = require('./models/note');
@@ -132,6 +137,8 @@ const hubsRoutes = require("./routes/hubs");
 
 
 app.use('/', notesRoutes);
+app.use('/admin/ingestion-review', require('./routes/ingestionReview'));
+app.use('/dashboard/mq', require('./routes/mqRoutes'));
 app.use('/', hubsRoutes);
 app.use('/dashboard', dash);
 app.use('/api', apiR);
@@ -162,7 +169,7 @@ app.get("/", async (req, res) => {
     }
 
     const topContributors = await User.aggregate([
-      { $match: { "notes.0": { $exists: true } } }, 
+      { $match: { "notes.0": { $exists: true }, isServiceAccount: { $ne: true } } },
       { $addFields: { uploaded: { $size: "$notes" } } },
       
       { $sort: { uploaded: -1 } },
@@ -250,7 +257,7 @@ app.get("/sitemap.xml", async (req, res) => {
       { url: "/faq", priority: "0.6", changefreq: "monthly" }
     ];
 
-    const notes = await Note.find({ isVerified: { $ne: false } })
+    const notes = await Note.find(require('./services/ingestion/noteVisibility').publicNotes())
       .select("_id slug updatedAt createdAt")
       .limit(1000)
       .sort({ updatedAt: -1 });

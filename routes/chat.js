@@ -3,6 +3,7 @@ const router = express.Router();
 const mongoose = require("mongoose");
 const Chat = require("../models/chat");
 const Note = require("../models/note");
+const {publicNotes}=require('../services/ingestion/noteVisibility');
 const { isLoggedIn, checkAccess } = require("../middlewares");
 const axios = require('axios');
 const pdf = require('pdf-parse');
@@ -47,7 +48,7 @@ router.post("/api/chat/new", isLoggedIn, checkAccess, async (req, res) => {
         let noteRef = null;
 
         if (noteId) {
-            const note = await Note.findById(noteId);
+            const note = await Note.findOne({_id:noteId,...publicNotes()});
             if (note) {
                 noteTitle = note.title;
                 noteRef = note._id;
@@ -96,7 +97,7 @@ router.post("/api/chat/:id/message", isLoggedIn, checkAccess, async (req, res) =
         let contextText = "";
 
         if (chat.noteId) {
-            const note = await Note.findById(chat.noteId);
+            const note = await Note.findOne({_id:chat.noteId,...publicNotes()});
             if (note) {
                 try {
                     if (note.fileUrl) {
@@ -143,7 +144,7 @@ router.post("/api/chat/:id/message/stream", isLoggedIn, checkAccess, async (req,
 
         let contextText = "";
         if (chat.noteId) {
-            const note = await Note.findById(chat.noteId);
+            const note = await Note.findOne({_id:chat.noteId,...publicNotes()});
             if (note && note.fileUrl) {
                 try {
                     const response = await axios.get(note.fileUrl, { responseType: 'arraybuffer' });

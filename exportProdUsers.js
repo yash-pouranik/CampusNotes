@@ -2,7 +2,8 @@ const mongoose = require('mongoose');
 const User = require('./models/user');
 require('dotenv').config();
 
-const prodUri = process.env.MONGODB_URI_PROD || "mongodb+srv://campusnotes:nlNLnKanJJRoSQuF@cluster0.fuqawtv.mongodb.net/main?appName=Cluster0";
+const prodUri = process.env.MONGODB_URI_PROD;
+if (!prodUri) throw new Error('MONGODB_URI_PROD is required');
 
 mongoose.connect(prodUri)
   .then(async () => {
