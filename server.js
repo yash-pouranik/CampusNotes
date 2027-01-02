@@ -65,11 +65,11 @@ app.use(session({
 
 app.use(flash());
 
-// Umami stays off until UMAMI_WEBSITE_ID is set.
-app.locals.umami = process.env.UMAMI_WEBSITE_ID ? {
-  id: process.env.UMAMI_WEBSITE_ID,
+// Umami website ID is public. The layout limits tracking to the production domain.
+app.locals.umami = {
+  id: process.env.UMAMI_WEBSITE_ID || '9aa02df3-98ba-4ad0-808e-c170612a6239',
   src: process.env.UMAMI_SCRIPT_URL || 'https://cloud.umami.is/script.js',
-} : null;
+};
 
 
 app.use(passport.initialize());
