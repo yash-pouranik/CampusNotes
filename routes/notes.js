@@ -16,6 +16,7 @@ const { createNoteSlug } = require('../utils/slugify');
 const axios = require("axios");
 const { parseAsset, credentials, readableUrl, issueToken, validToken, rateLimit, moveNoteFile } = require("../services/fileAccess");
 const fileLimit = rateLimit();
+const { allowFile, limits } = require("../services/downloadQuota");
 
 // Helper to find note by ObjectId or Slug
 async function findNoteByIdentifier(identifier, populateQuery = "", onlyPublic = false) {
@@ -293,6 +294,7 @@ router.get("/notes/:nid", async (req, res) => {
     res.render("notes/eachNote", {
       note: file,
       fileToken,
+      freeDownloads: limits().visitor,
       attribution: publicAttribution(file.provenance),
       descriptionHtml,
       schemaData: JSON.stringify(schemaData).replace(/</g, "\\u003c"),
@@ -339,6 +341,25 @@ async function noteForFileRequest(req, res) {
   return note;
 }
 
+// Preview and download share one daily allowance, since both hand over the whole file.
+async function withinQuota(req, res, note, { preview = false } = {}) {
+  if (await allowFile(req, String(note._id))) return true;
+  const page = `/notes/${note.slug || note._id}`;
+  const message = req.user
+    ? "You have reached today's download limit. Please come back tomorrow."
+    : `You have used today's ${limits().visitor} free downloads. Log in to get more.`;
+  if (!req.user) res.cookie("returnTo", page, { maxAge: 15 * 60 * 1000, httpOnly: true, sameSite: "lax" });
+  if (preview) {
+    // Shown inside the preview frame, so the login link has to open the whole window.
+    const link = req.user ? "" : ' <a href="/login-n" target="_top">Log in</a>';
+    res.status(429).type("html").send(`<body style="background:#111;color:#eee;font-family:sans-serif;text-align:center;padding:64px 16px">${message}${link}</body>`);
+  } else {
+    req.flash("error", message);
+    res.redirect(302, req.user ? page : "/login-n");
+  }
+  return false;
+}
+
 router.get("/notes/:nid/preview", fileLimit, async (req, res) => {
   try {
     const note = await noteForFileRequest(req, res);
@@ -348,6 +369,7 @@ router.get("/notes/:nid/preview", fileLimit, async (req, res) => {
     const name = asset.encodedPath.toLowerCase();
     const type = name.endsWith(".pdf") ? "application/pdf" : /\.(jpe?g|png|gif|webp|avif)$/.exec(name)?.[1].replace("jpg", "jpeg");
     if (!type) return res.status(404).send("Preview not available");
+    if (!(await withinQuota(req, res, note, { preview: true }))) return;
 
     // Listen before awaiting: the visitor may leave while Cloudinary is still answering.
     const abort = new AbortController();
@@ -371,6 +393,7 @@ router.get("/notes/:nid/download", fileLimit, async (req, res) => {
   try {
     const note = await noteForFileRequest(req, res);
     if (!note) return;
+    if (!(await withinQuota(req, res, note))) return;
 
     const counted=await Note.updateOne({_id:note._id,...publicNotes()},{$inc:{downloadCount:1}});
     if(counted.matchedCount!==1)return res.status(404).send("Note not found");

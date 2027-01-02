@@ -209,7 +209,7 @@
         headers: { "Content-Type": "application/json" }
       }).then(res => res.json())
         .then(data => {
-          if (data.success) window.location.href = "/explore";
+          if (data.success) window.location.href = data.redirect || "/explore";
         });
     }
   

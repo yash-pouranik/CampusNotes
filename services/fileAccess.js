@@ -124,4 +124,4 @@ async function moveNoteFile(Note, url, toType, options) {
   return next;
 }
 
-module.exports = { sameFile, moveNoteFile, parseAsset, isProtected, credentials, readableUrl, issueToken, validToken, rateLimit, moveAsset };
+module.exports = { clientIp, sameFile, moveNoteFile, parseAsset, isProtected, credentials, readableUrl, issueToken, validToken, rateLimit, moveAsset };

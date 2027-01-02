@@ -6,7 +6,7 @@
     "start": "node server.js",
     "test": "echo \"Error: no test specified\" && exit 1",
     "ingest:content": "node scripts/discover-content.js",
-    "test:ingestion": "node --test tests/ingestion-foundation.test.js tests/ingestion-discovery.test.js tests/ingestion-pdf.test.js tests/ingestion-ai.test.js tests/ingestion-orchestration.test.js tests/ingestion-moderation.test.js tests/ingestion-recovery.test.js tests/file-access.test.js tests/protect-files.test.js",
+    "test:ingestion": "node --test tests/ingestion-foundation.test.js tests/ingestion-discovery.test.js tests/ingestion-pdf.test.js tests/ingestion-ai.test.js tests/ingestion-orchestration.test.js tests/ingestion-moderation.test.js tests/ingestion-recovery.test.js tests/file-access.test.js tests/protect-files.test.js tests/download-quota.test.js",
     "test:ingestion:integration": "node --test tests/integration/ingestion-flow.test.js",
     "ingest:validate": "node scripts/validate-candidate.js",
     "ingest:classify": "node scripts/classify-candidate.js",

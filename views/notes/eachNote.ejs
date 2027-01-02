@@ -386,6 +386,9 @@
                      <a href="/notes/<%= note.slug || note._id %>/download?t=<%= fileToken %>" rel="nofollow" data-umami-event="note-download" class="flex items-center justify-center gap-2 w-full py-3 bg-primary hover:bg-primary-hover text-white rounded-lg font-bold shadow-lg shadow-primary/20 transition-all transform hover:-translate-y-0.5">
                          <span class="material-icons-outlined">download</span> Download PDF
                      </a>
+                     <% if (!currUser) { %>
+                       <p class="text-xs text-center text-gray-500"><%= freeDownloads %> free downloads a day. <a href="/login-n" class="text-primary hover:underline">Log in</a> for more.</p>
+                     <% } %>
                      
                      <form action="/notes/<%= note.slug || note._id %>/upvote" method="POST" class="w-full">
                          <button class="flex items-center justify-center gap-2 w-full py-3 bg-surface-dark-lighter hover:bg-white/5 border border-border-dark text-gray-300 hover:text-white rounded-lg font-medium transition-colors">

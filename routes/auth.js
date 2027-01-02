@@ -7,6 +7,7 @@ const { notLoggedIn } = require("../middlewares");
 const { OAuth2Client } = require("google-auth-library");
 
 const {addEmailJob} = require("../queues/otp.queue")
+const { takeReturnTo } = require("../services/downloadQuota");
 
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
@@ -59,7 +60,7 @@ router.post("/oauth2callback", async (req, res) => {
     req.login(user, (err) => {
       if (err) throw err;
       console.log("loggedin");
-      res.json({ success: true, userId: user._id });
+      res.json({ success: true, userId: user._id, redirect: takeReturnTo(req, res) });
     });
 
   } catch (err) {
@@ -121,10 +122,11 @@ router.post("/register", notLoggedIn, async (req, res) => {
 
 router.post("/login",
   passport.authenticate("local", {
-    successRedirect: "/explore",
     failureRedirect: "/login-n",
     failureFlash: true
-  })
+  }),
+  // Send people back to the note they were trying to download.
+  (req, res) => res.redirect(takeReturnTo(req, res) || "/explore")
 );
 
 

@@ -160,7 +160,7 @@
         .then(res => res.json())
         .then(data => {
           if (data.success) {
-            window.location.href = `/profile/${data.userId}`;
+            window.location.href = data.redirect || `/profile/${data.userId}`;
           }
         });
     }
