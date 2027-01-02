@@ -307,7 +307,12 @@ test('real MongoDB + BullMQ ingestion, rights review, duplicate, quota failure a
     assert.equal((await Candidate.findById(candidates[0]._id)).status,'published');
     assert.equal(await Note.countDocuments(publicNotes()),1);
     assert.equal((await request('/notes/'+note._id)).status,301);
-    const downloadResponse=await request('/notes/'+note._id+'/download');
+    const page=await request('/notes/'+approved.slug);
+    const visitor=page.headers.getSetCookie().find(c=>c.startsWith('downloaderId=')).split(';')[0];
+    const link=/\/download\?t=([\w.-]+)/.exec(await page.text())[1];
+    const path='/notes/'+note._id+'/download?t='+link;
+    assert.equal((await request(path)).headers.get('location'),'/notes/'+approved.slug);
+    const downloadResponse=await fetch(base+path,{redirect:'manual',headers:{cookie:visitor}});
     assert.equal(downloadResponse.status,302);
     assert.equal(downloadResponse.headers.get('location'),approved.fileUrl);
 

@@ -5,5 +5,7 @@ Disallow: /admin/
 Disallow: /api/
 Disallow: /chat
 Disallow: /health/
+Disallow: /notes/*/download
+Disallow: /notes/*/preview
 
 Sitemap: https://campusnotes.bitbros.in/sitemap.xml

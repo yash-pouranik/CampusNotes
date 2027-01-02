@@ -13,6 +13,9 @@ const { cloudinary, getNextAccount, accounts } = require("../config/cloud");
 
 const { marked } = require('marked');
 const { createNoteSlug } = require('../utils/slugify');
+const axios = require("axios");
+const { parseAsset, credentials, readableUrl, issueToken, validToken, rateLimit, moveAsset } = require("../services/fileAccess");
+const fileLimit = rateLimit();
 
 // Helper to find note by ObjectId or Slug
 async function findNoteByIdentifier(identifier, populateQuery = "", onlyPublic = false) {
@@ -284,8 +287,12 @@ router.get("/notes/:nid", async (req, res) => {
       ]
     };
 
+    const fileToken = issueToken(String(file._id), visitorId(req, res));
+    res.set("Cache-Control", "private, no-store");
+
     res.render("notes/eachNote", {
       note: file,
+      fileToken,
       attribution: publicAttribution(file.provenance),
       descriptionHtml,
       schemaData: JSON.stringify(schemaData).replace(/</g, "\\u003c"),
@@ -302,24 +309,68 @@ router.get("/notes/:nid", async (req, res) => {
   }
 });
 
-router.get("/notes/:nid/download", async (req, res) => {
+function visitorId(req, res) {
+  let id = req.cookies.downloaderId;
+  if (!id) {
+    id = new mongoose.Types.ObjectId().toString();
+    res.cookie("downloaderId", id, {
+      maxAge: 365 * 24 * 60 * 60 * 1000,
+      httpOnly: true,
+      sameSite: "lax",
+    });
+    req.cookies.downloaderId = id;
+  }
+  return id;
+}
+
+// A file link works for 10 minutes and only in the browser that opened the note page.
+// Copied or hotlinked links land on the note page instead of the file.
+async function noteForFileRequest(req, res) {
+  res.set({ "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" });
+  const note = await findNoteByIdentifier(req.params.nid, "", true);
+  if (!note || !note.fileUrl) {
+    res.status(404).send("Note not found");
+    return null;
+  }
+  if (!validToken(req.query.t, String(note._id), req.cookies.downloaderId)) {
+    res.redirect(302, `/notes/${note.slug || note._id}`);
+    return null;
+  }
+  return note;
+}
+
+router.get("/notes/:nid/preview", fileLimit, async (req, res) => {
   try {
-    const note = await findNoteByIdentifier(req.params.nid, "", true);
-    if (!note || !note.fileUrl) {
-      return res.status(404).send("Note not found");
-    }
+    const note = await noteForFileRequest(req, res);
+    if (!note) return;
+    const asset = parseAsset(note.fileUrl);
+    if (!asset) return res.status(404).send("Preview not available");
+    const name = asset.encodedPath.toLowerCase();
+    const type = name.endsWith(".pdf") ? "application/pdf" : /\.(jpe?g|png|gif|webp|avif)$/.exec(name)?.[1].replace("jpg", "jpeg");
+    if (!type) return res.status(404).send("Preview not available");
+
+    const upstream = await axios.get(readableUrl(note.fileUrl), { responseType: "stream", timeout: 20000 });
+    res.set("Content-Type", type.includes("/") ? type : `image/${type}`);
+    res.set("Content-Disposition", "inline");
+    if (upstream.headers["content-length"]) res.set("Content-Length", upstream.headers["content-length"]);
+    upstream.data.on("error", () => res.destroy());
+    res.on("close", () => upstream.data.destroy());
+    upstream.data.pipe(res);
+  } catch (err) {
+    console.error("Preview error:", err.message);
+    return res.status(502).send("Preview is not available right now");
+  }
+});
+
+router.get("/notes/:nid/download", fileLimit, async (req, res) => {
+  try {
+    const note = await noteForFileRequest(req, res);
+    if (!note) return;
 
     const counted=await Note.updateOne({_id:note._id,...publicNotes()},{$inc:{downloadCount:1}});
     if(counted.matchedCount!==1)return res.status(404).send("Note not found");
 
-    let downloaderId = req.cookies.downloaderId;
-    if (!downloaderId) {
-      downloaderId = new mongoose.Types.ObjectId().toString();
-      res.cookie("downloaderId", downloaderId, {
-        maxAge: 365 * 24 * 60 * 60 * 1000,
-        httpOnly: true,
-      });
-    }
+    const downloaderId = req.cookies.downloaderId;
 
     const ip = req.headers["x-forwarded-for"] || req.socket.remoteAddress;
 
@@ -337,7 +388,8 @@ router.get("/notes/:nid/download", async (req, res) => {
       });
     }
 
-    return res.redirect(note.fileUrl);
+    // Protected files get a new signed URL that expires in 60 seconds.
+    return res.redirect(readableUrl(note.fileUrl, { attachment: true }));
   } catch (err) {
     console.error(err);
     return res.status(500).send("Something went wrong");
@@ -372,7 +424,7 @@ router.get("/explore", async (req, res) => {
     console.time("Explore-db");
     const [notes, totalNotes] = await Promise.all([
       Note.find(filter, q ? { score: { $meta: "textScore" } } : {})
-        .select("title slug description subject uploadedBy course semester createdAt fileUrl downloadCount")
+        .select("title slug description subject uploadedBy course semester createdAt downloadCount")
         .populate("subject", "name")
         .populate("uploadedBy", "username name avatar roles verification")
         .sort(q ? { score: { $meta: "textScore" } } : { createdAt: -1 })
@@ -560,18 +612,15 @@ router.delete("/notes/:id", isLoggedIn, checkAccess, async (req, res) => {
       return res.redirect(`/notes/${note.slug || note._id}`);
     }
 
-    if (note.fileUrl) {
+    const asset = parseAsset(note.fileUrl);
+    if (asset) {
       try {
-        const urlParts = note.fileUrl.split('/');
-        const uploadIndex = urlParts.indexOf('upload');
-        if (uploadIndex > -1 && urlParts.length > uploadIndex + 2) {
-          const resourceType = urlParts[uploadIndex - 1];
-          const publicIdWithFolder = urlParts.slice(uploadIndex + 2).join('/').split('.')[0];
-
-          if (resourceType && publicIdWithFolder) {
-            await cloudinary.uploader.destroy(publicIdWithFolder, { resource_type: resourceType });
-          }
-        }
+        await cloudinary.uploader.destroy(asset.publicId, {
+          ...credentials(asset.cloudName),
+          resource_type: asset.resourceType,
+          type: asset.type,
+          invalidate: true,
+        });
       } catch (cloudErr) {
         console.warn("Cloudinary delete error:", cloudErr.message);
       }
@@ -601,7 +650,7 @@ router.get('/admin/verify-notes', reviewCsrf.requireReview, async (req,res) => {
     const query=pendingNotes();
     if(!canReviewImport(req.user))query['provenance.origin']={$ne:'imported'};
     const unverifiedNotes=await Note.find(query).populate('uploadedBy','username email roles').populate('subject','name').sort({createdAt:-1}).limit(100).lean();
-    const previewUrls=Object.fromEntries(unverifiedNotes.map(n=>[String(n._id),safeHttpUrl(isImported(n)?n.provenance.originalFileUrl:n.fileUrl)]));
+    const previewUrls=Object.fromEntries(unverifiedNotes.map(n=>[String(n._id),safeHttpUrl(isImported(n)?n.provenance.originalFileUrl:readableUrl(n.fileUrl,{ttl:3600}))]));
     res.render('admin/verifyNotes',{title:'Verify Notes | Admin',unverifiedNotes,previewUrls,reviewCsrf:reviewCsrf.token(req),canReviewImports:canReviewImport(req.user),showAds:false});
   }catch{req.flash('error','Failed to load unverified notes');res.redirect('/explore');}
 });
@@ -650,6 +699,11 @@ router.post('/admin/verify-notes', reviewCsrf.requireReview, async (req,res) => 
         }
       });
     }finally{await session.endSession();}
+    if(action==='accept'&&!isImported(note)&&process.env.CLOUDINARY_PROTECT_FILES==='true'){
+      // Approval stands if this fails; scripts/protect-files.js picks the file up later.
+      try{await Note.updateOne({_id:note._id,fileUrl:note.fileUrl},{$set:{fileUrl:await moveAsset(note.fileUrl,'authenticated')}});}
+      catch{console.warn('Could not protect approved file');}
+    }
     // Rejected records retained; no automatic deletion of existing community assets.
     if(!isImported(note)){
       const uploader=await mongoose.model('User').findById(note.uploadedBy).select('email').lean();

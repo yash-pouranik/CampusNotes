@@ -65,6 +65,12 @@ app.use(session({
 
 app.use(flash());
 
+// Umami stays off until UMAMI_WEBSITE_ID is set.
+app.locals.umami = process.env.UMAMI_WEBSITE_ID ? {
+  id: process.env.UMAMI_WEBSITE_ID,
+  src: process.env.UMAMI_SCRIPT_URL || 'https://cloud.umami.is/script.js',
+} : null;
+
 
 app.use(passport.initialize());
 app.use(passport.session());
@@ -216,6 +222,8 @@ Disallow: /admin/
 Disallow: /api/
 Disallow: /chat
 Disallow: /health/
+Disallow: /notes/*/download
+Disallow: /notes/*/preview
 
 Sitemap: https://campusnotes.bitbros.in/sitemap.xml`
   );

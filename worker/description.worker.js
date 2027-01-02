@@ -5,6 +5,7 @@ const {PLACEHOLDER,saveHandoffDescription}=require("../services/ingestion/descri
 const { cloudUrl } = require('../services/ingestion/communityFingerprintCore');
 const pdf = require('pdf-parse');
 const Note = require("../models/note");
+const { isProtected, readableUrl } = require('../services/fileAccess');
 const aiService = require("../services/ai");
 const redisConnection = require("../config/redis");
 
@@ -22,7 +23,7 @@ const worker = new Worker('aiDescriptionQueue', async job => {
         if(job.data.fingerprintHandoff && note.description !== PLACEHOLDER) return;
 
         // 1. Download the PDF buffer
-        const url=cloudUrl(note.fileUrl,[process.env.CLOUD1_NAME,process.env.CLOUD2_NAME,process.env.CLOUD3_NAME,process.env.CLOUD_NAME].filter(Boolean));
+        const url=isProtected(note.fileUrl)?new URL(readableUrl(note.fileUrl)):cloudUrl(note.fileUrl,[process.env.CLOUD1_NAME,process.env.CLOUD2_NAME,process.env.CLOUD3_NAME,process.env.CLOUD_NAME].filter(Boolean));
         const response = await axios.get(url.href, { responseType:'arraybuffer',timeout:15000,maxRedirects:0,maxContentLength:10*1024*1024,headers:{'Accept-Encoding':'identity'} });
         const pdfBuffer = Buffer.from(response.data);
         if(pdfBuffer.subarray(0,5).toString('ascii')!=='%PDF-')throw new Error('INVALID_PDF');

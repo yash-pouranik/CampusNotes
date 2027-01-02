@@ -6,6 +6,7 @@ const path=require('node:path');
 const Note=require('../../models/note');
 const Fingerprint=require('../../models/contentFingerprint');
 const {cloudUrl,missingFingerprint}=require('./communityFingerprintCore');
+const {isProtected,readableUrl}=require('../fileAccess');
 const {fetchPdf,requestPinned}=require('./securePdfFetch');
 const {driveDownload}=require('./legacyDrive');
 const {inspectPdf}=require('./pdfInspection');
@@ -35,12 +36,13 @@ async function fingerprintNote(id,{env=process.env}={}){
  const names=allowedAccounts(env),legacy=!n.provenance?.origin||n.provenance.origin==='legacy_unknown';
  let isDrive=false;try{isDrive=new URL(n.fileUrl).hostname==='drive.google.com';}catch{}
  const drive=isDrive?driveDownload(n,env):null;
- const url=drive?drive.url:cloudUrl(n.fileUrl,names,{legacy});
+ const signed=isProtected(n.fileUrl)?new URL(readableUrl(n.fileUrl)):null;
+ const url=drive?drive.url:signed||cloudUrl(n.fileUrl,names,{legacy});
  let temp;
  try{
    temp=await fs.mkdtemp(path.join(os.tmpdir(),'cn-backfill-'));await fs.chmod(temp,0o700);
    const destination=path.join(temp,'source.pdf');
-   const downloaded=await fetchPdf({url:url.href,destination,...(drive?{validateUrl:drive.validateUrl,request:(u,ip,signal)=>requestPinned(u,ip,signal,drive.headers)}:{validateUrl:v=>{const next=cloudUrl(v,names,{legacy});if(next.href!==url.href)throw fail('COMMUNITY_REDIRECT_DENIED');return next;}})});
+   const downloaded=await fetchPdf({url:url.href,destination,...(drive?{validateUrl:drive.validateUrl,request:(u,ip,signal)=>requestPinned(u,ip,signal,drive.headers)}:{validateUrl:v=>{const next=signed?new URL(v):cloudUrl(v,names,{legacy});if(next.href!==url.href)throw fail('COMMUNITY_REDIRECT_DENIED');return next;}})});
    if(n.fingerprints?.bytes&&n.fingerprints.bytes!==downloaded.bytes)throw fail('COMMUNITY_SIZE_CHANGED');
    const inspected=await inspectPdf(destination);
    const hashes={fileHash:downloaded.fileHash,textHash:inspected.textHash};

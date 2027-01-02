@@ -5,8 +5,7 @@ const Chat = require("../models/chat");
 const Note = require("../models/note");
 const {publicNotes}=require('../services/ingestion/noteVisibility');
 const { isLoggedIn, checkAccess } = require("../middlewares");
-const axios = require('axios');
-const pdf = require('pdf-parse');
+const { noteText } = require('../services/noteText');
 const aiService = require("../services/ai");
 
 const MAX_CHATS = 10;
@@ -101,9 +100,7 @@ router.post("/api/chat/:id/message", isLoggedIn, checkAccess, async (req, res) =
             if (note) {
                 try {
                     if (note.fileUrl) {
-                        const response = await axios.get(note.fileUrl, { responseType: 'arraybuffer' });
-                        const data = await pdf(response.data);
-                        contextText = data.text.trim().substring(0, 12000);
+                        contextText = await noteText(note);
                     }
                 } catch (e) {
                     console.log("Context fetch error:", e.message);
@@ -147,9 +144,7 @@ router.post("/api/chat/:id/message/stream", isLoggedIn, checkAccess, async (req,
             const note = await Note.findOne({_id:chat.noteId,...publicNotes()});
             if (note && note.fileUrl) {
                 try {
-                    const response = await axios.get(note.fileUrl, { responseType: 'arraybuffer' });
-                    const data = await pdf(response.data);
-                    contextText = data.text.trim().substring(0, 12000);
+                    contextText = await noteText(note);
                 } catch (e) {
                     console.log("Context fetch error:", e.message);
                 }

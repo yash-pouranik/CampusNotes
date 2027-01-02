@@ -142,7 +142,7 @@
                 <span class="material-icons-outlined text-base">visibility</span>
                 Document Preview
               </div>
-              <a href="/notes/<%= note.slug || note._id %>/download" class="text-xs text-primary hover:underline flex items-center gap-1">
+              <a href="/notes/<%= note.slug || note._id %>/download?t=<%= fileToken %>" rel="nofollow" data-umami-event="note-download" class="text-xs text-primary hover:underline flex items-center gap-1">
                 <span class="material-icons-outlined text-sm">download</span> Quick Download
               </a>
            </div>
@@ -177,20 +177,30 @@
                   </div>
                 <% } %>
             
-              <% } else if (note.fileUrl.toLowerCase().endsWith('.pdf')) { %>
-                <iframe 
-                  src="<%= note.fileUrl %>#toolbar=0" 
-                  class="w-full h-[700px] border-none">
-                </iframe>
-            
-              <% } else if (/\.(jpg|jpeg|png|gif|webp|avif)$/i.test(note.fileUrl)) { %>
-                <img src="<%= note.fileUrl %>" class="w-full h-auto object-contain" alt="<%= note.title %> Preview">
-                
+              <% } else if (/\.(pdf|jpg|jpeg|png|gif|webp|avif)$/i.test(note.fileUrl)) { %>
+                <!-- The file loads only on click, so page views and bots use no file bandwidth. -->
+                <div id="preview-box" class="flex flex-col items-center justify-center h-full min-h-[440px] p-12 text-center text-gray-400">
+                  <span class="material-icons-outlined text-4xl mb-4">picture_as_pdf</span>
+                  <button type="button" id="preview-btn" data-umami-event="note-preview"
+                    data-src="/notes/<%= note.slug || note._id %>/preview?t=<%= fileToken %>"
+                    data-kind="<%= note.fileUrl.toLowerCase().endsWith('.pdf') ? 'pdf' : 'image' %>"
+                    class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors">Show Preview</button>
+                </div>
+                <script>
+                  document.getElementById('preview-btn').addEventListener('click', function () {
+                    const pdfFile = this.dataset.kind === 'pdf';
+                    const el = document.createElement(pdfFile ? 'iframe' : 'img');
+                    el.src = this.dataset.src + (pdfFile ? '#toolbar=0' : '');
+                    el.className = pdfFile ? 'w-full h-[700px] border-none' : 'w-full h-auto object-contain';
+                    document.getElementById('preview-box').replaceWith(el);
+                  });
+                </script>
+
               <% } else { %>
                 <div class="flex flex-col items-center justify-center h-full p-12 text-center text-gray-500">
                   <span class="material-icons-outlined text-4xl mb-4">description</span>
                   <p class="mb-4">No direct browser preview available for this file type.</p>
-                  <a href="/notes/<%= note.slug || note._id %>/download" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors">Download to View</a>
+                  <a href="/notes/<%= note.slug || note._id %>/download?t=<%= fileToken %>" rel="nofollow" data-umami-event="note-download" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors">Download to View</a>
                 </div>
               <% } %>
            </div>
@@ -368,7 +378,7 @@
 
                  <!-- ACTION BUTTONS -->
                  <div class="space-y-3 mb-8">
-                     <a href="/notes/<%= note.slug || note._id %>/download" class="flex items-center justify-center gap-2 w-full py-3 bg-primary hover:bg-primary-hover text-white rounded-lg font-bold shadow-lg shadow-primary/20 transition-all transform hover:-translate-y-0.5">
+                     <a href="/notes/<%= note.slug || note._id %>/download?t=<%= fileToken %>" rel="nofollow" data-umami-event="note-download" class="flex items-center justify-center gap-2 w-full py-3 bg-primary hover:bg-primary-hover text-white rounded-lg font-bold shadow-lg shadow-primary/20 transition-all transform hover:-translate-y-0.5">
                          <span class="material-icons-outlined">download</span> Download PDF
                      </a>
                      
