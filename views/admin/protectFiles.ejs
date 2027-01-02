@@ -1,0 +1,43 @@
+<section style="max-width:760px;margin:0 auto;padding:96px 16px 48px;color:#e5e5e5">
+  <a href="/dashboard" style="color:#ff8a65">&larr; Dashboard</a>
+  <h1 style="font-size:1.6rem;margin:12px 0">Protect Files</h1>
+  <p>Protecting a file makes every old copied link to it stop working. Downloads on CampusNotes keep working.</p>
+  <p style="margin:16px 0"><strong><%= publicCount %></strong> file(s) still public &nbsp;|&nbsp; <strong><%= protectedCount %></strong> protected</p>
+
+  <% const button = 'padding:10px 16px;border-radius:10px;border:1px solid #ff5722;color:#fff;cursor:pointer;background:'; %>
+  <form method="POST" action="/dashboard/files" style="display:flex;gap:10px;flex-wrap:wrap"
+        onsubmit="this.querySelectorAll('button').forEach(b => setTimeout(() => b.disabled = true))">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <input type="hidden" name="action" value="protect">
+    <button name="limit" value="1" style="<%= button %>transparent" <%= publicCount ? '' : 'disabled' %>>1. Test: protect 1 file</button>
+    <button name="limit" value="25" style="<%= button %>#ff5722" <%= publicCount ? '' : 'disabled' %>
+            onclick="return confirm('Protect up to 25 files? Test one file first.')">2. Protect next 25</button>
+  </form>
+
+  <% if (result) { %>
+    <h2 style="margin:24px 0 8px"><%= result.rollback ? 'Made public again' : 'Protected' %>:
+      <%= result.items.filter(r => r.ok).length %> ok, <%= result.items.filter(r => !r.ok).length %> failed</h2>
+    <ul style="line-height:1.7">
+      <% result.items.forEach(r => { %>
+        <li>
+          <%= r.title %>:
+          <% if (!r.ok) { %><span style="color:#ff8a80">failed (<%= r.error %>)</span>
+          <% } else if (!result.rollback) { %>done. <a href="<%= r.old %>" target="_blank" rel="noopener noreferrer" style="color:#ff8a65">Open old link</a> (it should fail)
+          <% } else { %>done<% } %>
+        </li>
+      <% }) %>
+    </ul>
+    <% if (!result.rollback) { %><p>The old link can take a few minutes to stop. Also check that this note still previews and downloads.</p><% } %>
+  <% } %>
+
+  <details style="margin-top:32px">
+    <summary style="cursor:pointer">Undo (only if downloads break)</summary>
+    <form method="POST" action="/dashboard/files" style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"
+          onsubmit="return confirm('Make these files public again? Old copied links will work again.')">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <input type="hidden" name="action" value="rollback">
+      <button name="limit" value="1" style="<%= button %>transparent" <%= protectedCount ? '' : 'disabled' %>>Undo 1 file</button>
+      <button name="limit" value="25" style="<%= button %>transparent" <%= protectedCount ? '' : 'disabled' %>>Undo 25 files</button>
+    </form>
+  </details>
+</section>

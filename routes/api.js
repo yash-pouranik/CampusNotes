@@ -7,8 +7,8 @@ const User = require("../models/user");
 const Subject = require("../models/subject");
 const { isLoggedIn, isModerator } = require("../middlewares");
 const triviaQuestions = require("../config/trivia");
-const axios = require('axios');
-const pdf = require('pdf-parse');
+const { noteText } = require('../services/noteText');
+const { rateLimit } = require('../services/fileAccess');
 const aiService = require("../services/ai");
 const Subscriber = require("../models/Subscriber");
 const { recordAdEvent } = require("../utils/adTracker");
@@ -41,10 +41,7 @@ router.post("/notes/:id/ask", isLoggedIn, async (req, res) => {
 
         if (note.fileUrl) {
             try {
-                const response = await axios.get(note.fileUrl, { responseType: 'arraybuffer' });
-                const pdfBuffer = response.data;
-                const data = await pdf(pdfBuffer);
-                contextText = data.text.trim().substring(0, 12000);
+                contextText = await noteText(note);
             } catch (err) {
                 console.log("PDF Parse Error:", err.message);
             }
@@ -66,7 +63,7 @@ router.post("/notes/:id/ask", isLoggedIn, async (req, res) => {
 });
 
 
-router.get("/notes/:id/check-pdf", async (req, res) => {
+router.get("/notes/:id/check-pdf", rateLimit({ max: 120 }), async (req, res) => {
     try {
         const note = mongoose.Types.ObjectId.isValid(req.params.id) 
             ? await Note.findOne({_id:req.params.id,...publicNotes()}) 
@@ -76,13 +73,7 @@ router.get("/notes/:id/check-pdf", async (req, res) => {
             return res.status(404).json({ error: "Note not found." });
         }
 
-        const response = await axios.get(note.fileUrl, {
-            responseType: 'arraybuffer'
-        });
-        const pdfBuffer = response.data;
-
-        const data = await pdf(pdfBuffer);
-        const documentText = data.text.trim();
+        const documentText = await noteText(note);
 
         if (documentText.length > 100) {
             res.json({ isTyped: true });

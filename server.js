@@ -65,6 +65,12 @@ app.use(session({
 
 app.use(flash());
 
+// Umami website ID is public. The layout limits tracking to the production domain.
+app.locals.umami = {
+  id: process.env.UMAMI_WEBSITE_ID || '9aa02df3-98ba-4ad0-808e-c170612a6239',
+  src: process.env.UMAMI_SCRIPT_URL || 'https://cloud.umami.is/script.js',
+};
+
 
 app.use(passport.initialize());
 app.use(passport.session());
@@ -216,6 +222,8 @@ Disallow: /admin/
 Disallow: /api/
 Disallow: /chat
 Disallow: /health/
+Disallow: /notes/*/download
+Disallow: /notes/*/preview
 
 Sitemap: https://campusnotes.bitbros.in/sitemap.xml`
   );

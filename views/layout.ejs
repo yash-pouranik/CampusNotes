@@ -72,6 +72,10 @@
     gtag('config', 'G-VQX25X9M70');
   </script>
 
+  <% if (typeof umami !== 'undefined' && umami) { %>
+  <script defer src="<%= umami.src %>" data-website-id="<%= umami.id %>" data-domains="campusnotes.bitbros.in"></script>
+  <% } %>
+
 </head>
 
 <body>

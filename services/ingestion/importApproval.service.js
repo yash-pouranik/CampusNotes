@@ -66,6 +66,11 @@ async function approveImport(noteId,token,{env=process.env}={}){
        if(done.modifiedCount!==1)throw fail('APPROVAL_STATE_LOST');
      });
    }finally{await session.endSession();}
+   if(env.CLOUDINARY_PROTECT_FILES==='true'){
+     // Approval stands if this fails; scripts/protect-files.js --apply picks the file up later.
+     try{await require('../fileAccess').moveNoteFile(Note,asset.fileUrl,'authenticated');}
+     catch{console.warn('Could not protect imported file; run scripts/protect-files.js --apply');}
+   }
    return {status:'approved'};
  }catch(e){
    // Do not retry an uncertain upload or discard the asset intent. Operator reconciles by exact account/public ID.

@@ -57,6 +57,7 @@ const noteSchema = new mongoose.Schema({
     type: String,
     required: function () { return this.provenance?.origin !== 'imported' || this.status === 'approved'; }
   },
+  fileMoveTo: {type:String,enum:['upload','authenticated']},
   status: {type:String,enum:['pending','approved','rejected']},
   importCandidateId: {type:String,unique:true,sparse:true},
   communityAssetKey: {type:String,unique:true,sparse:true},

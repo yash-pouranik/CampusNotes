@@ -207,7 +207,7 @@ test('real MongoDB + BullMQ ingestion, rights review, duplicate, quota failure a
       req.user = req.headers['x-ci-role']==='admin'?admin:req.headers['x-ci-role']==='moderator'?moderator:undefined;
       req.isAuthenticated=()=>Boolean(req.user);
       req.session={noteReviewCsrf:csrf};
-      req.cookies={};
+      req.cookies=req.headers['x-ci-visitor']?{downloaderId:req.headers['x-ci-visitor']}:{};
       req.flash=()=>{};
       next();
     });
@@ -307,7 +307,12 @@ test('real MongoDB + BullMQ ingestion, rights review, duplicate, quota failure a
     assert.equal((await Candidate.findById(candidates[0]._id)).status,'published');
     assert.equal(await Note.countDocuments(publicNotes()),1);
     assert.equal((await request('/notes/'+note._id)).status,301);
-    const downloadResponse=await request('/notes/'+note._id+'/download');
+    const downloadRoute='/notes/'+note._id+'/download';
+    const withoutToken=await request(downloadRoute);
+    assert.equal(withoutToken.headers.get('location'),'/notes/'+approved.slug);
+    process.env.SECRET||='ci-file-secret';
+    const token=require('../../services/fileAccess').issueToken(String(note._id),'ci-visitor');
+    const downloadResponse=await fetch(base+downloadRoute+'?t='+token,{redirect:'manual',headers:{'x-ci-visitor':'ci-visitor'}});
     assert.equal(downloadResponse.status,302);
     assert.equal(downloadResponse.headers.get('location'),approved.fileUrl);
 
