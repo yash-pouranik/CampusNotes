@@ -51,3 +51,21 @@ test('rate limit blocks after the maximum', () => {
   assert.equal(passed, 2);
   assert.equal(status, 429);
 });
+
+test('rate limit ignores forwarding entries the client added', () => {
+  const limit = f.rateLimit({ max: 1 });
+  let passed = 0;
+  const res = { status: () => ({ send() {} }) };
+  for (const fake of ['1.1.1.1', '2.2.2.2']) limit({ headers: { 'x-forwarded-for': `${fake}, 9.9.9.9` }, socket: {} }, res, () => passed++);
+  assert.equal(passed, 1);
+});
+
+test('a move is marked first, so a failure halfway stays visible', async () => {
+  const writes = [];
+  const Note = { updateMany: async (filter, update) => writes.push(update) };
+  const api = { uploader: { rename: async () => { throw new Error('down'); } }, api: { resource: async () => { throw new Error('down'); } } };
+  await assert.rejects(f.moveNoteFile(Note, open, 'authenticated', { api }), /down/);
+  assert.deepEqual(writes, [{ $set: { fileMoveTo: 'authenticated' } }]);
+  assert.equal(f.sameFile(open, closed.replace('v12', 'v99')), true);
+  assert.equal(f.sameFile(open, open.replace('a%20b', 'c')), false);
+});

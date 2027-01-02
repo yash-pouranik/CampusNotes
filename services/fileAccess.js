@@ -25,7 +25,12 @@ function parseAsset(value) {
 const isProtected = value => ['authenticated', 'private'].includes(parseAsset(value)?.type);
 
 function credentials(cloudName) {
-  const a = accounts.find(x => x.cloud_name === cloudName);
+  let a = accounts.find(x => x.cloud_name === cloudName);
+  if (!a) {
+    // CLOUDINARY_URL-only setups have no numbered accounts.
+    const configured = cloudinary.config();
+    if (configured.cloud_name === cloudName && configured.api_key && configured.api_secret) a = configured;
+  }
   if (!a) throw new Error('CLOUD_ACCOUNT_NOT_CONFIGURED');
   return { cloud_name: a.cloud_name, api_key: a.api_key, api_secret: a.api_secret };
 }
@@ -62,13 +67,20 @@ function validToken(token, noteId, visitorId, now = Date.now()) {
   return given.length === expected.length && crypto.timingSafeEqual(given, expected);
 }
 
+// Cloudflare overwrites cf-connecting-ip. Otherwise use the last x-forwarded-for
+// entry, which our own proxy appends; earlier entries are whatever the client sent.
+function clientIp(req) {
+  const forwarded = String(req.headers['x-forwarded-for'] || '').split(',').pop().trim();
+  return req.headers['cf-connecting-ip'] || forwarded || req.socket.remoteAddress;
+}
+
 // Per-process limiter. Generous because a whole hostel can share one IP.
 function rateLimit({ max = 60, windowMs = TOKEN_TTL_MS } = {}) {
   const hits = new Map();
   return (req, res, next) => {
     const now = Date.now();
     if (hits.size > 5000) for (const [k, v] of hits) if (v.reset <= now) hits.delete(k);
-    const key = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',')[0].trim();
+    const key = clientIp(req);
     let entry = hits.get(key);
     if (!entry || entry.reset <= now) hits.set(key, entry = { count: 0, reset: now + windowMs });
     if (++entry.count > max) return res.status(429).send('Too many downloads. Please try again in a few minutes.');
@@ -97,4 +109,19 @@ async function moveAsset(value, toType, { api = cloudinary } = {}) {
   return `https://res.cloudinary.com/${asset.cloudName}/${asset.resourceType}/${toType}/${version ? `v${version}/` : ''}${asset.encodedPath}`;
 }
 
-module.exports = { parseAsset, isProtected, credentials, readableUrl, issueToken, validToken, rateLimit, moveAsset };
+// True when two URLs differ only by delivery type or version.
+function sameFile(a, b) {
+  const x = parseAsset(a), y = parseAsset(b);
+  return Boolean(x && y && x.cloudName === y.cloudName && x.resourceType === y.resourceType && x.encodedPath === y.encodedPath);
+}
+
+// Moves a file and saves its new URL. fileMoveTo stays set if this stops halfway,
+// so --rollback can still find the note.
+async function moveNoteFile(Note, url, toType, options) {
+  await Note.updateMany({ fileUrl: url }, { $set: { fileMoveTo: toType } });
+  const next = await moveAsset(url, toType, options);
+  await Note.updateMany({ fileUrl: url }, { $set: { fileUrl: next }, $unset: { fileMoveTo: 1 } });
+  return next;
+}
+
+module.exports = { sameFile, moveNoteFile, parseAsset, isProtected, credentials, readableUrl, issueToken, validToken, rateLimit, moveAsset };

@@ -7,7 +7,7 @@
 require('dotenv').config();
 const mongoose = require('mongoose');
 const Note = require('../models/note');
-const { parseAsset, moveAsset } = require('../services/fileAccess');
+const { parseAsset, moveAsset, moveNoteFile } = require('../services/fileAccess');
 
 async function main() {
   const args = process.argv.slice(2);
@@ -20,8 +20,12 @@ async function main() {
   await mongoose.connect(process.env.MONGODB_URI);
   const from = rollback ? 'authenticated' : 'upload';
   const to = rollback ? 'upload' : 'authenticated';
-  const notes = await Note.find({ fileUrl: { $regex: `^https://res\\.cloudinary\\.com/[^/]+/(raw|image)/${from}/` } })
-    .select('title fileUrl').lean();
+  const urlOfType = type => ({ $regex: `^https://res\\.cloudinary\\.com/[^/]+/(raw|image)/${type}/` });
+  // Rollback also picks up moves that stopped before the new URL was saved.
+  const filter = rollback
+    ? { $or: [{ fileUrl: urlOfType(from) }, { fileMoveTo: 'authenticated', fileUrl: urlOfType(to) }] }
+    : { fileUrl: urlOfType(from) };
+  const notes = await Note.find(filter).select('title fileUrl').lean();
   const urls = [...new Set(notes.map(n => n.fileUrl))];
   console.log(`${urls.length} file(s) to move from "${from}" to "${to}"`);
 
@@ -30,8 +34,13 @@ async function main() {
     const title = notes.find(n => n.fileUrl === url).title;
     if (!apply) { console.log(`  would move: ${title} (${parseAsset(url)?.cloudName})`); continue; }
     try {
-      const next = await moveAsset(url, to);
-      await Note.updateMany({ fileUrl: url }, { $set: { fileUrl: next } });
+      let current = url;
+      // Finish a half-done move first so there is a consistent state to reverse.
+      if (parseAsset(url).type === to) {
+        current = await moveAsset(url, from);
+        await Note.updateMany({ fileUrl: url }, { $set: { fileUrl: current } });
+      }
+      const next = await moveNoteFile(Note, current, to);
       done++;
       console.log(`  moved: ${title}\n    old: ${url}\n    new: ${next}`);
     } catch (err) {

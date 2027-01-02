@@ -14,7 +14,7 @@ const { cloudinary, getNextAccount, accounts } = require("../config/cloud");
 const { marked } = require('marked');
 const { createNoteSlug } = require('../utils/slugify');
 const axios = require("axios");
-const { parseAsset, credentials, readableUrl, issueToken, validToken, rateLimit, moveAsset } = require("../services/fileAccess");
+const { parseAsset, credentials, readableUrl, issueToken, validToken, rateLimit, moveNoteFile } = require("../services/fileAccess");
 const fileLimit = rateLimit();
 
 // Helper to find note by ObjectId or Slug
@@ -349,7 +349,11 @@ router.get("/notes/:nid/preview", fileLimit, async (req, res) => {
     const type = name.endsWith(".pdf") ? "application/pdf" : /\.(jpe?g|png|gif|webp|avif)$/.exec(name)?.[1].replace("jpg", "jpeg");
     if (!type) return res.status(404).send("Preview not available");
 
-    const upstream = await axios.get(readableUrl(note.fileUrl), { responseType: "stream", timeout: 20000 });
+    // Listen before awaiting: the visitor may leave while Cloudinary is still answering.
+    const abort = new AbortController();
+    res.on("close", () => abort.abort());
+    const upstream = await axios.get(readableUrl(note.fileUrl), { responseType: "stream", timeout: 20000, signal: abort.signal });
+    if (res.destroyed) return upstream.data.destroy();
     res.set("Content-Type", type.includes("/") ? type : `image/${type}`);
     res.set("Content-Disposition", "inline");
     if (upstream.headers["content-length"]) res.set("Content-Length", upstream.headers["content-length"]);
@@ -357,6 +361,7 @@ router.get("/notes/:nid/preview", fileLimit, async (req, res) => {
     res.on("close", () => upstream.data.destroy());
     upstream.data.pipe(res);
   } catch (err) {
+    if (res.destroyed) return;
     console.error("Preview error:", err.message);
     return res.status(502).send("Preview is not available right now");
   }
@@ -580,8 +585,7 @@ router.put('/notes/:id', isLoggedIn, checkAccess, async (req, res) => {
       description: req.body.description,
       tags: req.body.tags ? req.body.tags.split(',').map(t => t.trim()) : [],
       subject: req.body.subject,
-      course: req.body.course,
-      fileUrl: note.fileUrl
+      course: req.body.course
     });
 
     req.flash("success", "Note updated successfully");
@@ -701,7 +705,7 @@ router.post('/admin/verify-notes', reviewCsrf.requireReview, async (req,res) => 
     }finally{await session.endSession();}
     if(action==='accept'&&!isImported(note)&&process.env.CLOUDINARY_PROTECT_FILES==='true'){
       // Approval stands if this fails; scripts/protect-files.js picks the file up later.
-      try{await Note.updateOne({_id:note._id,fileUrl:note.fileUrl},{$set:{fileUrl:await moveAsset(note.fileUrl,'authenticated')}});}
+      try{await moveNoteFile(Note,note.fileUrl,'authenticated');}
       catch{console.warn('Could not protect approved file');}
     }
     // Rejected records retained; no automatic deletion of existing community assets.

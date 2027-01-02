@@ -5,7 +5,7 @@ const {PLACEHOLDER,saveHandoffDescription}=require("../services/ingestion/descri
 const { cloudUrl } = require('../services/ingestion/communityFingerprintCore');
 const pdf = require('pdf-parse');
 const Note = require("../models/note");
-const { isProtected, readableUrl } = require('../services/fileAccess');
+const { isProtected, readableUrl, sameFile } = require('../services/fileAccess');
 const aiService = require("../services/ai");
 const redisConnection = require("../config/redis");
 
@@ -65,7 +65,13 @@ const worker = new Worker('aiDescriptionQueue', async job => {
 
         // 4. Update the Note in database
         if(job.data.fingerprintHandoff){
-            if(!await saveHandoffDescription(Note,note,aiDescription))return;
+            let saved=await saveHandoffDescription(Note,note,aiDescription);
+            if(!saved){
+                // The file may have moved to protected delivery while we were working.
+                const fresh=await Note.findById(noteId).select('fileUrl').lean();
+                if(fresh&&fresh.fileUrl!==note.fileUrl&&sameFile(fresh.fileUrl,note.fileUrl))saved=await saveHandoffDescription(Note,{_id:note._id,fileUrl:fresh.fileUrl},aiDescription);
+            }
+            if(!saved)return;
         }else{
             note.description = aiDescription.trim();
             await note.save();

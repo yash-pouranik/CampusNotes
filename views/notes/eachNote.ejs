@@ -184,14 +184,19 @@
                   <button type="button" id="preview-btn" data-umami-event="note-preview"
                     data-src="/notes/<%= note.slug || note._id %>/preview?t=<%= fileToken %>"
                     data-kind="<%= note.fileUrl.toLowerCase().endsWith('.pdf') ? 'pdf' : 'image' %>"
+                    data-title="<%= note.title %> Preview"
                     class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors">Show Preview</button>
                 </div>
                 <script>
+                  const previewLoadedAt = Date.now();
                   document.getElementById('preview-btn').addEventListener('click', function () {
+                    // The link lasts 10 minutes. Reload for a fresh one once it is nearly over.
+                    if (Date.now() - previewLoadedAt > 9 * 60 * 1000) return location.reload();
                     const pdfFile = this.dataset.kind === 'pdf';
                     const el = document.createElement(pdfFile ? 'iframe' : 'img');
                     el.src = this.dataset.src + (pdfFile ? '#toolbar=0' : '');
                     el.className = pdfFile ? 'w-full h-[700px] border-none' : 'w-full h-auto object-contain';
+                    if (pdfFile) el.title = this.dataset.title; else el.alt = this.dataset.title;
                     document.getElementById('preview-box').replaceWith(el);
                   });
                 </script>
