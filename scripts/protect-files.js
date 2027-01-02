@@ -7,7 +7,8 @@
 require('dotenv').config();
 const mongoose = require('mongoose');
 const Note = require('../models/note');
-const { parseAsset, moveAsset, moveNoteFile } = require('../services/fileAccess');
+const { parseAsset } = require('../services/fileAccess');
+const { pendingFiles, moveFiles } = require('../services/protectFiles');
 
 async function main() {
   const args = process.argv.slice(2);
@@ -20,36 +21,22 @@ async function main() {
   await mongoose.connect(process.env.MONGODB_URI);
   const from = rollback ? 'authenticated' : 'upload';
   const to = rollback ? 'upload' : 'authenticated';
-  const urlOfType = type => ({ $regex: `^https://res\\.cloudinary\\.com/[^/]+/(raw|image)/${type}/` });
-  // Rollback also picks up moves that stopped before the new URL was saved.
-  const filter = rollback
-    ? { $or: [{ fileUrl: urlOfType(from) }, { fileMoveTo: 'authenticated', fileUrl: urlOfType(to) }] }
-    : { fileUrl: urlOfType(from) };
-  const notes = await Note.find(filter).select('title fileUrl').lean();
-  const urls = [...new Set(notes.map(n => n.fileUrl))];
-  console.log(`${urls.length} file(s) to move from "${from}" to "${to}"`);
+  const files = await pendingFiles(Note, { rollback });
+  console.log(`${files.length} file(s) to move from "${from}" to "${to}"`);
 
-  let done = 0, failed = 0;
-  for (const url of urls.slice(0, limit)) {
-    const title = notes.find(n => n.fileUrl === url).title;
-    if (!apply) { console.log(`  would move: ${title} (${parseAsset(url)?.cloudName})`); continue; }
-    try {
-      let current = url;
-      // Finish a half-done move first so there is a consistent state to reverse.
-      if (parseAsset(url).type === to) {
-        current = await moveAsset(url, from);
-        await Note.updateMany({ fileUrl: url }, { $set: { fileUrl: current } });
-      }
-      const next = await moveNoteFile(Note, current, to);
-      done++;
-      console.log(`  moved: ${title}\n    old: ${url}\n    new: ${next}`);
-    } catch (err) {
-      failed++;
-      console.error(`  FAILED: ${title}: ${err.message || err.error?.message}`);
+  let failed = 0;
+  if (!apply) {
+    for (const f of files.slice(0, limit)) console.log(`  would move: ${f.title} (${parseAsset(f.url)?.cloudName})`);
+    console.log('Nothing changed. Add --apply to move files.');
+  } else {
+    const results = await moveFiles(Note, files, { rollback, limit });
+    for (const r of results) {
+      if (r.ok) console.log(`  moved: ${r.title}\n    old: ${r.old}\n    new: ${r.next}`);
+      else console.error(`  FAILED: ${r.title}: ${r.error}`);
     }
+    failed = results.filter(r => !r.ok).length;
+    console.log(`moved=${results.length - failed} failed=${failed}`);
   }
-  if (apply) console.log(`moved=${done} failed=${failed}`);
-  else console.log('Nothing changed. Add --apply to move files.');
   if (failed) process.exitCode = 1;
 }
 

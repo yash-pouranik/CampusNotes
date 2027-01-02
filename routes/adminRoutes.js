@@ -1,4 +1,5 @@
 const express = require("express");
+const { randomBytes } = require("node:crypto");
 const router = express.Router();
 const Note = require("../models/note");
 const User = require("../models/user");
@@ -496,6 +497,64 @@ router.post("/bulk-invite", isLoggedIn, isModerator, async (req, res) => {
     req.flash("error", "Failed to queue invitations. Please check server logs.");
     res.redirect("back");
   }
+});
+
+// Moves note files to protected delivery, the same work as scripts/protect-files.js.
+const { pendingFiles, moveFiles } = require("../services/protectFiles");
+const FILE_BATCHES = [1, 25];
+let movingFiles = false;
+
+function requireDev(req, res, next) {
+  res.set({ "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" });
+  const roles = req.user?.roles;
+  if (!req.user || req.user.isBlocked || !(roles?.isDev || roles?.isAdmin)) return res.sendStatus(403);
+  next();
+}
+
+router.get("/files", requireDev, async (req, res) => {
+  try {
+    if (!req.session.filesCsrf) req.session.filesCsrf = randomBytes(32).toString("hex");
+    const [publicFiles, protectedFiles] = await Promise.all([
+      pendingFiles(Note),
+      pendingFiles(Note, { rollback: true }),
+    ]);
+    const result = req.session.filesResult;
+    delete req.session.filesResult;
+    res.render("admin/protectFiles", {
+      title: "Protect Files | Admin",
+      publicCount: publicFiles.length,
+      protectedCount: protectedFiles.length,
+      result,
+      csrf: req.session.filesCsrf,
+      showAds: false,
+    });
+  } catch (err) {
+    console.error("Protect files page error:", err.message);
+    res.status(500).send("Could not load file status");
+  }
+});
+
+router.post("/files", requireDev, async (req, res) => {
+  const { _csrf, action, limit } = req.body || {};
+  if (!req.session.filesCsrf || _csrf !== req.session.filesCsrf) return res.sendStatus(403);
+  const batch = Number(limit);
+  if (!["protect", "rollback"].includes(action) || !FILE_BATCHES.includes(batch)) return res.sendStatus(400);
+  if (movingFiles) {
+    req.flash("error", "A move is already running. Wait for it to finish.");
+    return res.redirect(303, "/dashboard/files");
+  }
+  movingFiles = true;
+  try {
+    const rollback = action === "rollback";
+    const files = await pendingFiles(Note, { rollback });
+    req.session.filesResult = { rollback, items: await moveFiles(Note, files, { rollback, limit: batch }) };
+  } catch (err) {
+    console.error("Protect files error:", err.message);
+    req.flash("error", "Could not move files. Check the server logs.");
+  } finally {
+    movingFiles = false;
+  }
+  res.redirect(303, "/dashboard/files");
 });
 
 module.exports = router;
